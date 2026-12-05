@@ -39,7 +39,7 @@ Alternatives considered: Django with server-rendered pages (one runtime, but the
 ## Architecture principles
 1. **Simplicity first.** Use the smallest solution that meets the spec. No microservices, queues, caching servers, WebSockets or cloud database unless a requirement demands it. A new framework, service or dependency needs a written reason in the relevant design doc.
 2. **Layering.** `api -> services -> ranking / models / providers` (see `structure.md`; `providers/` holds the Movie Data Provider adapter). Routers contain no business logic.
-3. **Movie Data Provider-independent core.** Ranking and services never import Movie Data Provider-specific code. The Movie Data Provider adapter is replaceable by a fake in tests.
+3. **Core independent of the Movie Data Provider.** Ranking and services never import code specific to the Movie Data Provider. Its adapter is replaceable by a fake in tests.
 4. **Deterministic, explainable ranking.** Ranking functions are pure: same inputs, same output, no network, database, clock or randomness. No ML training.
 5. **Server is the authority.** All business rules are enforced on the backend. The frontend may check them only for faster feedback.
 6. **Fail visibly.** Movie Data Provider errors, timeouts and rate limits map to defined API errors, never to silent empty results. Use timeouts and bounded retries on outbound calls.

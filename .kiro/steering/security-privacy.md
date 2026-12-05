@@ -44,7 +44,7 @@ MovieMatch stores account data and viewing preferences, which are personal data.
 | --- | --- | --- |
 | Account and Ratings | Kept until the user deletes the account | Confirmed principle |
 | Rooms (Participants, Guest data, Session Preferences, Votes) | A Room becomes read-only once the Selected Movie is chosen. All of its data is deleted when it expires after [24 hours] of inactivity. | Proposed (BR-16) |
-| Cached movie metadata | Only as long as the Movie Data Provider's terms allow | Depends on the Movie Data Provider |
+| Cached movie metadata | Only as long as the Movie Data Provider's terms allow | Depends on its terms |
 | Logs | No passwords, tokens, cookies, API keys or personal data; use opaque IDs | Confirmed |
 
 No third-party analytics or trackers.
