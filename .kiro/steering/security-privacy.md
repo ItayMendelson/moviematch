@@ -11,7 +11,7 @@ MovieMatch stores account data and viewing preferences, which are personal data.
 - API keys, session secrets and passwords live only in environment variables loaded from a local `.env`. `.gitignore` excludes `.env` and `.env.*`.
 - `.env.example` lists every variable with a placeholder, such as `MOVIE_API_KEY=your-key-here`.
 - Never put secrets in code, steering, specs, tests, logs, screenshots, slides or committed MCP configuration.
-- The provider API key is used only by the backend and never sent to the browser.
+- The Movie Data Provider's API key is used only by the backend and never sent to the browser.
 - With Docker, secrets are passed to the backend container at runtime as environment variables. They are never copied into an image or a Dockerfile, and the frontend container never receives them.
 
 ## Registered Users
@@ -20,39 +20,40 @@ MovieMatch stores account data and viewing preferences, which are personal data.
 - Collect the minimum: display name, sign-in identifier (such as email), password hash, Ratings, Room activity. No birth dates, phone numbers, locations or real names unless a spec justifies it.
 - At registration, tell users what is stored and why. Show a short notice before the first Rating. Do not add marketing consent, because there is no marketing.
 - A Registered User can delete their account. Deletion removes their profile and Ratings.
-- Ratings and Taste Profiles are visible only to their owner. Other Participants see only Session Preferences (Inspiration Movies or Preferred Genre) and aggregated results.
+- Ratings and Taste Profiles are visible only to their owner (BR-18). Other Participants see only Session Preferences (Inspiration Movies or Preferred Genre) and aggregated results.
 
 ## Guests
 - A Guest joins with a Room Code and a display name only. No email, password or other identifying data.
+- A Guest cannot rate Movies (BR-10), so a Guest has no Ratings and no Taste Profile.
 - Guest identity is a temporary token tied to one Room. It gives no access to other Rooms or account features.
-- Guest data (display name, Session Preference, Votes) belongs to the Room and is deleted or anonymized with it. UI text must say guest participation is temporary.
+- Guest data (display name, Session Preference, Votes) belongs to the Room and is deleted with it (BR-16). UI text must say guest participation is temporary.
 
 ## Rooms and authorization
-- The backend enforces every permission. Only Participants can read or change a Room. Only the Host performs Host-only actions.
+- The backend enforces every permission. Only Participants can read or change a Room (BR-19). Only the Host performs Host-only actions. Each Room has exactly one Host (BR-20, Proposed).
 - A Participant can change only their own Session Preference and Vote.
 - Room Codes come from a cryptographically secure random source, stop working after the Room expires, and join attempts are rate-limited. Length and expiry are in `product.md` (BR-12, BR-16).
 
 ## Input validation and web security
 - Validate every request at the API boundary: types, allowed values (the four Rating options, a Preferred Genre from the allowed list), Session Preference validity (BR-6) and lengths (display names). Reject unknown fields. Return the standard error shape from `structure.md`.
 - Use parameterized queries only (through SQLAlchemy).
-- Treat display names and provider responses as untrusted. Render names as text, never as HTML. Validate provider data before use.
+- Treat display names and Movie Data Provider responses as untrusted. Render names as text, never as HTML. Validate Movie Data Provider data before use.
 - Configure CORS to the known frontend origin only.
 
 ## Data retention
 | Data | Rule | Status |
 | --- | --- | --- |
 | Account and Ratings | Kept until the user deletes the account | Confirmed principle |
-| Rooms, Session Preferences, Votes, Guest data | Deleted or anonymized after the Room ends or expires | Principle confirmed, periods Open (BR-16) |
-| Cached movie metadata | Only as long as the provider's terms allow | Depends on provider |
+| Rooms (Participants, Guest data, Session Preferences, Votes) | A Room becomes read-only once the Selected Movie is chosen. All of its data is deleted when it expires after [24 hours] of inactivity. | Proposed (BR-16) |
+| Cached movie metadata | Only as long as the Movie Data Provider's terms allow | Depends on the Movie Data Provider |
 | Logs | No passwords, tokens, cookies, API keys or personal data; use opaque IDs | Confirmed |
 
 No third-party analytics or trackers.
 
 ## Licensing and attribution
-- The project license is Open (team to choose).
+- The project license is not chosen yet (listed in the open technical decisions in `tech.md`).
 - Third-party code and assets are listed in `docs/THIRD_PARTY.md` with license and source. Do not paste code or assets of unknown license.
 - AI-generated code is reviewed and owned by the team.
-- Provider attribution rules are in `movie-data-api.md`.
+- Movie Data Provider attribution rules are in `movie-data-api.md`.
 
 ## Demo, test and repository data
 - Use synthetic data only. No real personal data in the repository, fixtures, screenshots or slides.

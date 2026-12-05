@@ -17,8 +17,8 @@ moviematch/
 │   ├── app/
 │   │   ├── api/         # routers and request/response schemas
 │   │   ├── services/    # business rules and use cases (rooms, voting, ratings)
-│   │   ├── ranking/     # pure, provider-independent scoring functions
-│   │   ├── providers/   # movie data adapter (the only provider-aware code)
+│   │   ├── ranking/     # pure scoring functions, independent of the Movie Data Provider
+│   │   ├── providers/   # Movie Data Provider adapter (the only code aware of it)
 │   │   ├── models/      # database models
 │   │   └── core/        # config, logging, errors
 │   └── tests/           # unit/, integration/, fixtures/
@@ -26,7 +26,7 @@ moviematch/
 │   ├── src/             # components/, pages/, api/, hooks/
 │   └── tests/
 ├── docs/                # proposal, course requirements, THIRD_PARTY.md, DECISIONS.md, TRACEABILITY.md (planned)
-│   └── diagrams/        # UML diagram images (use-case, deployment, domain-class)
+│   └── diagrams/        # PlantUML sources (.puml) and PNG exports: use-case, deployment, domain-class
 ├── .env.example         # planned, created with the first code
 ├── compose file         # planned (Docker Compose, Proposed), created with the first implementation task
 └── README.md
@@ -38,8 +38,8 @@ Docker is Confirmed (see `tech.md`). A `Dockerfile` is planned in `backend/` and
 Dependencies point one way: `api -> services -> ranking / models / providers`.
 - Routers validate input and delegate. No business rules.
 - Services enforce the business rules from `product.md` and cite rule IDs (for example `# BR-6`).
-- Ranking receives plain data and returns scores. No network, database or provider access.
-- Providers are the only code that talks to the external movie API. Everything else uses MovieMatch's own types.
+- Ranking receives plain data and returns scores. No network, database or Movie Data Provider access.
+- The adapter in `providers/` is the only code that talks to the Movie Data Provider. Everything else uses MovieMatch's own types.
 
 ## Naming
 | Element | Convention | Example |
@@ -52,10 +52,11 @@ Dependencies point one way: `api -> services -> ranking / models / providers`.
 | Database tables / columns | `snake_case`, plural tables, singular columns | `ratings`, `rating.value` |
 | API paths | plural nouns, kebab-case | `/api/rooms/{room_code}/votes` |
 | Spec folders | `kebab-case` | `.kiro/specs/movie-night-rooms/` |
-| Requirement IDs | `R<number>.<criterion>` in specs; `BR-<n>` for business rules | `R4.2` |
+| Requirement IDs | Kiro's native format in specs (`Requirement N`, acceptance criteria `N.M`); `BR-<n>` for business rules | `4.2` in `movie-night-rooms`; `BR-6` |
 
 - Use glossary terms in names: `inspiration_movie`, `preferred_genre` and `session_preference`, not `session_pick`; `room`, not `lobby`.
 - Rating values are exactly `love`, `like`, `dislike`, `skip`.
+- Requirement numbers restart in every spec. Outside its own spec, cite a criterion together with the spec folder name (for example `movie-night-rooms 4.2`), in code comments, test names, `tasks.md` and the traceability summary.
 
 ## API conventions (Proposed)
 - JSON over HTTP, all routes under `/api`. Endpoints and schemas are defined in each feature's `design.md`.
@@ -68,7 +69,7 @@ Dependencies point one way: `api -> services -> ranking / models / providers`.
 | Glossary and rules that hold across features | EARS requirements with IDs and acceptance criteria |
 | Stack, layering, naming | Endpoints, data model, UI flow for the feature |
 | Security, privacy, testing policy | Concrete limits: counts, weights, timeouts |
-| Provider selection criteria | The ranking formula and weights |
+| Movie Data Provider selection criteria | The ranking formula and weights |
 
 If a fact applies to more than one feature, it belongs in steering. Never copy steering text into specs; refer to the file. If a spec contradicts steering, fix one of them explicitly.
 
