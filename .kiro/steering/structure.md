@@ -1,87 +1,72 @@
 ---
 inclusion: always
 ---
-
 # Project Structure and Conventions
 
-The layout below is **Proposed**. It assumes the proposed stack in `tech.md` and must be updated if the stack changes. Keep this file consistent with the actual repository: if a folder is renamed, update this file in the same change.
+The layout is **Proposed** and assumes the stack in `tech.md`. Update this file in the same change that renames or moves a folder.
 
-## Repository layout (Proposed)
-
+## Repository layout
 ```
-MovieMatch/
+moviematch/
 ├── .kiro/
-│   ├── steering/        # Project-wide rules (this folder)
-│   └── specs/<feature>/ # requirements.md, design.md, tasks.md per feature
+│   ├── steering/        # persistent context (this folder)
+│   ├── specs/<feature>/ # requirements.md, design.md, tasks.md per feature
+│   ├── hooks/           # workflow automation
+│   └── settings/        # mcp.json (no secrets)
 ├── backend/
 │   ├── app/
-│   │   ├── api/         # HTTP routes: parse input, call services, return output
-│   │   ├── services/    # Business rules and use cases (rooms, voting, ratings)
-│   │   ├── ranking/     # Pure, provider-independent scoring functions
-│   │   ├── providers/   # The movie data provider adapter (the only provider-aware code)
-│   │   ├── models/      # Database models
-│   │   └── schemas/     # Request/response data shapes
-│   └── tests/
+│   │   ├── api/         # routers and request/response schemas
+│   │   ├── services/    # business rules and use cases (rooms, voting, ratings)
+│   │   ├── ranking/     # pure, provider-independent scoring functions
+│   │   ├── providers/   # movie data adapter (the only provider-aware code)
+│   │   ├── models/      # database models
+│   │   └── core/        # config, logging, errors
+│   └── tests/           # unit/, integration/, fixtures/
 ├── frontend/
-│   ├── src/
-│   │   ├── components/  # Reusable UI pieces
-│   │   ├── pages/       # One file per screen
-│   │   └── api/         # Functions that call the backend
+│   ├── src/             # components/, pages/, api/, hooks/
 │   └── tests/
-├── docs/
-│   └── diagrams/        # PlantUML sources (.puml) and image exports
+├── docs/                # proposal, course requirements, THIRD_PARTY.md, TRACEABILITY.md, DECISIONS.md
+├── .env.example
 └── README.md
 ```
 
-## Architectural layering
+## Layering
+Dependencies point one way: `api -> services -> ranking / models / providers`.
+- Routers validate input and delegate. No business rules.
+- Services enforce the business rules from `product.md` and cite rule IDs (for example `# BR-6`).
+- Ranking receives plain data and returns scores. No network, database or provider access.
+- Providers are the only code that talks to the external movie API. Everything else uses MovieMatch's own types.
 
-Dependencies point in one direction only: `api → services → ranking / models / providers`.
-
-- **Routes** contain no business rules. They validate input and delegate to services.
-- **Services** enforce business rules from `product.md`.
-- **Ranking** never touches the network, the database or a provider. It receives plain data and returns scores. This keeps it testable and provider-independent.
-- **Providers** are the only code that talks to the external movie API. Everything else uses MovieMatch's own data types.
-
-**Why:** a beginner team can find where each rule lives, and changing the movie provider affects one folder only.
-
-## Naming conventions
-
+## Naming
 | Element | Convention | Example |
 | --- | --- | --- |
-| Python modules and functions | `snake_case` | `room_service.py`, `select_inspiration_movies()` |
+| Python modules, functions | `snake_case` | `room_service.py` |
 | Python classes | `PascalCase` | `TasteProfile` |
 | Constants | `UPPER_SNAKE_CASE` | `MAX_INSPIRATION_MOVIES = 2` |
-| React components and their files | `PascalCase` | `RatingCard.tsx` |
-| TypeScript variables and functions | `camelCase` | `roomCode`, `submitVote()` |
-| Database tables | `snake_case`, plural | `ratings`, `rooms` |
+| React components and files | `PascalCase` | `RatingCard.tsx` |
+| TypeScript variables, functions | `camelCase` | `roomCode` |
+| Database tables / columns | `snake_case`, plural tables, singular columns | `ratings`, `rating.value` |
+| API paths | plural nouns, kebab-case | `/api/rooms/{room_code}/votes` |
 | Spec folders | `kebab-case` | `.kiro/specs/movie-night-rooms/` |
+| Requirement IDs | `R<number>.<criterion>` in specs; `BR-<n>` for business rules | `R4.2` |
 
-- Use the glossary terms from `product.md` in names: `inspiration_movie`, not `session_pick`; `room`, not `lobby`.
-- Rating values are named exactly `LOVE`, `LIKE`, `DISLIKE`, `SKIP`.
+- Use glossary terms in names: `inspiration_movie`, not `session_pick`; `room`, not `lobby`.
+- Rating values are exactly `love`, `like`, `dislike`, `skip`.
 
 ## API conventions (Proposed)
-
-- JSON over HTTP, with all routes under `/api`. Resource names are plural nouns, and actions use HTTP verbs, for example `POST /api/rooms`.
-- Use correct status codes: 400 for invalid input, 401 when not signed in, 403 when not allowed, 404 when not found, 409 for a conflicting state such as voting in a closed Room.
-- Every error uses one shape: `{"error": {"code": "ROOM_CLOSED", "message": "Voting has ended for this room."}}`.
-- The exact endpoints and database schemas are **Open** and are defined in each feature's `design.md`.
+- JSON over HTTP, all routes under `/api`. Endpoints and schemas are defined in each feature's `design.md`.
+- Status codes: 400 invalid input, 401 not signed in, 403 not allowed, 404 not found, 409 conflicting state (for example voting in a closed Room).
+- One error shape everywhere: `{"error": {"code": "ROOM_CLOSED", "message": "Voting has ended for this room."}}`.
 
 ## Steering vs. specs
-
-| Steering (`.kiro/steering/`) | Feature spec (`.kiro/specs/<feature>/`) |
+| Steering | Feature spec |
 | --- | --- |
 | Glossary and rules that hold across features | EARS requirements with IDs and acceptance criteria |
-| Stack, layering, naming | Endpoints, data model and UI flow for that feature |
-| Security, privacy and testing policies | Concrete limits: counts, weights, timeouts |
-| Provider-selection criteria | The ranking formula and its weights |
+| Stack, layering, naming | Endpoints, data model, UI flow for the feature |
+| Security, privacy, testing policy | Concrete limits: counts, weights, timeouts |
+| Provider selection criteria | The ranking formula and weights |
 
-Rule of thumb: if a fact applies to more than one feature, it belongs in steering. Otherwise it belongs in the feature's spec. Never copy steering text into specs; refer to the steering file instead.
+If a fact applies to more than one feature, it belongs in steering. Never copy steering text into specs; refer to the file. If a spec contradicts steering, fix one of them explicitly.
 
-## Collaboration conventions (Proposed)
-
-- **Branches:** `main` is always runnable. Work happens on short-lived branches named `feature/<spec-name>` or `fix/<short-description>`.
-- **Pull requests:** at least one other team member reviews every change before it merges, including AI-generated code. The reviewer checks it against the spec.
-- **Commits:** a short imperative summary. Reference the spec task or requirement ID when there is one, for example `Add inspiration movie limit (req 3.2)`.
-- **Changes to steering** need team agreement, because they affect every future task.
-- Never commit secrets, real personal data, `.env` files or local database files. `.gitignore` already excludes them.
-- Task, bug and communication tools (for example Jira, Slack or Discord) are **Open**.
+## Collaboration conventions
+Git, review and definition of done are in `workflow.md`. Never commit secrets, real personal data, `.env` files or local database files.

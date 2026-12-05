@@ -26,6 +26,8 @@ Compare candidates on these criteria, and record the result and the chosen provi
 | Storage and caching | Whether metadata may be stored locally, for how long, and whether it must be refreshed |
 | Rate limits and reliability | Documented request limits, error responses, uptime expectations, and the impact of an outage on the demo |
 
+TMDB working assumptions (unverified, confirm in the official terms before release): show the TMDB attribution notice in the app footer or About screen and in the README, state that the product uses the TMDB API and is not endorsed or certified by TMDB, use the logo only as TMDB's guidelines allow, keep use non-commercial, and respect rate limits.
+
 Candidate notes (unverified, check before relying on them): TMDB's developer FAQ (https://developer.themoviedb.org/docs/faq) states free non-commercial use with attribution. Its caching limits and exact attribution wording must be confirmed in the official API terms.
 
 ## Integration rules (apply to any provider)

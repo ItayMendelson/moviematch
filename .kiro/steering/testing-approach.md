@@ -28,7 +28,8 @@ Tools are proposed together with the stack in `tech.md`, and they change if the 
 ## What must be tested
 
 - **Every business rule in `product.md`.** In particular: Skip never lowers a score; a Participant must have 1–2 Inspiration Movies (test 0, 1, 2 and 3); a Guest's input affects the Group Recommendation; only Participants can act in a Room.
-- **Ranking determinism:** the same inputs always produce the same order.
+- **Ranking determinism and properties:** the same inputs always produce the same order; no Participant's input is ignored (BR-7); a `skip` never changes a score (BR-3); ordering is stable for equal inputs.
+- **Negative paths:** invalid Room Code, full Room, 0 or 3 Inspiration Movies, non-Host closing voting, duplicate Votes, malformed input.
 - **Failure paths:** invalid input, an unauthorized user, an expired or closed Room, and provider timeouts and errors.
 - **Boundaries** defined in requirements, such as limits, counts and expiry times.
 
@@ -56,6 +57,9 @@ Tools are proposed together with the stack in `tech.md`, and they change if the 
 - Reject tests that only check that the code runs, or that mock the very function under test.
 
 ## Running and reporting
+- Before every commit run: `ruff`, `mypy`, `pytest` (backend); `eslint`, `vitest` (frontend). CI, if added, runs the same commands.
+- Tests are deterministic: no wall-clock time or randomness without injection.
+- Report real results only. Never claim a test or review that was not run.
 
 - Each side runs with one documented command, which goes in the README once the stack is set up.
 - Tests must pass before a merge to `main`.
