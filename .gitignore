@@ -221,3 +221,31 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node.js
+node_modules/
+
+# Environment files (keep the example template trackable)
+.env.*
+!.env.example
+
+# Local databases
+*.sqlite3
+*.db
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Kiro: keep steering, specs, skills, hooks and project docs trackable
+!.kiro/
+!.kiro/steering/
+!.kiro/steering/**
+!.kiro/specs/
+!.kiro/specs/**
+!.kiro/skills/
+!.kiro/skills/**
+!.kiro/hooks/
+!.kiro/hooks/**
+!docs/
+!docs/**
