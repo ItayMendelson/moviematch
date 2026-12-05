@@ -1,0 +1,45 @@
+# MovieMatch – Personal and Group Movie Discovery
+
+MovieMatch helps individuals and groups choose a movie faster. It learns each user's long-term taste through quick ratings and combines it with what each person wants to watch right now.
+
+This is an academic team project for a Spec-Driven Development course using Kiro IDE.
+
+## Target users
+Individual movie viewers, couples, families and groups of friends.
+
+## Agreed scope
+The full scope is in [docs/project-proposal.md](docs/project-proposal.md).
+- Interactive onboarding: swipe-style Ratings (Love, Like, Dislike, Skip) to build a taste profile.
+- Continuous taste refinement.
+- Personal recommendations.
+- Movie Night Rooms, joined with a room code. Registered users and guests can take part.
+- Session preferences: one or two inspiration movies, or a preferred genre.
+- Group recommendations and voting.
+- External movie data, combined with MovieMatch's own lightweight ranking.
+
+Out of scope: streaming services, social networking features, custom machine-learning model training.
+
+## Current status
+**Steering milestone.** The repository contains the Kiro steering documents, the UML diagram images and project documentation only. No application code has been written yet.
+
+## Technologies
+| Status | Technologies |
+| --- | --- |
+| Confirmed | Python (backend and ranking logic), Docker |
+| Proposed, not approved | React + TypeScript (frontend), FastAPI (backend), SQLite, short polling, Docker Compose |
+| Open | External movie data provider (TMDB is a candidate only) |
+
+Details: [.kiro/steering/tech.md](.kiro/steering/tech.md).
+
+## Project documentation
+- Steering: [product](.kiro/steering/product.md), [tech](.kiro/steering/tech.md), [structure](.kiro/steering/structure.md), [workflow](.kiro/steering/workflow.md), [security and privacy](.kiro/steering/security-privacy.md), [movie data API](.kiro/steering/movie-data-api.md), [testing](.kiro/steering/testing-approach.md), [diagrams](.kiro/steering/diagrams.md), [Python conventions](.kiro/steering/python-conventions.md), [frontend conventions](.kiro/steering/frontend-conventions.md)
+- UML diagrams: [Use Case](docs/diagrams/use-case.png), [Deployment](docs/diagrams/deployment.png), [Domain Class](docs/diagrams/domain-class.png)
+- [Decision log](docs/DECISIONS.md)
+- [Third-party components and licenses](docs/THIRD_PARTY.md)
+- [Course requirements](docs/course-requirements.md). Redistribution permission is pending instructor confirmation; see `docs/THIRD_PARTY.md`.
+
+## Prerequisites, installation and running
+**Pending implementation.** The installation, configuration and run instructions will be added once the application and its Docker setup exist.
+
+## Team
+Team members: to be added by the team.

@@ -1,0 +1,59 @@
+---
+inclusion: always
+---
+# Security, Privacy and Legal Constraints
+
+MovieMatch stores account data and viewing preferences, which are personal data. These rules are proportionate to an academic project but mandatory for all code, specs, tests and demo material.
+
+**MovieMatch makes no claim of legal compliance** (for example GDPR or Israeli privacy law). Documentation describes the measures taken and never states or implies a legal guarantee. Nothing here is legal advice.
+
+## Secrets
+- API keys, session secrets and passwords live only in environment variables loaded from a local `.env`. `.gitignore` excludes `.env` and `.env.*`.
+- `.env.example` lists every variable with a placeholder, such as `MOVIE_API_KEY=your-key-here`.
+- Never put secrets in code, steering, specs, tests, logs, screenshots, slides or committed MCP configuration.
+- The provider API key is used only by the backend and never sent to the browser.
+- With Docker, secrets are passed to the backend container at runtime as environment variables. They are never copied into an image or a Dockerfile, and the frontend container never receives them.
+
+## Registered Users
+- Store passwords only as a slow, salted hash from an established library (argon2 or bcrypt). Never store or log a plain password.
+- Keep sign-in state in an `httpOnly`, `SameSite` session cookie.
+- Collect the minimum: display name, sign-in identifier (such as email), password hash, Ratings, Room activity. No birth dates, phone numbers, locations or real names unless a spec justifies it.
+- At registration, tell users what is stored and why. Show a short notice before the first Rating. Do not add marketing consent, because there is no marketing.
+- A Registered User can delete their account. Deletion removes their profile and Ratings.
+- Ratings and Taste Profiles are visible only to their owner. Other Participants see only Session Preferences (Inspiration Movies or Preferred Genre) and aggregated results.
+
+## Guests
+- A Guest joins with a Room Code and a display name only. No email, password or other identifying data.
+- Guest identity is a temporary token tied to one Room. It gives no access to other Rooms or account features.
+- Guest data (display name, Session Preference, Votes) belongs to the Room and is deleted or anonymized with it. UI text must say guest participation is temporary.
+
+## Rooms and authorization
+- The backend enforces every permission. Only Participants can read or change a Room. Only the Host performs Host-only actions.
+- A Participant can change only their own Session Preference and Vote.
+- Room Codes come from a cryptographically secure random source, stop working after the Room expires, and join attempts are rate-limited. Length and expiry are in `product.md` (BR-12, BR-16).
+
+## Input validation and web security
+- Validate every request at the API boundary: types, allowed values (the four Rating options, a Preferred Genre from the allowed list), Session Preference validity (BR-6) and lengths (display names). Reject unknown fields. Return the standard error shape from `structure.md`.
+- Use parameterized queries only (through SQLAlchemy).
+- Treat display names and provider responses as untrusted. Render names as text, never as HTML. Validate provider data before use.
+- Configure CORS to the known frontend origin only.
+
+## Data retention
+| Data | Rule | Status |
+| --- | --- | --- |
+| Account and Ratings | Kept until the user deletes the account | Confirmed principle |
+| Rooms, Session Preferences, Votes, Guest data | Deleted or anonymized after the Room ends or expires | Principle confirmed, periods Open (BR-16) |
+| Cached movie metadata | Only as long as the provider's terms allow | Depends on provider |
+| Logs | No passwords, tokens, cookies, API keys or personal data; use opaque IDs | Confirmed |
+
+No third-party analytics or trackers.
+
+## Licensing and attribution
+- The project license is Open (team to choose).
+- Third-party code and assets are listed in `docs/THIRD_PARTY.md` with license and source. Do not paste code or assets of unknown license.
+- AI-generated code is reviewed and owned by the team.
+- Provider attribution rules are in `movie-data-api.md`.
+
+## Demo, test and repository data
+- Use synthetic data only. No real personal data in the repository, fixtures, screenshots or slides.
+- Team member names belong in the README only, not in steering, specs or test data.
