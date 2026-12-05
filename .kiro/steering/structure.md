@@ -25,10 +25,14 @@ moviematch/
 ├── frontend/
 │   ├── src/             # components/, pages/, api/, hooks/
 │   └── tests/
-├── docs/                # proposal, course requirements, THIRD_PARTY.md, TRACEABILITY.md, DECISIONS.md
-├── .env.example
+├── docs/                # proposal, course requirements, THIRD_PARTY.md, DECISIONS.md, TRACEABILITY.md (planned)
+│   └── diagrams/        # UML diagram images (use-case, deployment, domain-class)
+├── .env.example         # planned, created with the first code
+├── compose file         # planned (Docker Compose, Proposed), created with the first implementation task
 └── README.md
 ```
+
+Docker is Confirmed (see `tech.md`). A `Dockerfile` is planned in `backend/` and in `frontend/`, next to the code it packages. No Docker files exist yet. Do not create them outside an implementation task.
 
 ## Layering
 Dependencies point one way: `api -> services -> ranking / models / providers`.
@@ -50,7 +54,7 @@ Dependencies point one way: `api -> services -> ranking / models / providers`.
 | Spec folders | `kebab-case` | `.kiro/specs/movie-night-rooms/` |
 | Requirement IDs | `R<number>.<criterion>` in specs; `BR-<n>` for business rules | `R4.2` |
 
-- Use glossary terms in names: `inspiration_movie`, not `session_pick`; `room`, not `lobby`.
+- Use glossary terms in names: `inspiration_movie`, `preferred_genre` and `session_preference`, not `session_pick`; `room`, not `lobby`.
 - Rating values are exactly `love`, `like`, `dislike`, `skip`.
 
 ## API conventions (Proposed)

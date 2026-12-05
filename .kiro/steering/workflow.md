@@ -4,6 +4,9 @@ inclusion: always
 
 # Team Workflow and AI Usage
 
+## Current status
+Steering milestone. The repository contains documentation, steering and diagram images only. No application code, Docker files, specs, hooks, Skills or MCP configuration exist yet.
+
 ## Spec-driven flow
 Every feature goes: requirements (EARS, with acceptance criteria) -> design -> tasks -> implementation -> verification. Do not implement behavior that has no requirement. Specs live in `.kiro/specs/<feature>/`.
 
@@ -25,4 +28,5 @@ Every feature goes: requirements (EARS, with acceptance criteria) -> design -> t
 - **Hooks**: on file save, run lint/type-check for the changed language; optionally a hook that checks new requirements have matching tests.
 
 ## Definition of done (per task)
-Code merged via reviewed PR, lint and type checks clean, tests for its acceptance criteria passing, docs and diagrams updated if affected, no secrets committed.
+- **Implementation task:** code merged via a reviewed PR, lint and type checks clean, tests for its acceptance criteria passing, docs and diagrams updated if affected, no secrets committed.
+- **Documentation-only task** (steering, specs, diagrams, README): merged via a reviewed PR, internal file references resolve, consistent with the other steering files, no secrets or personal data. Application tests are not required while no application code exists.

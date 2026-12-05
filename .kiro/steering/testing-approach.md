@@ -10,8 +10,8 @@ Tests prove that requirements are met. The course credits tests that trace to ac
 
 ## During requirements and design
 
-- Write every acceptance criterion so that a test can check it objectively. "Shows 1–2 Inspiration Movies" is testable; "easy to pick movies" is not.
-- Give each requirement a unique ID, for example `3.2`, so that tests can reference it.
+- Write every acceptance criterion so that a test can check it objectively. "Rejects a third Inspiration Movie" is testable; "easy to pick movies" is not.
+- Give each requirement a unique ID in the format from `structure.md`, for example `R3.2`, so that tests can reference it.
 - For each feature, the design names which requirements are covered by unit, integration and end-to-end tests.
 
 ## Test levels
@@ -27,9 +27,21 @@ Tools are proposed together with the stack in `tech.md`, and they change if the 
 
 ## What must be tested
 
-- **Every business rule in `product.md`.** In particular: Skip never lowers a score; a Participant must have 1–2 Inspiration Movies (test 0, 1, 2 and 3); a Guest's input affects the Group Recommendation; only Participants can act in a Room.
+- **Every Confirmed business rule in `product.md`.** In particular: Skip never lowers a score (BR-3); a Guest's Session Preference affects the Group Recommendation, including a Preferred Genre (BR-7); only Participants can act in a Room.
+- **Session Preference submission (BR-6), Confirmed:**
+
+  | Scenario | Expected |
+  | --- | --- |
+  | One Inspiration Movie | Valid |
+  | Two Inspiration Movies | Valid |
+  | Three Inspiration Movies | Invalid |
+  | A Preferred Genre, no Inspiration Movies | Valid. Zero Inspiration Movies is not an error when a Preferred Genre is given. |
+  | Neither Inspiration Movies nor a Preferred Genre at submission | Invalid |
+  | Inspiration Movies and a Preferred Genre together | **Open.** Write no test until Requirements decides. |
+
 - **Ranking determinism and properties:** the same inputs always produce the same order; no Participant's input is ignored (BR-7); a `skip` never changes a score (BR-3); ordering is stable for equal inputs.
-- **Negative paths:** invalid Room Code, full Room, 0 or 3 Inspiration Movies, non-Host closing voting, duplicate Votes, malformed input.
+- **Negative paths (Confirmed rules):** invalid Room Code, an invalid Session Preference (see the table), malformed input, a non-Participant acting in a Room.
+- **Proposed or Open rules:** full Room (BR-13), non-Host closing voting and duplicate or changed Votes (BR-14, BR-15). Plan these tests only after Requirements fixes the rule. Do not encode a proposed value as a test expectation before then.
 - **Failure paths:** invalid input, an unauthorized user, an expired or closed Room, and provider timeouts and errors.
 - **Boundaries** defined in requirements, such as limits, counts and expiry times.
 
@@ -44,7 +56,8 @@ Tools are proposed together with the stack in `tech.md`, and they change if the 
 
 - Each test references the requirement it verifies, in its name or docstring.
   ```python
-  def test_req_3_2_rejects_third_inspiration_movie(): ...
+  def test_r3_2_rejects_third_inspiration_movie(): ...
+  def test_r3_4_accepts_preferred_genre_without_inspiration_movies(): ...
   ```
 - Each spec's `tasks.md` lists the tests that a task adds or updates.
 - The final submission needs a summary that maps important requirements to their tests. Keep the IDs consistent so it can be generated easily.
@@ -57,10 +70,9 @@ Tools are proposed together with the stack in `tech.md`, and they change if the 
 - Reject tests that only check that the code runs, or that mock the very function under test.
 
 ## Running and reporting
-- Before every commit run: `ruff`, `mypy`, `pytest` (backend); `eslint`, `vitest` (frontend). CI, if added, runs the same commands.
+- **Code changes:** once the relevant implementation and tooling exist, run the code tests, linting and type-checking before each commit: `ruff`, `mypy` and `pytest` (backend), `eslint` and `vitest` (frontend), all Proposed. Tests must pass before a merge to `main`. CI, if added, runs the same commands.
+- **Documentation-only changes** (for example during the Steering milestone) do not require running application tests that do not exist yet. They still need human review (see `workflow.md`).
 - Tests are deterministic: no wall-clock time or randomness without injection.
 - Report real results only. Never claim a test or review that was not run.
-
 - Each side runs with one documented command, which goes in the README once the stack is set up.
-- Tests must pass before a merge to `main`.
-- Record the test results for the Beta and Final milestones. Track found defects and their fixes in the team's task tool. That tool is still Open; see `structure.md`.
+- Record the test results for the Beta and Final milestones. Track found defects and their fixes in the team's task tool. That tool is still Open; see `workflow.md`.
