@@ -20,12 +20,20 @@ No dependencies are installed yet. The entries below are Proposed in `.kiro/stee
 | Vite | Frontend build tool | Proposed | Not verified | — |
 | pytest | Backend tests | Proposed | Not verified | — |
 | ruff | Python lint and format | Proposed | Not verified | — |
+| Alembic | Database migrations | Proposed | Not verified | — |
+| httpx | Outbound HTTP calls from the backend | Proposed | Not verified | — |
+| mypy | Python static type checking | Proposed | Not verified | — |
+| ESLint | Frontend linting | Proposed | Not verified | — |
+| Prettier | Frontend code formatting | Proposed | Not verified | — |
+| Vitest | Frontend unit and component tests | Proposed | Not verified | — |
+| Testing Library | Frontend component testing helpers | Proposed | Not verified | — |
+| Playwright | End-to-end browser tests | Proposed | Not verified | — |
 | Docker | Containers (Confirmed tool, not a code dependency) | Confirmed | Not verified | — |
 
 ## External APIs and data sources
 | Name | Purpose | Status | Terms, attribution and caching | Verified (source, date) |
 | --- | --- | --- | --- | --- |
-| Movie data provider | Movie metadata and recommendations | Open. TMDB is a candidate. | Not verified. See `.kiro/steering/movie-data-api.md`. | — |
+| Movie Data Provider | Movie metadata and recommendations | Open. TMDB is a candidate. | Not verified. See `.kiro/steering/movie-data-api.md`. | — |
 
 ## Assets (images, icons, fonts)
 | Name | Source | Status | License | Required attribution |
@@ -37,4 +45,4 @@ No dependencies are installed yet. The entries below are Proposed in `.kiro/stee
 | --- | --- | --- |
 | `docs/project-proposal.md` | MovieMatch team | Team's own work |
 | `docs/course-requirements.md` | Course staff (transcription of the course's final-project guidelines) | **Requires instructor confirmation.** Do not assume it may be publicly redistributed. Keep the repository private, or remove the file before any public release, until permission is confirmed. |
-| `docs/diagrams/*.png` | MovieMatch team | Team's own work |
+| `docs/diagrams/*.puml` and `docs/diagrams/*.png` | MovieMatch team | Team's own work |

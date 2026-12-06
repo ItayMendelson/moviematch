@@ -1,0 +1,70 @@
+@startuml domain-class
+' MovieMatch UML Domain Class diagram. Conceptual model, not a database schema.
+title MovieMatch — UML Domain Class Diagram\n<size:12>Initial conceptual model • not a database schema</size>
+
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #EEF4FB
+  BorderColor #6C86A0
+}
+skinparam ArrowColor #6C86A0
+hide circle
+
+class User
+class TasteProfile
+class Rating {
+  value: Love / Like / Dislike / Skip
+}
+class Movie {
+  movieDataProviderId
+  title
+}
+class Room {
+  code
+  status
+}
+class Participant {
+  isHost: Boolean
+}
+class InspirationMovie
+class PreferredGenre {
+  genre
+}
+class Vote
+class GroupRecommendation
+class RankedMovie {
+  rank
+  score
+}
+
+User "1" -- "0..1" TasteProfile
+User "1" -- "0..*" Rating
+Rating "0..*" -- "1" Movie
+User "0..1" -- "0..*" Participant : account (optional)
+
+Room "1" -- "1..*" Participant
+Room "1" -- "0..*" GroupRecommendation
+Room "0..*" -- "0..1" Movie : selected movie
+
+GroupRecommendation "1" -- "0..*" RankedMovie
+RankedMovie "0..*" -- "1" Movie
+
+Participant "1" -- "0..2" InspirationMovie
+InspirationMovie "0..*" -- "1" Movie
+Participant "1" -- "0..1" PreferredGenre
+Participant "1" -- "0..*" Vote
+Vote "0..*" -- "1" RankedMovie
+
+note as N_RULES
+  Guest = no linked User.
+  Submit 1–2 inspiration movies or a preferred genre.
+  Combination rules remain open.
+  Exactly one host per room is intended.
+  Taste profile derives from non-Skip ratings.
+  Voting limits and tie rules remain open.
+  A Vote targets a Ranked Movie in the same Room.
+end note
+@enduml

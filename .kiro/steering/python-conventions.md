@@ -14,5 +14,5 @@ Status: Proposed tooling (`ruff`, `mypy`); the Python language choice is Confirm
 - Raise domain exceptions in services (`RoomNotFoundError`, `InvalidSessionPreferenceError`); map them to HTTP errors in one central handler. Error bodies use a consistent shape: `{ "error": { "code": "...", "message": "..." } }`.
 - Use `async` endpoints and `httpx.AsyncClient` for outbound calls, with explicit timeouts.
 - Logging via the standard `logging` module, structured, no personal data or secrets.
-- Database schema changes go through the migration approach chosen in `tech.md` (Open: Alembic proposed).
+- Database schema changes go through the migration approach chosen in `tech.md` (Alembic is Proposed).
 - Functions stay small and single-purpose; avoid comments that restate code, document the "why".

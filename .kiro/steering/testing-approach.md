@@ -1,7 +1,7 @@
 ---
 inclusion: auto
 name: testing-approach
-description: MovieMatch testing standards. Use when writing requirements or acceptance criteria, designing features, planning tasks, implementing or reviewing code, or writing tests. Covers unit, integration and end-to-end tests, mocking the external movie provider, test data, and traceability between requirements and tests.
+description: MovieMatch testing standards. Use when writing requirements or acceptance criteria, designing features, planning tasks, implementing or reviewing code, or writing tests. Covers unit, integration and end-to-end tests, mocking the Movie Data Provider, test data, and traceability between requirements and tests.
 ---
 
 # Testing Approach
@@ -11,7 +11,7 @@ Tests prove that requirements are met. The course credits tests that trace to ac
 ## During requirements and design
 
 - Write every acceptance criterion so that a test can check it objectively. "Rejects a third Inspiration Movie" is testable; "easy to pick movies" is not.
-- Give each requirement a unique ID in the format from `structure.md`, for example `R3.2`, so that tests can reference it.
+- Use Kiro's native numbering (see `structure.md`): `Requirement N`, with acceptance criteria numbered `N.M`. Requirement numbers restart in every spec, so a test cites the spec folder together with the criterion, for example `movie-night-rooms 3.2`.
 - For each feature, the design names which requirements are covered by unit, integration and end-to-end tests.
 
 ## Test levels
@@ -19,7 +19,7 @@ Tests prove that requirements are met. The course credits tests that trace to ac
 | Level | What it covers | Tool (Proposed) |
 | --- | --- | --- |
 | Unit | Ranking functions, business rules, validation. Pure functions with no network or database. | pytest |
-| Integration | Backend API endpoints with a temporary test database and a mocked movie provider | pytest + FastAPI test client |
+| Integration | Backend API endpoints with a temporary test database and a mocked Movie Data Provider | pytest + FastAPI test client |
 | Frontend component | Key UI behavior: rating buttons, the voting panel, error states | Vitest + Testing Library |
 | End-to-end | One or two main user journeys in a real browser | Playwright (Proposed, if time allows) |
 
@@ -27,7 +27,7 @@ Tools are proposed together with the stack in `tech.md`, and they change if the 
 
 ## What must be tested
 
-- **Every Confirmed business rule in `product.md`.** In particular: Skip never lowers a score (BR-3); a Guest's Session Preference affects the Group Recommendation, including a Preferred Genre (BR-7); only Participants can act in a Room.
+- **Every Confirmed business rule in `product.md`.** In particular: Skip never lowers a score (BR-3); a Guest's Session Preference affects the Group Recommendation, including a Preferred Genre (BR-7); Guests cannot rate (BR-10); other Participants never see a user's Ratings or Taste Profile (BR-18); only Participants can see or act in a Room (BR-19).
 - **Session Preference submission (BR-6), Confirmed:**
 
   | Scenario | Expected |
@@ -40,27 +40,30 @@ Tools are proposed together with the stack in `tech.md`, and they change if the 
   | Inspiration Movies and a Preferred Genre together | **Open.** Write no test until Requirements decides. |
 
 - **Ranking determinism and properties:** the same inputs always produce the same order; no Participant's input is ignored (BR-7); a `skip` never changes a score (BR-3); ordering is stable for equal inputs.
-- **Negative paths (Confirmed rules):** invalid Room Code, an invalid Session Preference (see the table), malformed input, a non-Participant acting in a Room.
-- **Proposed or Open rules:** full Room (BR-13), non-Host closing voting and duplicate or changed Votes (BR-14, BR-15). Plan these tests only after Requirements fixes the rule. Do not encode a proposed value as a test expectation before then.
-- **Failure paths:** invalid input, an unauthorized user, an expired or closed Room, and provider timeouts and errors.
+- **Negative paths (Confirmed rules):** invalid Room Code, an invalid Session Preference (see the table), malformed input, a non-Participant reading or acting in a Room (BR-19), a Guest trying to rate a Movie (BR-10), and a request for another user's Ratings or Taste Profile (BR-18).
+- **Proposed or Open rules:** the Proposed rules BR-11, BR-12, BR-13, BR-16, BR-17 and BR-20 (for example full Room, a second Host), and the Open rules BR-14 and BR-15 (non-Host closing voting, duplicate or changed Votes). Plan these tests only after Requirements fixes the rule. Do not encode a proposed value as a test expectation before then.
+- **Failure paths:** invalid input, an unauthorized user, an expired or closed Room, and Movie Data Provider timeouts and errors.
 - **Boundaries** defined in requirements, such as limits, counts and expiry times.
 
-## Mocking the external movie provider
+## Mocking the Movie Data Provider
 
-- **Automated tests never call the real provider.** Real calls make tests slow, flaky, rate-limited and dependent on an API key.
-- Mock at the provider adapter boundary (see `movie-data-api.md`). Unit and integration tests receive MovieMatch `Movie` objects or recorded sample responses.
-- Fixtures are small, hand-made or trimmed samples stored under `tests/fixtures/`. Do not commit bulk provider data or images.
+- **Automated tests never call the real Movie Data Provider.** Real calls make tests slow, flaky, rate-limited and dependent on an API key.
+- Mock at the Movie Data Provider adapter boundary (see `movie-data-api.md`). Unit and integration tests receive MovieMatch `Movie` objects or recorded sample responses.
+- Fixtures are small, hand-made or trimmed samples stored under `tests/fixtures/`. Do not commit bulk Movie Data Provider data or images.
 - Test the adapter's own handling of timeouts, HTTP 429, missing fields and malformed responses with mocked HTTP responses.
 
 ## Traceability
 
-- Each test references the requirement it verifies, in its name or docstring.
+- Each test references the requirement it verifies (spec folder and criterion), in its name or docstring.
   ```python
-  def test_r3_2_rejects_third_inspiration_movie(): ...
-  def test_r3_4_accepts_preferred_genre_without_inspiration_movies(): ...
+  def test_req_3_2_rejects_third_inspiration_movie():
+      """movie-night-rooms 3.2"""
+
+  def test_req_3_4_accepts_preferred_genre_without_inspiration_movies():
+      """movie-night-rooms 3.4"""
   ```
 - Each spec's `tasks.md` lists the tests that a task adds or updates.
-- The final submission needs a summary that maps important requirements to their tests. Keep the IDs consistent so it can be generated easily.
+- The final submission needs a summary that maps important requirements to their tests. Keep the spec names and criterion numbers consistent so it can be generated easily.
 
 ## Reviewing AI-generated tests
 
