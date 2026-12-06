@@ -11,10 +11,10 @@ Records project decisions, AI proposals that the team changed or rejected, and t
 | D-3 | Persistent Registered User accounts, plus optional Guest participation in Rooms without an account | Confirmed | `product.md` BR-1 |
 | D-4 | Rating options are Love, Like, Dislike and Skip. Skip is never negative. | Confirmed | `product.md` BR-2, BR-3 |
 | D-5 | A Preferred Genre is approved as an alternative to one or two Inspiration Movies | Confirmed | `product.md` BR-6, BR-7. Genre exclusion is not approved. |
-| D-6 | Six initial steering files, with documented inclusion modes | Confirmed | Later consolidation produced the current set (D-7) |
-| D-7 | Two independently generated steering versions were compared and consolidated into the `bar` branch | Confirmed | Under human review before merging into `main` |
+| D-6 | Ten steering files, with documented inclusion modes | Confirmed | `product`, `tech`, `structure`, `workflow`, `security-privacy`, `movie-data-api`, `testing-approach`, `diagrams`, `python-conventions`, `frontend-conventions`. The first draft had six files; the consolidation in D-7 produced the current ten. |
+| D-7 | Two independently generated steering versions were compared and consolidated on the `bar` branch | Confirmed | Merged into `main` in PR #1 after human review |
 | D-8 | Frontend React + TypeScript, backend FastAPI, SQLite, short polling | Proposed | Not yet approved |
-| D-9 | PlantUML approved as the diagram format, with image exports | Confirmed | Only PNG exports are in the repository; see the open decision on diagram sources |
+| D-9 | PlantUML approved as the diagram format, with image exports | Confirmed | The `.puml` sources and the PNG exports are both in `docs/diagrams/`; the export command is in `diagrams.md` |
 
 ## Review findings and corrections
 
@@ -26,16 +26,15 @@ Records project decisions, AI proposals that the team changed or rejected, and t
 | F-4 | `testing-approach.md` pointed to `structure.md` for the task-management tool, which is described in `workflow.md`. | The reference now points to `workflow.md`. |
 | F-5 | Testing and other steering guidance assumed that 1–2 Inspiration Movies were mandatory, so zero Inspiration Movies would be treated as invalid even with a Preferred Genre. | The guidance is updated to the approved Session Preference rule (BR-6), with explicit valid and invalid scenarios. |
 | F-6 | `tech.md` claimed PostgreSQL was a drop-in replacement for SQLite. | Corrected: a later migration may need adjustments. |
-| F-7 | The requirement ID format differed between `testing-approach.md` (`3.2`) and `structure.md` (`R4.2`). | Aligned to `R<number>.<criterion>`. |
+| F-7 | The requirement ID format differed between `testing-approach.md` (`3.2`) and `structure.md` (`R4.2`). | First aligned to `R<number>.<criterion>`. F-9 replaced that with Kiro's native format: `Requirement N`, acceptance criteria `N.M`, cited together with the spec folder name. |
 | F-8 | The voting rules (BR-14, BR-15) were Proposed in `product.md` but Open in the reviewed diagrams. | Moved to Open, to be decided in Requirements. |
+| F-9 | A cross-file review of the ten steering files on `main` after PR #1 (done with Kiro) found contradictions between Confirmed and Proposed rules, open items listed in four places, and a requirement ID format that differs from Kiro's. | On branch `steering-consistency-fixes`: `product.md` lists the approved changes since the proposal (D-3, D-4, D-5) and `docs/project-proposal.md` stays as submitted. BR-10, BR-18 and BR-19 moved to Confirmed, and "exactly one Host per Room" was added as Proposed BR-20. `product.md` and `tech.md` now hold the only lists of open decisions. Every proposed tool is listed in `tech.md` and `THIRD_PARTY.md`. Requirement IDs follow Kiro's native format (`Requirement N`, criteria `N.M`), cited together with the spec folder name; this supersedes F-7. |
+| F-10 | The same review found inconsistent names: "Room Participant" in the use case diagram, `GenrePreference` in the class diagram, `RankedMovie` with no glossary entry, and several names for the external movie service. It also found that the diagrams existed only as PNGs, with no editable source. | The glossary gained Ranked Movie and Movie Data Provider. Diagrams use Participant and `PreferredGenre`, and `Room.status` was added. Editable PlantUML sources were added for all three diagrams, and the PNGs were re-exported from them. |
+| F-11 | **AI finding partly rejected.** Kiro reported that making Registered User, Guest and Host specializations of Participant conflicts with the glossary. | Rejected: this is standard UML actor generalization. Accepted only the rename "Room Participant" to "Participant". |
+| F-12 | **AI finding partly rejected.** Kiro reported missing use cases: no Join Room for the Host, no start/close voting and no account deletion. | Rejected the first two: the Host inherits Join Room from Participant through generalization, and start/close voting is left out on purpose because BR-15 is Open. Accepted "Delete account and data", which is now in the use case diagram. |
+| F-13 | **Deferred.** Kiro also raised items that are feature-level, not cross-cutting: the Session Preference "or" wording, session cookies across two container origins, the Guest token, and undefined terms such as the candidate pool and Room lifecycle states. | Left out of steering on purpose, so steering holds only cross-cutting rules. They will be resolved in the feature requirements (14 Dec) and design (21 Dec). |
 
 ## Open decisions
-- External movie data provider, and verification of its terms.
-- Approval of the proposed stack (React, TypeScript, FastAPI, SQLite, short polling), Docker Compose and the container configuration.
-- Whether Inspiration Movies and a Preferred Genre can be combined. Where the selectable genre list comes from.
-- Host eligibility, for example whether a Guest may create a Room.
-- Voting workflow, vote limits and tie-breaking (BR-14, BR-15).
-- Onboarding size, rating weights, scoring formulas, taste vs. session weighting, number of recommendations, maximum Room size, and Room and Guest expiry and retention periods.
-- Editable diagram sources (PlantUML) are not in the repository. The course asks for editable source formats where practical.
-- Packaging tool, migrations, hosting, MCP server, Skill, CI, collaboration tools, project license, UI language.
-- Redistribution permission for `docs/course-requirements.md` (instructor confirmation needed).
+Open decisions are kept in one list per area. They are not repeated here.
+- Product decisions: [`product.md`](../.kiro/steering/product.md#open-product-decisions-resolve-in-requirements-or-design)
+- Technical decisions: [`tech.md`](../.kiro/steering/tech.md#open-technical-decisions)

@@ -1,0 +1,51 @@
+@startuml deployment
+' MovieMatch UML Deployment diagram. Docker is confirmed; everything marked "proposed" is not approved yet.
+title MovieMatch — UML Deployment Diagram\n<size:12>Docker confirmed • proposed two-container architecture • provider and hosting undecided</size>
+
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontSize 13
+skinparam node {
+  BackgroundColor #EDF1FA
+  BorderColor #1F2A44
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2A44
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2A44
+}
+skinparam ArrowColor #4F6078
+
+node "User device(s)" <<device>> as USER_DEVICE {
+  node "Web browser" <<executionEnvironment>> as BROWSER {
+    artifact "Loaded web UI\nHTML / CSS / JS" <<artifact>> as LOADED_UI
+  }
+}
+
+node "Application host (local or hosted)" <<device>> as APP_HOST {
+  node "Docker Engine" <<executionEnvironment>> as DOCKER {
+    node "Frontend container (proposed)" <<executionEnvironment>> as FRONTEND {
+      artifact "Web UI bundle (React + TypeScript proposed)" <<artifact>> as UI_BUNDLE
+    }
+    node "Backend container (proposed)" <<executionEnvironment>> as BACKEND {
+      artifact "Python backend application (FastAPI proposed)" <<artifact>> as API_APP
+    }
+  }
+  rectangle "Docker volume (persistent storage, proposed)" as VOLUME {
+    artifact "SQLite database file (proposed)" <<artifact>> as SQLITE_FILE
+  }
+}
+
+node "Movie Data Provider API\nMovie data / recommendations\nProvider selection open" <<executionEnvironment>> as PROVIDER
+
+FRONTEND -[hidden]right- BACKEND
+BROWSER -down- FRONTEND : HTTPS / UI
+BROWSER -down- BACKEND : HTTPS / JSON
+BACKEND -right- PROVIDER : HTTPS
+API_APP ..> SQLITE_FILE : Mounted file access
+
+footer Docker Compose and short polling are proposed. Provider credentials remain server-side.\nSQLite is a file in persistent storage, not a separate execution environment.
+@enduml

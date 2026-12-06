@@ -1,0 +1,75 @@
+@startuml use-case
+' MovieMatch UML Use Case diagram. Export to PNG with PlantUML; the PNG sits next to this file.
+title MovieMatch — UML Use Case Diagram\n<size:12>Initial scope • personal discovery and group movie nights</size>
+
+left to right direction
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #EDF1FA
+  BorderColor #1F2A44
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2A44
+}
+skinparam rectangle {
+  BorderColor #1F2A44
+}
+skinparam ArrowColor #4F6078
+
+actor "Registered User" as RU
+actor "Guest" as G
+actor "Host" as H
+actor "Participant" as P
+actor "Movie Data Provider" as MDP
+
+rectangle "MovieMatch" {
+  usecase "Register / Sign in" as UC_REGISTER
+  usecase "Rate Movies\n(Onboarding / Refinement)" as UC_RATE
+  usecase "View Personal\nRecommendations" as UC_PERSONAL
+  usecase "Delete account and data" as UC_DELETE
+  usecase "Retrieve Movie Data\nand Recommendations" as UC_DATA
+
+  usecase "Join Room with Code" as UC_JOIN
+  usecase "Select Inspiration Movies" as UC_INSPIRATION
+  usecase "Select Preferred Genre" as UC_GENRE
+  usecase "View Group\nRecommendations" as UC_GROUP
+  usecase "Vote for a Movie" as UC_VOTE
+  usecase "View Selected Movie" as UC_SELECTED
+  usecase "Create Room" as UC_CREATE
+
+  note as N_SESSION
+    Session preference: 1–2 inspiration movies or a preferred genre.
+  end note
+}
+
+' Registered User goals
+RU -- UC_REGISTER
+RU -- UC_RATE
+RU -- UC_PERSONAL
+RU -- UC_DELETE
+
+' Participant goals (inherited by Registered User, Guest and Host)
+P -- UC_JOIN
+P -- UC_INSPIRATION
+P -- UC_GENRE
+P -- UC_GROUP
+P -- UC_VOTE
+P -- UC_SELECTED
+
+' Host goal
+H -- UC_CREATE
+
+' External system
+MDP -- UC_DATA
+
+' Actor generalization
+P <|-- RU
+P <|-- G
+P <|-- H
+
+footer Genre selection is an alternative to inspiration movies; combination rules remain open.\nHost eligibility and detailed voting controls remain open. Provider calls are not mandatory on every action.
+@enduml
