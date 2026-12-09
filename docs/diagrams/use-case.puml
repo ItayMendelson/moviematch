@@ -1,11 +1,12 @@
 @startuml use-case
-' MovieMatch UML Use Case diagram. Export to PNG with PlantUML; the PNG sits next to this file.
-title MovieMatch — UML Use Case Diagram\n<size:12>Initial scope • personal discovery and group movie nights</size>
+' MovieMatch UML Use Case diagram: main goals and the parts that are easy to misread.
+' Edit this file, then re-export: plantuml -tpng docs/diagrams/use-case.puml
+title MovieMatch — Use Case Diagram
 
 left to right direction
 skinparam shadowing false
 skinparam dpi 200
-skinparam defaultFontSize 13
+skinparam defaultFontSize 14
 skinparam packageStyle rectangle
 skinparam usecase {
   BackgroundColor #EDF1FA
@@ -15,61 +16,38 @@ skinparam actor {
   BackgroundColor #FFFFFF
   BorderColor #1F2A44
 }
-skinparam rectangle {
-  BorderColor #1F2A44
-}
-skinparam ArrowColor #4F6078
+skinparam ArrowColor #1F2A44
 
-actor "Registered User" as RU
+' Primary actor top left, Guest below it. No arrows between actors.
+actor "User" as U
 actor "Guest" as G
-actor "Host" as H
-actor "Participant" as P
-actor "Movie Data Provider" as MDP
+' Passive system actor on the right: MovieMatch calls it, it never starts anything.
+actor "<<system>>\nMovie Data Provider" as MDP
 
 rectangle "MovieMatch" {
-  usecase "Register / Sign in" as UC_REGISTER
-  usecase "Rate Movies\n(Onboarding / Refinement)" as UC_RATE
-  usecase "View Personal\nRecommendations" as UC_PERSONAL
-  usecase "Delete account and data" as UC_DELETE
-  usecase "Retrieve Movie Data\nand Recommendations" as UC_DATA
-
-  usecase "Join Room with Code" as UC_JOIN
-  usecase "Select Inspiration Movies" as UC_INSPIRATION
-  usecase "Select Preferred Genre" as UC_GENRE
-  usecase "View Group\nRecommendations" as UC_GROUP
-  usecase "Vote for a Movie" as UC_VOTE
-  usecase "View Selected Movie" as UC_SELECTED
-  usecase "Create Room" as UC_CREATE
-
-  note as N_SESSION
-    Session preference: 1–2 inspiration movies or a preferred genre.
-  end note
+  ' Shown top to bottom in time order: personal taste first, then the group movie night.
+  ' The declaration order below is what makes the layout engine draw them in that order.
+  usecase "Rate Movies" as UC_RATE
+  usecase "Get Personal\nRecommendations" as UC_PERSONAL
+  usecase "Submit Session Preference\n(1–2 movies or a genre)" as UC_PREF
+  usecase "Create Movie Night Room" as UC_CREATE
+  usecase "Join Room with Room Code" as UC_JOIN
+  usecase "Vote on Group\nRecommendation" as UC_VOTE
 }
 
-' Registered User goals
-RU -- UC_REGISTER
-RU -- UC_RATE
-RU -- UC_PERSONAL
-RU -- UC_DELETE
 
-' Participant goals (inherited by Registered User, Guest and Host)
-P -- UC_JOIN
-P -- UC_INSPIRATION
-P -- UC_GENRE
-P -- UC_GROUP
-P -- UC_VOTE
-P -- UC_SELECTED
+U --> UC_RATE
+U --> UC_PERSONAL
+U --> UC_CREATE
+U --> UC_JOIN
+U --> UC_PREF
+U --> UC_VOTE
 
-' Host goal
-H -- UC_CREATE
+G --> UC_JOIN
+G --> UC_PREF
+G --> UC_VOTE
 
-' External system
-MDP -- UC_DATA
-
-' Actor generalization
-P <|-- RU
-P <|-- G
-P <|-- H
-
-footer Genre selection is an alternative to inspiration movies; combination rules remain open.\nHost eligibility and detailed voting controls remain open. Provider calls are not mandatory on every action.
+UC_RATE --> MDP
+UC_PERSONAL --> MDP
+UC_VOTE --> MDP
 @enduml

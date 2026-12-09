@@ -36,7 +36,7 @@ Use exactly these terms in specs, code, UI text and tests.
 
 | Term | Meaning | Do not call it |
 | --- | --- | --- |
-| Registered User | A person with a persistent personal account | member, customer |
+| Registered User | A person with a persistent personal account. Diagrams use the short role name "User". | member, customer |
 | Guest | A person who joins one Room without a permanent account | anonymous user |
 | Participant | A Registered User or Guest who has joined a specific Room | player, attendee |
 | Host | The Participant who created the Room | admin, owner |
@@ -105,6 +105,6 @@ This is the only list of open product decisions. Open technical decisions are li
 3. The system produces a Group Recommendation, Participants vote, and the Selected Movie is shown to all.
 
 ## Diagrams
-- [UML Use Case diagram](../../docs/diagrams/use-case.png). Actors, goals and the system boundary.
+- [UML Use Case diagram](../../docs/diagrams/use-case.png). The main goals of User and Guest, and the Movie Data Provider.
 - [UML Domain Class diagram](../../docs/diagrams/domain-class.png). The conceptual business objects. It is not a database schema.
 - Notes on all diagrams are in `diagrams.md`.
