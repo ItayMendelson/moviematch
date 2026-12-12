@@ -4,7 +4,7 @@ Spec folder: `group-recommendations-and-voting`. Baseline: `requirements.md` on 
 
 Status labels follow `product.md` (Confirmed, Proposed, Open). Decision IDs (D-n) refer to `docs/DECISIONS.md`. Values in [brackets] are tunable.
 
-**Shared foundation:** runtime view, error precedence, the Movie Data Provider adapter (including the adult-content default, D-40), `MovieCatalog`, Actor resolution and the cleanup loop are in `taste-profile-and-recommendations/design.md`, sections 2.2 and 4. The Taste Profile formula `T(c)` is in its section 3.2. Rooms, Participants, Session Preferences, `RoomGuard` and polling are in `movie-night-rooms/design.md`.
+**Shared foundation:** defined once in steering (D-31): modules and error precedence in `structure.md`, the Movie Data Provider adapter (including the adult-content default, D-40) and `MovieCatalog` caching in `movie-data-api.md`, and Sessions, Guest tokens and Actor resolution in `security-privacy.md`. The runtime view is in `tech.md` and the UML Deployment diagram. The cleanup loop is in `structure.md`, Backend modules. The Taste Profile formula `T(c)` is in its section 3.2. Rooms, Participants, Session Preferences, `RoomGuard` and polling are in `movie-night-rooms/design.md`.
 
 UML diagrams are PlantUML sources in `docs/diagrams/` (D-46). UI screens follow `.kiro/steering/frontend-conventions.md` (D-47).
 
@@ -26,7 +26,7 @@ Design goals:
 
 ## 2. System Architecture
 
-The runtime view is the UML Deployment diagram (`docs/diagrams/deployment.puml`) and the shared foundation. This spec's components depend on each other as follows:
+The runtime view is the UML Deployment diagram (`docs/diagrams/deployment.puml`) with `tech.md`; the shared modules are in `structure.md`. This spec's components depend on each other as follows:
 - **Routers** call `RoomGuard` (from `movie-night-rooms`), then `GroupRecommendationService` or `VotingService`.
 - **`GroupRecommendationService`** uses `CandidatePoolBuilder`, `TasteProfileService` (taste spec) and the pure `ranking.group`.
 - **`CandidatePoolBuilder`** and **`TasteProfileService`** use the shared `MovieCatalog`.
@@ -97,7 +97,7 @@ Only `CandidatePoolBuilder` and `TasteProfileService` reach the provider, and on
 2. Remove every Inspiration Movie of the Room from all queues (D-26).
 3. Round-robin: in each round, every Participant in order contributes the next Movie from its queue that is not yet in the pool. A Participant with an empty queue is skipped.
 4. Stop as soon as the pool has [100] Movies (7.1) or all queues are empty.
-5. **Adult titles** are already excluded by the adapter, as a proposed default (D-40, `taste-profile-and-recommendations` design §4.1). **No other filters** are added (D-27). Movies a Participant rated `dislike` stay in the pool; their low taste match handles them.
+5. **Adult titles** are already excluded by the adapter, as a proposed default (D-40, `movie-data-api.md` rule 11). **No other filters** are added (D-27). Movies a Participant rated `dislike` stay in the pool; their low taste match handles them.
 
 **Edge cases.**
 - **Empty pool:** 409 `NO_CANDIDATES`, and the Room stays `collecting` (1.6).
@@ -151,7 +151,7 @@ def rank_group(candidates: list[Movie], participants: list[ParticipantInput], li
 ### 3.4 Starting voting (Proposed, D-44)
 
 Network calls should not run while SQLite's write lock is held, and the result must match the final Session Preferences.
-1. **Checks** (precedence, shared foundation):
+1. **Checks** (in the order of `structure.md`, Error precedence):
    - 401 when not signed in;
    - 404 `ROOM_NOT_FOUND`;
    - 403 `NOT_A_PARTICIPANT` (1.9);
@@ -335,14 +335,18 @@ All ranking properties are property-based tests with Hypothesis (D-37), as the n
 
 ## 9. Sequence diagrams and data flows
 
-The PNG exports of both diagrams are pending (F-34). The sources are included here.
+Each diagram is shown as its PNG export, followed by its editable PlantUML source.
 
 ### 9.1 Start voting
+![Sequence diagram: start voting](../../../docs/diagrams/seq-start-voting.png)
+
 Source: `docs/diagrams/seq-start-voting.puml`.
 
 #[[file:docs/diagrams/seq-start-voting.puml]]
 
 ### 9.2 Close voting with a tie, then the Host selects
+![Sequence diagram: close voting with a tie](../../../docs/diagrams/seq-close-tie.png)
+
 Source: `docs/diagrams/seq-close-tie.puml`.
 
 #[[file:docs/diagrams/seq-close-tie.puml]]
@@ -370,3 +374,15 @@ Source: `docs/diagrams/seq-close-tie.puml`.
 | 5. Close and choose | `VotingService` §3.5, `rooms` columns §5, §9.2 | 13, 14, 15 | integration, stateful, end-to-end |
 | 6. Provider failures after start | Stored recommendation, `movies` details §5 | 15 | integration |
 | 7. Non-functional | §8 performance, security, accessibility | 10 | performance, security, accessibility |
+
+## 12. Risks
+
+Likelihood and impact are the team's estimates (Low, Medium, High). Each risk names how the design reduces it and how the team will notice it.
+
+| Risk | Likelihood | Impact | Mitigation in this design | Early signal |
+| --- | --- | --- | --- | --- |
+| The group formula produces results the group feels are unfair | Medium | Medium | Mean plus minimum (D-23), session priority (§4.4), the worked examples in §4 as fixed tests, and bracketed weights that change only through `docs/DECISIONS.md` | Team Rooms during the beta; Properties 1, 8 and 9 |
+| Starting voting is slow with [8] Participants because of provider calls | Medium | Medium | Lists fetched once and cached for [24] hours, before the write lock (D-44); the pool is capped at [100]; ranking is pure and in memory | Ranking benchmark for 7.1 and the start-voting timing in the end-to-end test |
+| A list fetched inside the write lock blocks other writers (D-44) | Low | Medium | Only when a preference changed after the cache was warmed; rule 10 limits the wait to [5] seconds per try with at most [2] retries | Logged count of fetches inside the lock |
+| Niche Session Preferences give an empty or very small candidate pool | Low | Medium | Fallback from recommendations to similar to genre lists (§3.2); fewer than [5] Ranked Movies allowed (2.8); 409 `NO_CANDIDATES` keeps the Room open | Integration tests for 1.6 and 2.8 |
+| Ties are frequent in small Rooms | Medium | Low | The Host chooses among the tied Movies (BR-15, §3.5); frozen counts keep the choice transparent | Close-outcome Property 13 |

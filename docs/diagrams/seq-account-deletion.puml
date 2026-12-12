@@ -4,6 +4,7 @@
 title Account deletion (taste-profile-and-recommendations 3, movie-night-rooms 5.5)
 
 skinparam shadowing false
+hide footbox
 skinparam dpi 200
 skinparam defaultFontSize 14
 skinparam ArrowColor #1F2A44

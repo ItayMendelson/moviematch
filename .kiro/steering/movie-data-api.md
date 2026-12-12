@@ -1,7 +1,7 @@
 ---
 inclusion: auto
 name: movie-data-api
-description: Rules for the Movie Data Provider, the external movie data and recommendation service (for example TMDB, a candidate that has not been confirmed). Use when selecting a Movie Data Provider, or when specifying, designing, implementing or testing anything that fetches, stores, caches or displays movie metadata, posters or Movie Data Provider recommendations, including attribution and licensing.
+description: Rules for the Movie Data Provider, the external movie data and recommendation service (TMDB is preferred, D-18, subject to licensing clarification). Use when selecting a Movie Data Provider, or when specifying, designing, implementing or testing anything that fetches, stores, caches or displays movie metadata, posters or Movie Data Provider recommendations, including attribution and licensing.
 ---
 
 # Movie Data Provider
@@ -62,5 +62,59 @@ def score_candidates(candidates: list[Movie], profiles: list[TasteProfile],
 10. **Timeout and retries (Proposed).** Every call has a timeout of at most [5] seconds and at most [2] retries. When they are used up, the backend answers with status 503 and code `PROVIDER_UNAVAILABLE`. Specs refer to this rule and do not repeat it.
 11. **Adult content (Proposed, D-40, BR-21).** Requests send the provider's adult-content filter explicitly (TMDB: `include_adult=false`), and the adapter drops items marked adult. MovieMatch does not rely on provider defaults.
 12. **No provider data in AI tools (Confirmed, D-30).** Movie Data Provider data is never passed to an AI-connected MCP server, and never copied into issues, comments or prompts. Development uses `FakeProvider` data.
+## Adapter interface and caching
+Shared by all three feature specs (D-31). Rule numbers above still apply.
+
+### Adapter interface (Proposed)
+
+```python
+class MovieDataProvider(Protocol):
+    async def search_movies(self, query: str, page: int = 1) -> list[Movie]: ...
+    async def get_movie(self, movie_id: int) -> Movie | None: ...        # None: the provider does not know the ID
+    async def list_genres(self) -> list[Genre]: ...
+    async def popular(self, page: int = 1) -> list[Movie]: ...
+    async def recommendations(self, movie_id: int) -> list[Movie]: ...
+    async def similar(self, movie_id: int) -> list[Movie]: ...
+    async def discover_by_genres(self, genre_ids: list[int], page: int = 1) -> list[Movie]: ...   # any of the genres
+```
+
+- `Movie = (id: int, title: str, year: int | None, poster_path: str | None, genre_ids: frozenset[int])`. The **Movie ID is an integer** (D-34). TMDB IDs are integers, and the fake provider uses integers too.
+- `Genre = (id: int, name: str)`.
+- Every method raises `ProviderUnavailable` once the timeout and retry limits in `movie-data-api.md` rule 10 are used up, on HTTP 429, or when the response cannot be read. Services map it to 503 `PROVIDER_UNAVAILABLE`.
+- List items without an ID or a title are dropped by the adapter (`taste-profile-and-recommendations` 10.4). Missing year, poster or genres are allowed.
+- **Adult content (Proposed, D-40).** Every TMDB request that accepts it sends `include_adult=false` explicitly, so MovieMatch does not depend on TMDB's defaults. The adapter also drops any item marked `adult: true`. This applies to search, popular, recommendations, similar and discover. It is a product rule without a requirement yet; see `docs/REQUIREMENT-CHANGE-PROPOSALS.md`.
+
+TMDB mapping (D-18). All endpoints except `get_movie` were checked in TMDB's official API reference on 5 Dec 2026. The movie-details endpoint is a widely documented part of the same API but its reference page was not opened, so check it before implementation.
+
+| Method | TMDB endpoint |
+| --- | --- |
+| `search_movies` | `GET /3/search/movie?query=…&page=…` |
+| `get_movie` | `GET /3/movie/{id}` (HTTP 404 becomes `None`) |
+| `list_genres` | `GET /3/genre/movie/list` |
+| `popular` | `GET /3/movie/popular?page=…` |
+| `recommendations` | `GET /3/movie/{id}/recommendations` (page 1) |
+| `similar` | `GET /3/movie/{id}/similar` (page 1) |
+| `discover_by_genres` | `GET /3/discover/movie?with_genres=a\|b&sort_by=popularity.desc&page=…` |
+
+- Authentication is the bearer token in the `Authorization` header, read from `MOVIE_API_TOKEN` and used only in the backend container (`taste-profile-and-recommendations` 11.3).
+- The language is `en-US` (`taste-profile-and-recommendations` 11.7).
+- Poster URLs are built as `https://image.tmdb.org/t/p/w342{poster_path}` (Proposed). TMDB documents a `/configuration` call that returns the base URL; the constant is a simplification to revisit.
+
+`FakeProvider` serves **synthetic** Movies (invented titles and IDs) from `backend/tests/fixtures/`. It is used by all automated tests and for an offline demo (D-39).
+
+### Caching (`MovieCatalog`, Proposed)
+
+`MovieCatalog` wraps the provider and is the only caller of it.
+
+| Data | Storage | Fresh for | Deleted after | Status |
+| --- | --- | --- | --- | --- |
+| Lists (popular, recommendations, similar, discover, search) | `provider_cache` | [24] hours | [24] hours | D-28 |
+| Movie details (title, year, poster path, genres) | `movies` | [30] days, then refreshed when next needed | [150] days since fetch | D-28 |
+| Genre list | `genres` | [24] hours; the last successful list is kept for outages | [150] days | D-28 |
+
+- All durations stay inside TMDB's 6-month caching limit (API Terms §1.C). D-28 is subject to the licensing clarification in F-22.
+- Every list result also upserts its Movies into `movies`, so ranking needs no detail calls.
+- When genres of a rated Movie are missing (for example after purging), `TasteProfileService` asks `MovieCatalog.get_movie`. If the provider is unavailable, the request fails with 503 (`taste-profile-and-recommendations` 10.2). The profile is never computed from partial data.
+
 ## Open decisions
 The open decisions about the Movie Data Provider (the licensing clarification with TMDB and its effect on D-18 and D-28) are listed only in `tech.md`, section "Open technical decisions". The questions themselves are in `docs/DECISIONS.md` F-22.

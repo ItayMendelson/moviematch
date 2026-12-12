@@ -33,7 +33,7 @@ Details: [.kiro/steering/tech.md](.kiro/steering/tech.md).
 
 ## Project documentation
 - Steering: [product](.kiro/steering/product.md), [tech](.kiro/steering/tech.md), [structure](.kiro/steering/structure.md), [workflow](.kiro/steering/workflow.md), [security and privacy](.kiro/steering/security-privacy.md), [movie data API](.kiro/steering/movie-data-api.md), [testing](.kiro/steering/testing-approach.md), [diagrams](.kiro/steering/diagrams.md), [Python conventions](.kiro/steering/python-conventions.md), [frontend conventions](.kiro/steering/frontend-conventions.md)
-- UML diagrams: [Use Case](docs/diagrams/use-case.png), [Deployment](docs/diagrams/deployment.png), [Domain Class](docs/diagrams/domain-class.png). The PlantUML sources (`.puml`) are in the same folder.
+- UML diagrams: [Use Case](docs/diagrams/use-case.png), [Deployment](docs/diagrams/deployment.png), [Domain Class](docs/diagrams/domain-class.png), [Design Class](docs/diagrams/design-class.png), plus the sequence diagrams of the feature designs. The PlantUML sources (`.puml`) are in the same folder.
 - [Decision log](docs/DECISIONS.md)
 - [Third-party components and licenses](docs/THIRD_PARTY.md)
 - [Course requirements](docs/course-requirements.md). Redistribution permission is pending instructor confirmation; see `docs/THIRD_PARTY.md`.

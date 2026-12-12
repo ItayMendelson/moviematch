@@ -27,7 +27,7 @@ moviematch/
 │   ├── public/fonts/    # self-hosted Outfit and Inter files with their OFL license files
 │   └── tests/
 ├── docs/                # proposal, course requirements, THIRD_PARTY.md, DECISIONS.md, TRACEABILITY.md (planned)
-│   └── diagrams/        # PlantUML sources (.puml) and PNG exports: use-case, deployment, domain-class, seq-* (design sequence diagrams)
+│   └── diagrams/        # PlantUML sources (.puml) and PNG exports: use-case, deployment, domain-class, design-class, seq-* (design sequence diagrams)
 ├── .env.example         # planned, created with the first code
 ├── compose file         # planned (Docker Compose, Proposed), created with the first implementation task
 └── README.md
@@ -41,6 +41,27 @@ Dependencies point one way: `api -> services -> ranking / models / providers`.
 - Services enforce the business rules from `product.md` and cite rule IDs (for example `# BR-6`).
 - Ranking receives plain data and returns scores. No network, database or Movie Data Provider access.
 - The adapter in `providers/` is the only code that talks to the Movie Data Provider. Everything else uses MovieMatch's own types.
+
+## Backend modules (Proposed, D-31)
+Shared by all three feature specs. Each feature's `design.md` adds its own services and refers here. In "Used by", taste = `taste-profile-and-recommendations`, rooms = `movie-night-rooms`, group = `group-recommendations-and-voting`.
+
+| Module | Responsibility | Used by |
+| --- | --- | --- |
+| `core/config` | Reads settings from environment variables (`.env`), for example `MOVIE_API_TOKEN`, `DATABASE_URL`, `FRONTEND_ORIGIN`, `SESSION_DAYS` | all |
+| `core/errors` | `AppError(status, code, message)` and one exception handler that produces `{"error": {"code", "message"}}` | all |
+| `core/db` | SQLAlchemy engine and session, SQLite in WAL mode, foreign keys on, short transactions. State changes use `BEGIN IMMEDIATE` so that writes are serialized. | all |
+| `core/auth` | Resolves the **Actor** of each request (`security-privacy.md`, Actor resolution) | all |
+| `core/rate_limit` | In-memory sliding-window counters (sign-in per email, join per Client) | taste, rooms |
+| `providers/` | `MovieDataProvider` interface, `TmdbProvider`, `FakeProvider` (`movie-data-api.md`, Adapter interface) | all |
+| `services/movie_catalog` | Caching layer over the provider; returns MovieMatch `Movie` and `Genre` types (`movie-data-api.md`, Caching) | all |
+| `services/cleanup` | A background loop every [10] minutes: deletes expired Rooms (`movie-night-rooms` 5.1), refreshes or purges cached Movie data (D-28) | all |
+| `ranking/` | Pure scoring functions: `taste.py`, `personal.py` (`taste-profile-and-recommendations`), `group.py` (`group-recommendations-and-voting`) | taste, group |
+
+The UML Design Class diagram shows the main backend classes of all three specs, their public operations and their dependencies. Ranking modules depend on nothing else, and only `MovieCatalog` reaches the `MovieDataProvider` interface, which `TmdbProvider` and `FakeProvider` realize.
+
+![MovieMatch UML Design Class diagram](../../docs/diagrams/design-class.png)
+
+Source: `docs/diagrams/design-class.puml`.
 
 ## Naming
 | Element | Convention | Example |
@@ -64,6 +85,25 @@ Dependencies point one way: `api -> services -> ranking / models / providers`.
 - An action that is not create, read, update or delete may use a kebab-case action path under its resource, for example `POST /api/rooms/{room_code}/voting-start` (D-43, Proposed).
 - Status codes: 400 invalid input, 401 not signed in, 403 not allowed, 404 not found, 409 conflicting state (for example voting in a closed Room), 429 too many attempts, 503 Movie Data Provider unavailable.
 - One error shape everywhere: `{"error": {"code": "ROOM_CLOSED", "message": "Voting has ended for this room."}}`.
+
+### Error precedence (Proposed, D-35)
+A request is checked in this order, and the first failing check decides the response. The specs define the codes; this order decides which one wins when several apply. `ROOM_CLOSED` beats every other state code (`group-recommendations-and-voting` 5.9).
+
+| Step | Check | Example codes |
+| --- | --- | --- |
+| 0 | Rate limit (sign-in, join) | 429 `TOO_MANY_ATTEMPTS` |
+| 1 | Request shape: types, required fields, unknown fields | 400 `INVALID_INPUT` |
+| 2 | Signed in at all | 401 `NOT_SIGNED_IN` |
+| 3 | Actor type allowed for the endpoint | 403 `GUEST_CANNOT_RATE`, `GUEST_NOT_ALLOWED`, `GUEST_CANNOT_CREATE_ROOM` |
+| 4 | Room exists and is not expired | 404 `ROOM_NOT_FOUND` |
+| 5 | Actor belongs to the Room | 403 `NOT_A_PARTICIPANT` |
+| 6 | Room is `closed` and the request is a change | 409 `ROOM_CLOSED` |
+| 7 | Role or ownership | 403 `HOST_ONLY`, `FORBIDDEN` |
+| 8 | Other state conditions | 409 `ROOM_NOT_COLLECTING`, `VOTING_NOT_OPEN`, `NOTICE_NOT_ACKNOWLEDGED`, `PROFILE_NOT_INITIALIZED`, … |
+| 9 | Business validation of values | 400 `INVALID_RATING`, `INVALID_SESSION_PREFERENCE`, `INVALID_VOTE_TARGET`, … |
+| 10 | Checks that need the Movie Data Provider | 404 `MOVIE_NOT_FOUND`, 503 `PROVIDER_UNAVAILABLE` |
+
+Specific "existing participation" rules (`movie-night-rooms` 2.4, 2.11) run between steps 5 and 6, as those criteria require.
 
 ## Steering vs. specs
 | Steering | Feature spec |

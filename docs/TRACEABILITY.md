@@ -11,15 +11,15 @@ Keep this file in step with the specs: when a Requirement is added, removed or r
 | Requirement | Priority | Use case | Business rules | Design | Tasks | Tests |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1. Register an account | Must | none (account handling) | BR-1 | `design.md`: AuthService, `users` (§3.1, §5); P11 |  |  |
-| 2. Sign in and sign out | Must | none (account handling) | BR-1 | `design.md`: AuthService, `sessions`, Actor resolution (§4.3); rate limit |  |  |
+| 2. Sign in and sign out | Must | none (account handling) | BR-1 | `design.md`: AuthService, `sessions`, Actor resolution (`security-privacy.md`); rate limit |  |  |
 | 3. Delete an account | Should | none (account handling) | BR-16, BR-20 | `design.md`: AccountService, RoomMembershipService (§9.3, `seq-account-deletion.puml`); P11 |  |  |
 | 4. Show a privacy notice before the first Rating | Should | Rate Movies | BR-18 | `design.md`: PrivacyNoticeService, `users.notice_acknowledged_at` |  |  |
-| 5. Onboarding | Must | Rate Movies | BR-2, BR-3, BR-4, BR-11 | `design.md`: OnboardingService, `shown_movies`, adult-content default (§3.4, §4.1); UI: `frontend-conventions.md` |  |  |
+| 5. Onboarding | Must | Rate Movies | BR-2, BR-3, BR-4, BR-11 | `design.md`: OnboardingService, `shown_movies`, adult-content default (§3.4, `movie-data-api.md` rule 11); UI: `frontend-conventions.md` |  |  |
 | 6. Rate a Movie, now and later | Must | Rate Movies | BR-2, BR-3, BR-4, BR-10 | `design.md`: RatingService, `ratings` (§9.1); P1, P5 |  |  |
 | 7. Taste Profile initialization | Must | Rate Movies, Get Personal Recommendations | BR-2, BR-3, BR-4, BR-11 | `design.md`: TasteProfileService, `ranking.taste` (§3.2); P1–P4 |  |  |
 | 8. Personal Recommendations | Must | Get Personal Recommendations | BR-2, BR-3, BR-5, BR-9, BR-17 | `design.md`: PersonalRecommendationService, `ranking.personal` (§3.3, §9.2); P1, P2, P6–P8 |  |  |
-| 9. Ratings and Taste Profile are private | Must | Rate Movies, Get Personal Recommendations | BR-10, BR-18 | `design.md`: Ownership checks (§3.1), Actor resolution (§4.3); P9, P10 |  |  |
-| 10. Movie Data Provider failures | Should | Rate Movies, Get Personal Recommendations | - | `design.md`: MovieCatalog (§4.2), adapter (§4.1), error table (§7) |  |  |
+| 9. Ratings and Taste Profile are private | Must | Rate Movies, Get Personal Recommendations | BR-10, BR-18 | `design.md`: Ownership checks (§3.1), Actor resolution (`security-privacy.md`); P9, P10 |  |  |
+| 10. Movie Data Provider failures | Should | Rate Movies, Get Personal Recommendations | - | `design.md`: MovieCatalog and adapter (`movie-data-api.md`), error table (§7) |  |  |
 | 11. Non-functional requirements | Should | Rate Movies, Get Personal Recommendations | - | `design.md`: Architecture (§2), testing (§8); P8, P10; visual identity and contrast: `frontend-conventions.md` |  |  |
 | 12. Rating history | Could | Rate Movies | BR-4 | `design.md`: RatingService, history endpoint (§3.1, §7) |  |  |
 

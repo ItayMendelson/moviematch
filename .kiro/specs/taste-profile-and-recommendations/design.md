@@ -4,7 +4,7 @@ Spec folder: `taste-profile-and-recommendations`. Baseline: `requirements.md` on
 
 Status labels follow `product.md`: **Confirmed** (approved by the team), **Proposed** (a working default that needs approval), **Open** (undecided). Decision IDs (D-n) refer to `docs/DECISIONS.md`. Values in [brackets] are tunable and change only through `docs/DECISIONS.md`.
 
-This file also holds the **shared foundation** used by all three specs (section 2.2). `movie-night-rooms/design.md` and `group-recommendations-and-voting/design.md` refer to it and do not repeat it. `tech.md` points here for the details (D-31).
+The **shared foundation** used by all three specs (modules, error precedence, provider adapter, caching, Actor resolution) is in steering; §2.2 says where (D-31).
 
 UML diagrams are PlantUML sources in `docs/diagrams/` (D-9, D-46). UI screens follow the visual identity and interaction states in `.kiro/steering/frontend-conventions.md` (D-47).
 
@@ -31,45 +31,27 @@ Docker is Confirmed (D-2). The rest follows the Proposed stack in `tech.md` (D-8
 
 ![MovieMatch UML Deployment diagram](../../../docs/diagrams/deployment.png)
 
-Source: `docs/diagrams/deployment.puml`. The PNG must be re-exported from the updated source before merging (F-34).
+Source: `docs/diagrams/deployment.puml`.
 
 - **Same origin (Proposed, D-32).** The frontend container (nginx) serves the UI and forwards `/api/*` to the backend over the internal Docker network. The browser therefore talks to one origin. Cookies work without cross-site settings, and CORS allows only the configured frontend origin (11.2).
 - **One backend worker (Proposed, D-38).** In-memory rate-limit counters and the cleanup loop assume a single process. That is sufficient for the [20] concurrent users in the specs.
 - **Posters (Proposed, D-50).** The browser loads poster images directly from the provider's image server, which `movie-data-api.md` rule 4 allows if the provider's terms permit it. MovieMatch stores no images. The privacy notice and the About screen say that poster images come from the provider, which therefore sees the visitor's IP address (`security-privacy.md`).
 
-### 2.2 Shared foundation (used by all three specs)
+### 2.2 Shared foundation (in steering)
 
-Backend modules follow `structure.md`: `api -> services -> ranking / models / providers`.
+The parts that all three specs use are cross-cutting, so they live in steering (D-31). This design and the other two refer to them and do not repeat them:
 
-| Module | Responsibility | Used by |
-| --- | --- | --- |
-| `core/config` | Reads settings from environment variables (`.env`), for example `MOVIE_API_TOKEN`, `DATABASE_URL`, `FRONTEND_ORIGIN`, `SESSION_DAYS` | all |
-| `core/errors` | `AppError(status, code, message)` and one exception handler that produces `{"error": {"code", "message"}}` | all |
-| `core/db` | SQLAlchemy engine and session, SQLite in WAL mode, foreign keys on, short transactions. State changes use `BEGIN IMMEDIATE` so that writes are serialized. | all |
-| `core/auth` | Resolves the **Actor** of each request (section 4.3) | all |
-| `core/rate_limit` | In-memory sliding-window counters (sign-in per email, join per Client) | taste, rooms |
-| `providers/` | `MovieDataProvider` interface, `TmdbProvider`, `FakeProvider` (section 4.1) | all |
-| `services/movie_catalog` | Caching layer over the provider; returns MovieMatch `Movie` and `Genre` types (section 4.2) | all |
-| `services/cleanup` | A background loop every [10] minutes: deletes expired Rooms (`movie-night-rooms` 5.1), refreshes or purges cached Movie data (D-28) | rooms, all |
-| `ranking/` | Pure scoring functions: `taste.py` (this spec), `personal.py` (this spec), `group.py` (`group-recommendations-and-voting`) | taste, group |
+| Topic | Where |
+| --- | --- |
+| Backend modules (`core/*`, `providers/`, `MovieCatalog`, cleanup loop, `ranking/`) and the UML Design Class diagram | `structure.md`, "Backend modules" |
+| Error precedence: which code wins when several apply (D-35) | `structure.md`, "Error precedence" |
+| `MovieDataProvider` adapter interface, TMDB mapping, adult-content default (D-40) | `movie-data-api.md`, "Adapter interface" |
+| `MovieCatalog` caching durations (D-28) | `movie-data-api.md`, "Caching" |
+| Sessions, Guest tokens and Actor resolution (D-33) | `security-privacy.md`, "Sessions, Guest tokens and Actor resolution" |
 
-**Error precedence (Proposed, D-35).** A request is checked in this order, and the first failing check decides the response. The specs define the codes; this order decides which one wins when several apply. `ROOM_CLOSED` beats every other state code (`group-recommendations-and-voting` 5.9).
+The UML Design Class diagram (kept in `structure.md`) shows the main backend classes of all three specs and their dependencies:
 
-| Step | Check | Example codes |
-| --- | --- | --- |
-| 0 | Rate limit (sign-in, join) | 429 `TOO_MANY_ATTEMPTS` |
-| 1 | Request shape: types, required fields, unknown fields | 400 `INVALID_INPUT` |
-| 2 | Signed in at all | 401 `NOT_SIGNED_IN` |
-| 3 | Actor type allowed for the endpoint | 403 `GUEST_CANNOT_RATE`, `GUEST_NOT_ALLOWED`, `GUEST_CANNOT_CREATE_ROOM` |
-| 4 | Room exists and is not expired | 404 `ROOM_NOT_FOUND` |
-| 5 | Actor belongs to the Room | 403 `NOT_A_PARTICIPANT` |
-| 6 | Room is `closed` and the request is a change | 409 `ROOM_CLOSED` |
-| 7 | Role or ownership | 403 `HOST_ONLY`, `FORBIDDEN` |
-| 8 | Other state conditions | 409 `ROOM_NOT_COLLECTING`, `VOTING_NOT_OPEN`, `NOTICE_NOT_ACKNOWLEDGED`, `PROFILE_NOT_INITIALIZED`, … |
-| 9 | Business validation of values | 400 `INVALID_RATING`, `INVALID_SESSION_PREFERENCE`, `INVALID_VOTE_TARGET`, … |
-| 10 | Checks that need the Movie Data Provider | 404 `MOVIE_NOT_FOUND`, 503 `PROVIDER_UNAVAILABLE` |
-
-Specific "existing participation" rules (`movie-night-rooms` 2.4, 2.11) run between steps 5 and 6, as those criteria require.
+![MovieMatch UML Design Class diagram](../../../docs/diagrams/design-class.png)
 
 ## 3. Components and Interfaces (this spec)
 
@@ -98,7 +80,7 @@ Specific "existing participation" rules (`movie-night-rooms` 2.4, 2.11) run betw
 | `GET /api/onboarding/movies` | Next batch of up to [20] not-yet-shown Movies, plus progress | Registered User | 5.1, 5.4, 5.7, 5.8 |
 | `PUT /api/users/{user_id}/shown-movies/{movie_id}` | Record that a Movie was displayed | owner | 5.1, 5.7 |
 | `PUT /api/users/{user_id}/ratings/{movie_id}` with `{"value": "love"}` | Create or replace a Rating | owner | 6 |
-| `GET /api/users/{user_id}/ratings?page=n` | Rating history, newest first, [20] per page | owner | 12 |
+| `GET /api/users/{user_id}/ratings?page=n` | Rating history, newest first, [20] per page, with title, year and Rating value. Changing a value uses the Rating `PUT` above. | owner | 12.1, 12.2, 12.4–12.6 |
 | `GET /api/users/{user_id}/taste-profile` | Initialization status and counts (genre affinities only for the owner) | owner | 7, 9 |
 | `GET /api/users/{user_id}/recommendations` | Up to [10] Personal Recommendations | owner | 8 |
 | `GET /api/movies/search?q=` | Title search (shared with `movie-night-rooms` 3.12) | any signed-in Actor | — |
@@ -106,7 +88,8 @@ Specific "existing participation" rules (`movie-night-rooms` 2.4, 2.11) run betw
 
 - Paths that contain `{user_id}` return 403 `FORBIDDEN` when `user_id` is not the signed-in user (9.2). For Guests, they return 403 `GUEST_CANNOT_RATE` (6.6) or `GUEST_NOT_ALLOWED` (9.3, 12.6).
 - A Rating value outside the four allowed values is accepted by the request schema as a string and rejected by `RatingService` with 400 `INVALID_RATING` (6.5), not `INVALID_INPUT`.
-- Registration and deletion texts (1.4, 4.3) are fixed UI text in the frontend constants module (`frontend-conventions.md`).
+- Registration and deletion texts (1.4, 4.3), and the empty Rating history message "You have not rated any Movies yet." (12.3), are fixed UI text in the frontend constants module (`frontend-conventions.md`).
+- **Provider attribution (8.5).** The TMDB notice and approved logo are on the About screen, linked from the footer of every screen, including the recommendations screen (`movie-data-api.md` rule 8, RC-7).
 
 ### 3.2 Taste Profile (Confirmed: D-19, R-1)
 
@@ -157,7 +140,7 @@ Ten non-skip Ratings exist, so the profile is initialized. The `skip` on #11 lea
 3. **No positive seeds and no genre above 0.5:** use page 1 of the provider's popular list instead. This is the only fallback source.
 4. Merge duplicates. Keep only Eligible Movies: remove every Movie the user rated `love`, `like` or `dislike` (8.2, D-14 Proposed). Keep Movies rated `skip` (8.9). Remove Movies without an ID or title (10.4).
 
-Adult titles are excluded explicitly by the adapter (§4.1), as a proposed default awaiting team approval (D-40). No other content filters are added (D-27).
+Adult titles are excluded explicitly by the adapter (`movie-data-api.md` rule 11), as a proposed default awaiting team approval (D-40). No other content filters are added (D-27).
 
 **Score.**
 
@@ -186,7 +169,7 @@ The Comedy ranks first.
 
 ### 3.4 Onboarding (5)
 
-- The batch source is the provider's popular list, pages 1, 2, … in order. Movies already shown to or rated by the user are skipped until [20] Movies are collected. The service reads at most [10] pages per request.
+- The batch source is the provider's popular list, pages 1, 2, … in order. Movies already shown to or rated by the user are skipped (6.4) until [20] Movies are collected. The service reads at most [10] pages per request.
 - The frontend records each displayed Movie with `PUT …/shown-movies/{movie_id}`. This matches the glossary's "Shown Movie" (displayed, whether or not rated). Onboarding then resumes with Movies not yet shown (5.1, 5.7).
 - When [10] non-skip Ratings exist, `GET /api/me` reports `initialized: true` and the UI offers to finish (5.5).
 - The UI offers four buttons operable with the keyboard, with `skip` labelled "Haven't watched" (5.2, 5.3, 11.5). On touch devices, swipe gestures are also accepted, one direction per value (5.9), using native pointer events with no gesture library.
@@ -194,70 +177,11 @@ The Comedy ranks first.
 
 ## 4. Shared interfaces
 
-### 4.1 `MovieDataProvider` (adapter interface, Proposed)
-
-```python
-class MovieDataProvider(Protocol):
-    async def search_movies(self, query: str, page: int = 1) -> list[Movie]: ...
-    async def get_movie(self, movie_id: int) -> Movie | None: ...        # None: the provider does not know the ID
-    async def list_genres(self) -> list[Genre]: ...
-    async def popular(self, page: int = 1) -> list[Movie]: ...
-    async def recommendations(self, movie_id: int) -> list[Movie]: ...
-    async def similar(self, movie_id: int) -> list[Movie]: ...
-    async def discover_by_genres(self, genre_ids: list[int], page: int = 1) -> list[Movie]: ...   # any of the genres
-```
-
-- `Movie = (id: int, title: str, year: int | None, poster_path: str | None, genre_ids: frozenset[int])`. The **Movie ID is an integer** (D-34). TMDB IDs are integers, and the fake provider uses integers too.
-- `Genre = (id: int, name: str)`.
-- Every method raises `ProviderUnavailable` once the timeout and retry limits in `movie-data-api.md` rule 10 are used up, on HTTP 429, or when the response cannot be read. Services map it to 503 `PROVIDER_UNAVAILABLE`.
-- List items without an ID or a title are dropped by the adapter (10.4). Missing year, poster or genres are allowed.
-- **Adult content (Proposed, D-40).** Every TMDB request that accepts it sends `include_adult=false` explicitly, so MovieMatch does not depend on TMDB's defaults. The adapter also drops any item marked `adult: true`. This applies to search, popular, recommendations, similar and discover. It is a product rule without a requirement yet; see `docs/REQUIREMENT-CHANGE-PROPOSALS.md`.
-
-TMDB mapping (D-18). All endpoints except `get_movie` were checked in TMDB's official API reference on 5 Dec 2026. The movie-details endpoint is a widely documented part of the same API but its reference page was not opened, so check it before implementation.
-
-| Method | TMDB endpoint |
-| --- | --- |
-| `search_movies` | `GET /3/search/movie?query=…&page=…` |
-| `get_movie` | `GET /3/movie/{id}` (HTTP 404 becomes `None`) |
-| `list_genres` | `GET /3/genre/movie/list` |
-| `popular` | `GET /3/movie/popular?page=…` |
-| `recommendations` | `GET /3/movie/{id}/recommendations` (page 1) |
-| `similar` | `GET /3/movie/{id}/similar` (page 1) |
-| `discover_by_genres` | `GET /3/discover/movie?with_genres=a\|b&sort_by=popularity.desc&page=…` |
-
-- Authentication is the bearer token in the `Authorization` header, read from `MOVIE_API_TOKEN` and used only in the backend container (11.3).
-- The language is `en-US` (11.7).
-- Poster URLs are built as `https://image.tmdb.org/t/p/w342{poster_path}` (Proposed). TMDB documents a `/configuration` call that returns the base URL; the constant is a simplification to revisit.
-
-`FakeProvider` serves **synthetic** Movies (invented titles and IDs) from `backend/tests/fixtures/`. It is used by all automated tests and for an offline demo (D-39).
-
-### 4.2 `MovieCatalog` (shared service, Proposed)
-
-`MovieCatalog` wraps the provider and is the only caller of it.
-
-| Data | Storage | Fresh for | Deleted after | Status |
-| --- | --- | --- | --- | --- |
-| Lists (popular, recommendations, similar, discover, search) | `provider_cache` | [24] hours | [24] hours | D-28 |
-| Movie details (title, year, poster path, genres) | `movies` | [30] days, then refreshed when next needed | [150] days since fetch | D-28 |
-| Genre list | `genres` | [24] hours; the last successful list is kept for outages | [150] days | D-28 |
-
-- All durations stay inside TMDB's 6-month caching limit (API Terms §1.C). D-28 is subject to the licensing clarification in F-22.
-- Every list result also upserts its Movies into `movies`, so ranking needs no detail calls.
-- When genres of a rated Movie are missing (for example after purging), `TasteProfileService` asks `MovieCatalog.get_movie`. If the provider is unavailable, the request fails with 503 (10.2). The profile is never computed from partial data.
-
-### 4.3 Actor resolution (`core/auth`, Proposed: D-33)
-
-| Cookie | Content | Attributes |
-| --- | --- | --- |
-| `mm_session` | Random 256-bit token; the database stores only its SHA-256 hash | `httpOnly`, `SameSite=Lax`, `Secure` when served over HTTPS, `Path=/` |
-| `mm_guest_<ROOMCODE>` | Random 256-bit Guest token for one Room (`movie-night-rooms` design) | `httpOnly`, `SameSite=Lax`, `Path=/api` |
-
-The Actor is resolved in this order:
-1. A valid, unexpired `mm_session` gives a **Registered User**.
-2. Otherwise, any valid Guest token gives a **Guest** with the set of (Room, Participant) pairs it opens.
-3. Otherwise the Actor is **anonymous**.
-
-The Guest cookie uses `Path=/api` rather than a Room path. Account endpoints can therefore recognize a Guest and answer 403 (6.6, 9.3, 12.6, `movie-night-rooms` 4.8) instead of 401.
+The provider adapter, `MovieCatalog` caching and Actor resolution are shared by all three specs and are specified in steering (§2.2). This spec uses them as follows:
+- `RatingService` and `TasteProfileService` reach Movie data only through `MovieCatalog` (6.8, 10.2).
+- Account endpoints resolve the Actor first, so a Guest gets 403 and not 401 (6.6, 9.3, 12.6).
+- Sign-out and account deletion delete the Session rows, so the `mm_session` token stops working at once (2.2, 3.1).
+- Provider requests use the language `en-US` (11.7), and the provider token stays in the backend container (11.3).
 
 ## 5. Data Models
 
@@ -267,8 +191,8 @@ These are relational tables (SQLAlchemy, SQLite), preliminary for implementation
 
 | Table | Columns | Keys and rules |
 | --- | --- | --- |
-| `users` | `id` int, `email` text (stored lowercase), `display_name` text (1–40), `password_hash` text (argon2id), `notice_acknowledged_at` datetime null, `created_at` | PK `id`; unique `email`. Hard delete, so the email can be registered again (3.8). |
-| `sessions` | `id`, `user_id`, `token_hash`, `created_at`, `expires_at` (= created + [7] days) | unique `token_hash`; FK `user_id` → `users` ON DELETE CASCADE (3.1) |
+| `users` | `id` int, `email` text (stored lowercase), `display_name` text (1–40), `password_hash` text (argon2id, salted; the plain password is never stored or logged, 1.3), `notice_acknowledged_at` datetime null, `created_at` | PK `id`; unique `email`. Hard delete, so the email can be registered again (3.8). |
+| `sessions` | `id`, `user_id`, `token_hash`, `created_at`, `expires_at` (= created + [7] days; sign-out deletes the row, 2.6) | unique `token_hash`; FK `user_id` → `users` ON DELETE CASCADE (3.1) |
 | `ratings` | `user_id`, `movie_id` int, `value` (`love`/`like`/`dislike`/`skip`), `updated_at` | PK (`user_id`, `movie_id`), which gives one Rating per pair (6.2); FK cascade |
 | `shown_movies` | `user_id`, `movie_id`, `shown_at` | PK (`user_id`, `movie_id`); FK cascade |
 
@@ -302,7 +226,7 @@ Each property is a universally quantified statement, verified with an automated 
 
 | Situation | Response | Criteria |
 | --- | --- | --- |
-| Validation of display name, email or password fails | 400 `INVALID_INPUT` with the failing field | 1.6 |
+| Validation fails: display name not 1–40 characters (1.2), email not syntactically valid per `email-validator` (1.8), password shorter than [8] characters (1.9) | 400 `INVALID_INPUT` with the failing field | 1.2, 1.6, 1.8, 1.9 |
 | Unknown field | 400 `INVALID_INPUT` | 1.7 |
 | Email already registered | 409 `EMAIL_TAKEN` | 1.5 |
 | Wrong email or password, or a deleted account | 401 `INVALID_CREDENTIALS`, one message for every case | 2.3, 3.2 |
@@ -357,7 +281,10 @@ Only the cross-spec flow gets a sequence diagram. The other two flows are short 
 5. On `ProviderUnavailable`, the response is 503 `PROVIDER_UNAVAILABLE`, never a partial or empty list (8.8).
 
 ### 9.3 Account deletion (cross-spec sequence)
-The flow is drawn in `docs/diagrams/seq-account-deletion.puml`. The PNG export is pending (F-34).
+
+![Sequence diagram: account deletion](../../../docs/diagrams/seq-account-deletion.png)
+
+Source: `docs/diagrams/seq-account-deletion.puml`.
 
 #[[file:docs/diagrams/seq-account-deletion.puml]]
 
@@ -382,7 +309,7 @@ All Room effects and the user's own deletion run in one `BEGIN IMMEDIATE` transa
 | Requirement | Design elements | Properties | Main test levels |
 | --- | --- | --- | --- |
 | 1. Register an account | `AuthService`, `users`, §3.1, §7 | 11 | integration |
-| 2. Sign in and sign out | `AuthService`, `sessions`, `core/auth` §4.3, `core/rate_limit` | — | integration |
+| 2. Sign in and sign out | `AuthService`, `sessions`, `core/auth` (`security-privacy.md`), `core/rate_limit` | — | integration |
 | 3. Delete an account | `AccountService`, §9.3, `RoomMembershipService` (`movie-night-rooms` design) | 11 | integration |
 | 4. Privacy notice | `PrivacyNoticeService`, `users.notice_acknowledged_at` | — | integration, component |
 | 5. Onboarding | `OnboardingService`, `shown_movies`, §3.4 | — | integration, component, end-to-end |
@@ -390,6 +317,19 @@ All Room effects and the user's own deletion run in one `BEGIN IMMEDIATE` transa
 | 7. Taste Profile initialization | `TasteProfileService`, `ranking.taste` §3.2 | 1–4 | unit (PBT), integration |
 | 8. Personal Recommendations | `PersonalRecommendationService`, `ranking.personal` §3.3, §9.2 | 1, 2, 6, 7, 8 | unit (PBT), integration, end-to-end |
 | 9. Privacy | `core/auth`, ownership checks §3.1 | 9, 10 | integration |
-| 10. Provider failures | `MovieCatalog` §4.2, adapter §4.1, §7 | — | adapter, integration |
+| 10. Provider failures | `MovieCatalog` and adapter (`movie-data-api.md`), §7 | — | adapter, integration |
 | 11. Non-functional | §2, §8 (performance, accessibility, security, language) | 8, 10 | performance, accessibility, integration |
-| 12. Rating history | `RatingService`, §3.1, §7 | — | integration |
+| 12. Rating history | `RatingService`, §3.1 (history endpoint, empty-state text), §7 | 5 | integration, component |
+
+## 12. Risks
+
+Likelihood and impact are the team's estimates (Low, Medium, High). Each risk names how the design reduces it and how the team will notice it.
+
+| Risk | Likelihood | Impact | Mitigation in this design | Early signal |
+| --- | --- | --- | --- | --- |
+| TMDB's answer to the licensing questions rules out MovieMatch's use (F-22) | Medium | High | Only the adapter knows TMDB (`movie-data-api.md`). Services and ranking use MovieMatch types, so another provider needs only a new adapter. `FakeProvider` keeps tests and the demo working (D-39). | TMDB's written reply, recorded in F-22 |
+| The provider is slow, rate-limited or down during the live demo | Medium | High | 24-hour list cache and stored Movie details (`movie-data-api.md`, Caching); rule 10 timeouts; 503 with a retry button instead of empty results (§7); offline demo with `FakeProvider` | Adapter tests for 429 and timeouts; a rehearsal against the real provider |
+| The genre-affinity model gives weak recommendations for users with few or one-sided Ratings | Medium | Medium | Similarity support from the provider (40%), the popular-list fallback (Example B), and bracketed weights that change only through `docs/DECISIONS.md` | Team members rate real Movies during the beta and compare the list with their expectations |
+| Account security flaws (password storage, Session theft, brute force) | Low | High | argon2id hashes, hashed Session tokens in `httpOnly` cookies, sign-in rate limit, one message for all credential errors (`security-privacy.md`, §7) | Negative integration tests and Property 10 (no secrets in logs) |
+| The team has little experience with React and TypeScript (`tech.md`) | Medium | Medium | One small component set and one styling approach (`frontend-conventions.md`); screens kept to the four core journeys; component tests for the rating controls | Frontend tasks taking longer than planned in the task list |
+| The MPL-2.0 test dependencies are not approved (D-37) | Low | Low | Both are test-only and not distributed. Without Hypothesis, the properties become example-based tests. | Team decision on D-37 |

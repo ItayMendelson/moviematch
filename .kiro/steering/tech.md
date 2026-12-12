@@ -6,7 +6,7 @@ inclusion: always
 ## Decision status
 - **Confirmed:** Python for the backend and all recommendation and ranking logic. Docker for running the application.
 - **Proposed (not approved):** React + TypeScript + Vite frontend, FastAPI backend, Pydantic v2, SQLAlchemy 2.x, SQLite, short polling for Room updates, Docker Compose and the container layout below, `uv` for Python packaging, Alembic for database migrations, `httpx` for outbound calls, `pytest`, `ruff` and `mypy` for the backend, ESLint, Prettier, Vitest with Testing Library and Playwright for the frontend. Added in Design (D-37, D-49): nginx in the frontend container, Hypothesis for property-based tests, `argon2-cffi` for password hashing, `email-validator` for email syntax, `@axe-core/playwright` for accessibility checks, and CSS Modules with CSS custom properties for styling. Licenses are in `docs/THIRD_PARTY.md`.
-- **Shared backend design:** modules, error precedence, the Movie Data Provider adapter, caching and cookies are specified once in `.kiro/specs/taste-profile-and-recommendations/design.md`, sections 2.2 and 4 (D-31). The other designs refer to it.
+- **Shared backend design (D-31):** modules and error precedence are in `structure.md`, the Movie Data Provider adapter and caching in `movie-data-api.md`, and Sessions, Guest tokens and Actor resolution in `security-privacy.md`. The feature designs refer to them.
 - **Open:** see "Open technical decisions" at the end of this file. It is the only list of open technical decisions.
 
 Treat Proposed items as working assumptions. Do not present them as final in specs or documentation. If a task depends on one, say so in the design.
@@ -73,7 +73,6 @@ This is the only list of open technical decisions. Open product decisions are li
 - Hosting: a local-only demo or a hosted server, and where.
 - The exact container configuration (Dockerfiles and compose file), created with the first implementation task.
 - MCP server and Skill: GitHub MCP is proposed (D-45); the Skill is planned (`workflow.md`).
-- PNG exports of the updated and new PlantUML diagrams: PlantUML is not installed in the current environment (F-34).
 - CI.
 - Project license.
 - Collaboration tools: task tracker (GitHub Issues and Projects proposed, D-51) and team chat (see `workflow.md`).

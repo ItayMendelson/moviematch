@@ -1,0 +1,107 @@
+@startuml design-class
+' MovieMatch UML Design Class diagram: main backend classes, their operations and dependencies.
+' Only the main services are shown. Small helpers (AuthService, OnboardingService, RoomCodeGenerator,
+' GuestIdentityService, ActivityTracker) are described in the feature designs.
+' Edit this file, then re-export: plantuml -tpng docs/diagrams/design-class.puml
+title MovieMatch — Design Class Diagram (backend)
+
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #1F2A44
+skinparam class {
+  BackgroundColor #EDF1FA
+  BorderColor #1F2A44
+}
+skinparam package {
+  BorderColor #1F2A44
+}
+hide empty members
+hide circle
+left to right direction
+
+package "services" {
+  class RoomGuard {
+    + check(code : str, actor : Actor, change : bool) : Participant
+  }
+  class RoomService {
+    + create_room(user : User) : Room
+    + join(code : str, actor : Actor, displayName : str [0..1]) : Participant
+    + view(code : str, actor : Actor) : RoomView
+  }
+  class SessionPreferenceService {
+    + submit(participant : Participant, preference : SessionPreference) : SessionPreference
+  }
+  class GroupRecommendationService {
+    + start_voting(code : str, host : Participant) : GroupRecommendation
+  }
+  class CandidatePoolBuilder {
+    + build(participants : Participant [2..8]) : Movie [0..100]
+  }
+  class VotingService {
+    + vote(participant : Participant, movieId : int) : Vote
+    + close(host : Participant) : Room
+    + select(host : Participant, movieId : int) : Room
+  }
+  class RatingService {
+    + rate(user : User, movieId : int, value : RatingValue) : Rating
+  }
+  class TasteProfileService {
+    + profile(user : User) : TasteProfile [0..1]
+  }
+  class PersonalRecommendationService {
+    + recommend(user : User) : Movie [0..10]
+  }
+  class AccountService {
+    + delete_account(user : User, confirm : bool)
+  }
+  class RoomMembershipService {
+    + handle_account_deleted(userId : int)
+  }
+  class MovieCatalog {
+    + get_movie(movieId : int, bypassCache : bool) : Movie [0..1]
+    + list_genres() : Genre [*]
+  }
+}
+
+package "ranking (pure functions)" {
+  class "ranking.taste" as RT <<module>> {
+    + taste_match(movie : Movie, ratings : Rating [*]) : float
+  }
+  class "ranking.personal" as RP <<module>> {
+    + rank_personal(candidates : Movie [*], seeds : Rating [0..5]) : Movie [0..10]
+  }
+  class "ranking.group" as RG <<module>> {
+    + rank_group(candidates : Movie [*], participants : ParticipantInput [2..8], limit : int = 5) : RankedResult [0..5]
+  }
+}
+
+package "providers" {
+  interface MovieDataProvider {
+    + get_movie(movieId : int) : Movie [0..1]
+    + recommendations(movieId : int) : Movie [*]
+    + discover_by_genres(genreIds : int [1..*]) : Movie [*]
+  }
+  class TmdbProvider
+  class FakeProvider
+}
+
+TmdbProvider ..|> MovieDataProvider
+FakeProvider ..|> MovieDataProvider
+MovieCatalog --> "1" MovieDataProvider
+
+SessionPreferenceService ..> MovieCatalog
+GroupRecommendationService ..> CandidatePoolBuilder
+GroupRecommendationService ..> TasteProfileService
+GroupRecommendationService ..> RG
+CandidatePoolBuilder ..> MovieCatalog
+PersonalRecommendationService ..> TasteProfileService
+PersonalRecommendationService ..> MovieCatalog
+PersonalRecommendationService ..> RP
+TasteProfileService ..> RT
+RatingService ..> MovieCatalog
+AccountService ..> RoomMembershipService
+RoomService ..> RoomGuard
+VotingService ..> RoomGuard
+@enduml

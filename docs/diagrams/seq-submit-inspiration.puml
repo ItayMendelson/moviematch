@@ -4,6 +4,7 @@
 title Submit Inspiration Movies (movie-night-rooms 3, 6.5)
 
 skinparam shadowing false
+hide footbox
 skinparam dpi 200
 skinparam defaultFontSize 14
 skinparam ArrowColor #1F2A44

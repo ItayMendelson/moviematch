@@ -4,6 +4,7 @@
 title Create a Room and join as a Guest (movie-night-rooms 1, 2, 4.3)
 
 skinparam shadowing false
+hide footbox
 skinparam dpi 200
 skinparam defaultFontSize 14
 skinparam ArrowColor #1F2A44

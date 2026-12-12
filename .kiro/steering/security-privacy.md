@@ -28,6 +28,21 @@ MovieMatch stores account data and viewing preferences, which are personal data.
 - Guest identity is a temporary token tied to one Room. It gives no access to other Rooms or account features.
 - Guest data (display name, Session Preference, Votes) belongs to the Room and is deleted with it (BR-16). UI text must say guest participation is temporary.
 
+## Sessions, Guest tokens and Actor resolution (Proposed, D-33)
+Implemented in `core/auth`.
+
+| Cookie | Content | Attributes |
+| --- | --- | --- |
+| `mm_session` | Random 256-bit token; the database stores only its SHA-256 hash | `httpOnly`, `SameSite=Lax`, `Secure` when served over HTTPS, `Path=/` |
+| `mm_guest_<ROOMCODE>` | Random 256-bit Guest token for one Room (`movie-night-rooms` design §3.3) | `httpOnly`, `SameSite=Lax`, `Path=/api` |
+
+The Actor is resolved in this order:
+1. A valid, unexpired `mm_session` gives a **Registered User**.
+2. Otherwise, any valid Guest token gives a **Guest** with the set of (Room, Participant) pairs it opens.
+3. Otherwise the Actor is **anonymous**.
+
+The Guest cookie uses `Path=/api` rather than a Room path. Account endpoints can therefore recognize a Guest and answer 403 (`taste-profile-and-recommendations` 6.6, 9.3, 12.6; `movie-night-rooms` 4.8) instead of 401.
+
 ## Rooms and authorization
 - The backend enforces every permission. Only Participants can read or change a Room (BR-19). Only the Host performs Host-only actions. Each Room has exactly one Host (BR-20).
 - A Participant can change only their own Session Preference and Vote.

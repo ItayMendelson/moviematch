@@ -4,7 +4,7 @@ Spec folder: `movie-night-rooms`. Baseline: `requirements.md` on `main` at commi
 
 Status labels follow `product.md` (Confirmed, Proposed, Open). Decision IDs (D-n) refer to `docs/DECISIONS.md`. Values in [brackets] are tunable.
 
-**Shared foundation:** runtime view, modules, error precedence, the Movie Data Provider adapter (including the adult-content default, D-40), `MovieCatalog`, Actor resolution and cookies are defined once in `taste-profile-and-recommendations/design.md`, sections 2.2 and 4. They are not repeated here.
+**Shared foundation:** defined once in steering (D-31): modules and error precedence in `structure.md`, the Movie Data Provider adapter (including the adult-content default, D-40) and `MovieCatalog` caching in `movie-data-api.md`, and Sessions, Guest tokens and Actor resolution in `security-privacy.md`. The runtime view is in `tech.md` and the UML Deployment diagram. They are not repeated here.
 
 UML diagrams are PlantUML sources in `docs/diagrams/` (D-46). UI screens follow `.kiro/steering/frontend-conventions.md` (D-47).
 
@@ -24,7 +24,7 @@ Design goals:
 
 ## 2. System Architecture
 
-The runtime view and layering are in the shared foundation and the UML Deployment diagram (`docs/diagrams/deployment.puml`). This spec adds the components in section 3. Their dependencies:
+The runtime view and layering are in `tech.md`, `structure.md` and the UML Deployment diagram (`docs/diagrams/deployment.puml`). This spec adds the components in section 3. Their dependencies:
 - **Routers** call `RoomGuard` for every Room request, then `RoomService` or `SessionPreferenceService`.
 - **`RoomService`** uses `RoomCodeGenerator`, `GuestIdentityService` and `ActivityTracker`.
 - **`SessionPreferenceService`** uses the shared `MovieCatalog` and `ActivityTracker`.
@@ -47,7 +47,7 @@ Only `SessionPreferenceService` (Movie verification), and the shared search and 
 | `RoomService` | Create, join (Registered User or Guest), Room view, expiry check, Matching of codes | 1, 2, 4, 5 |
 | `GuestIdentityService` | Issues Guest tokens (stores only their hash) and sets the cookie `mm_guest_<CODE>` | 2.2, 2.11, 4.6, 4.8 |
 | `SessionPreferenceService` | Validates and replaces a Participant's Session Preference; verifies Inspiration Movies with the provider | 3, 6.3, 6.5 |
-| `RoomGuard` | Applies precedence steps 4–8 (shared foundation) for every Room endpoint, in this spec and in `group-recommendations-and-voting` | 4.4–4.6, 5.3, 7.3 |
+| `RoomGuard` | Applies precedence steps 4–8 (`structure.md`, Error precedence) for every Room endpoint, in this spec and in `group-recommendations-and-voting` | 4.4–4.6, 5.3, 7.3 |
 | `ActivityTracker` | On every Activity, updates `rooms.last_activity_at` and increments `rooms.version`. Read-only views do neither. | 4.3, 5.1, 5.2 |
 | `RoomMembershipService` | `handle_account_deleted(user_id)`, called by `AccountService` | 5.5 (with `taste-profile-and-recommendations` 3.4, 3.5, 3.7) |
 
@@ -110,6 +110,8 @@ The checks run in this order, which follows the shared precedence table:
 
 Steps 6 and 7 are both state codes. When both apply, the design returns `ROOM_NOT_ACCEPTING_PARTICIPANTS` (D-35).
 
+**Display names as plain text (2.10).** Display names are stored as given and rendered only as text: React escapes text by default, and the frontend never uses `dangerouslySetInnerHTML` for user content. A component test renders a Guest name that contains `<script>` and asserts that it appears as text.
+
 ### 3.4 Session Preference flow
 
 1. Actor and Room checks: 401, then 404, then 403 `NOT_A_PARTICIPANT`.
@@ -122,7 +124,7 @@ Steps 6 and 7 are both state codes. When both apply, the design returns `ROOM_NO
    - both Movies and a genre (3.5);
    - the same Movie twice (3.7);
    - a genre not on the Allowed genre list (3.6). The list is the stored `genres` table, so the last successfully loaded list is used during an outage (6.3). If no list has ever been loaded, the answer is 503 `PROVIDER_UNAVAILABLE`.
-6. Inspiration Movies are **verified with a provider call on every submission** (Proposed, D-42), through `MovieCatalog.get_movie` with the cache bypassed:
+6. Inspiration Movies are **verified with a provider call on every submission** (Proposed, D-42), through `MovieCatalog.get_movie` with the cache bypassed. The adapter's timeout and retry limits (`movie-data-api.md` rule 10) apply to this call as to every provider call (6.4):
    - an unknown ID gives 404 `MOVIE_NOT_FOUND` (3.8);
    - a provider failure gives 503 `PROVIDER_UNAVAILABLE`, and the earlier Session Preference stays unchanged (6.5).
 7. In one transaction: replace the earlier Session Preference (3.9), upsert the Movies into `movies` so Room views need no provider (6.2), and record the Activity.
@@ -211,7 +213,7 @@ Removing a Participant from a `collecting` Room can make "everyone has a valid S
 | Unit (pytest + Hypothesis) | `RoomCodeGenerator`, Matching, Session Preference validation | Properties 1, 3, 7, 9 |
 | Integration (FastAPI test client, temporary SQLite, `FakeProvider`) | Every criterion of Requirements 1–6, one named test each | Properties 2, 4–6, 8, 10–13. Concurrency tests for 2.6 use parallel requests against one database file. |
 | State-sequence tests (Hypothesis stateful testing) | Random sequences of create, join, submit, delete account, expire | Properties 4, 5, 13 |
-| Frontend component (Vitest) | Join form, Guest notice, Session Preference picker (choosing one option clears the other, 2-Movie limit shown), Room view states | 2.3, 3.13, `frontend-conventions.md` |
+| Frontend component (Vitest) | Join form, Guest notice, Session Preference picker (choosing one option clears the other, 2-Movie limit shown), Room view states | 2.3, 2.10, 3.13, `frontend-conventions.md` |
 | End-to-end (Playwright, `FakeProvider`) | Journey 2: create Room, share code, Guest joins in a second browser context, both submit preferences, both see each other within [5] s | 1–4 |
 | Timeliness and performance | `httpx` script: [20] polling clients for 60 s, 100 observed changes, Rooms of [8] Participants, in the reference environment (D-17 Proposed) | 7.1, 7.2 |
 | Security | One negative test per Host-only and Participant-only endpoint | 7.3 |
@@ -220,14 +222,18 @@ Removing a Participant from a `collecting` Room can make "everyone has a valid S
 
 ## 9. Sequence diagrams and data flows
 
-The PNG exports of both diagrams are pending (F-34). The sources are included here.
+Each diagram is shown as its PNG export, followed by its editable PlantUML source.
 
 ### 9.1 Create a Room and a Guest joins
+![Sequence diagram: create a Room and a Guest joins](../../../docs/diagrams/seq-join-room.png)
+
 Source: `docs/diagrams/seq-join-room.puml`.
 
 #[[file:docs/diagrams/seq-join-room.puml]]
 
 ### 9.2 Submit Inspiration Movies
+![Sequence diagram: submit Inspiration Movies](../../../docs/diagrams/seq-submit-inspiration.png)
+
 Source: `docs/diagrams/seq-submit-inspiration.puml`.
 
 #[[file:docs/diagrams/seq-submit-inspiration.puml]]
@@ -248,9 +254,22 @@ Source: `docs/diagrams/seq-submit-inspiration.puml`.
 | Requirement | Design elements | Properties | Main test levels |
 | --- | --- | --- | --- |
 | 1. Create a Room | `RoomService`, `RoomCodeGenerator` §3.1, `rooms`, `participants` | 1, 2, 4 | unit, integration |
-| 2. Join a Room | Join flow §3.3, `GuestIdentityService`, `core/rate_limit` | 3, 5, 6 | unit, integration, end-to-end |
+| 2. Join a Room | Join flow §3.3 (including plain-text names, 2.10), `GuestIdentityService`, `core/rate_limit` | 3, 5, 6 | unit, integration, end-to-end |
 | 3. Give a Session Preference | `SessionPreferenceService` §3.4, `session_preferences`, `inspiration_movies` | 7, 8, 9 | unit (PBT), integration |
 | 4. Room view and privacy | Room view §3.2, `RoomGuard`, polling | 10, 11 | integration, end-to-end |
 | 5. Room lifetime and deletion | §5, cleanup loop, `RoomMembershipService` | 4, 12, 13 | integration, state-sequence |
-| 6. Provider failures | §3.4 step 6, §7, `MovieCatalog` | — | integration, adapter |
+| 6. Provider failures | §3.4 step 6, §7, `MovieCatalog`, adapter rule 10 (6.4) | — | integration, adapter |
 | 7. Non-functional | §3.2 polling, §8 | 1, 14 | performance, security, accessibility |
+
+## 12. Risks
+
+Likelihood and impact are the team's estimates (Low, Medium, High). Each risk names how the design reduces it and how the team will notice it.
+
+| Risk | Likelihood | Impact | Mitigation in this design | Early signal |
+| --- | --- | --- | --- | --- |
+| Polling load is too high for one backend worker (D-36, D-38) | Low | Medium | Room views read only the database and never call the provider; about 10 requests per second for [20] clients. Server-sent events are the recorded alternative (§10). | Performance script for 7.1 and 7.2 in the reference environment |
+| Concurrent joins or submissions conflict on SQLite's single writer | Low | Medium | WAL mode, short `BEGIN IMMEDIATE` transactions, no provider call inside a write transaction (Inspiration Movies are verified before the transaction in §3.4 step 7) | Concurrency test for 2.6 |
+| Someone guesses a Room Code and joins a stranger's Room | Low | Medium | 30-bit codes from a secure source (§3.1), the join rate limit (2.9), identical 404 for malformed, unknown and expired codes | Rate-limit hits in the logs |
+| Script injection through a Guest display name, or a stolen Guest token | Low | High | Names rendered only as text (2.10, §3.3); Guest tokens random, hashed, `httpOnly` and valid for one Room (§4) | Component test with an HTML name; Property 11 (token isolation) |
+| Rate-limit counters are lost on restart (D-38) | Medium | Low | Accepted for a course project with one worker | — |
+| The cleanup loop does not run while the container is stopped | Low | Low | Every Room request checks expiry first, so an expired Room is never served (§5) | Property 13 (expiry completeness) |

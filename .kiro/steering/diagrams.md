@@ -1,7 +1,7 @@
 ---
 inclusion: auto
 name: diagrams
-description: UML diagrams for MovieMatch (use case, deployment, domain class). Use when designing architecture, data models or deployment, or when diagrams need updating.
+description: UML diagrams for MovieMatch (use case, deployment, domain class, design class, sequence). Use when designing architecture, data models or deployment, or when diagrams need updating.
 ---
 # MovieMatch Diagrams
 
@@ -53,15 +53,14 @@ Each diagram has an editable PlantUML source next to its PNG export in `docs/dia
 - Each Participant has at most one Vote, which can be changed, and the Host resolves ties (BR-14, BR-15). A Vote targets a Ranked Movie in the same Room.
 - A Room has at most one Group Recommendation, created when voting starts. `Room.state` uses the Room states of the feature specs (`collecting`, `voting`, `awaiting_host_choice`, `closed`).
 
-## Sequence diagrams for the feature designs
-The feature designs use PlantUML sequence diagrams for the flows that are hard to follow from text alone (D-46). Each has a `.puml` source in `docs/diagrams/`, follows the same rules as above, and is referenced from the design that owns it:
+## Diagrams of the feature designs
+The feature designs add one UML Design Class diagram and PlantUML sequence diagrams for the flows that are hard to follow from text alone (D-46). Each has a `.puml` source and a PNG export in `docs/diagrams/`, follows the same rules as above, and is referenced from the design that owns it:
 
-| Source | Flow | Used in |
+| Source | Content | Used in |
 | --- | --- | --- |
+| `docs/diagrams/design-class.puml` | Main backend classes, operations and dependencies, grouped by layer | `structure.md`, Backend modules (shared by all three designs) |
 | `docs/diagrams/seq-account-deletion.puml` | Account deletion across specs | `taste-profile-and-recommendations/design.md` §9.3 |
 | `docs/diagrams/seq-join-room.puml` | Create a Room, a Guest joins, polling | `movie-night-rooms/design.md` §9.1 |
 | `docs/diagrams/seq-submit-inspiration.puml` | Submit Inspiration Movies, including a provider outage | `movie-night-rooms/design.md` §9.2 |
 | `docs/diagrams/seq-start-voting.puml` | Start voting | `group-recommendations-and-voting/design.md` §9.1 |
 | `docs/diagrams/seq-close-tie.puml` | Close voting with a tie | `group-recommendations-and-voting/design.md` §9.2 |
-
-PNG exports of the sequence diagrams are **pending**: PlantUML was not available when they were written. Export them with the command above before the design is merged, then add the image links to the designs.

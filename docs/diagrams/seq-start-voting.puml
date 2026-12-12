@@ -4,6 +4,7 @@
 title Start voting (group-recommendations-and-voting 1, 2)
 
 skinparam shadowing false
+hide footbox
 skinparam dpi 200
 skinparam defaultFontSize 14
 skinparam ArrowColor #1F2A44
@@ -22,15 +23,17 @@ GRS -> DB : checks: Host, collecting, at least 2 Participants, all preferences v
 GRS -> CPB : fetch all lists needed (no lock)
 CPB -> MC : recommendations, similar, genre lists (cached 24 h)
 alt provider unavailable
+  MC --> CPB : ProviderUnavailable
   GRS --> H : 503 PROVIDER_UNAVAILABLE (Room stays collecting)
-end
-GRS -> DB : BEGIN IMMEDIATE; re-read Room and preferences; re-run checks
-GRS -> CPB : build pool from cache (fetch a missing list inside the lock)
-GRS -> RK : rank_group(pool, participants)
-alt empty pool
-  GRS --> H : 409 NO_CANDIDATES (Room stays collecting)
-else ranked
-  GRS -> DB : store Ranked Movies; state = voting; version + 1; COMMIT
-  GRS --> H : 200 {voting}
+else lists cached
+  GRS -> DB : BEGIN IMMEDIATE; re-read Room and preferences; re-run checks
+  GRS -> CPB : build pool from cache (fetch a missing list inside the lock)
+  GRS -> RK : rank_group(pool, participants)
+  alt empty pool
+    GRS --> H : 409 NO_CANDIDATES (Room stays collecting)
+  else ranked
+    GRS -> DB : store Ranked Movies; state = voting; version + 1; COMMIT
+    GRS --> H : 200 {voting}
+  end
 end
 @enduml
