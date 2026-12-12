@@ -5,7 +5,7 @@ inclusion: always
 # Team Workflow and AI Usage
 
 ## Current status
-Steering milestone. The repository contains documentation, steering and diagram images only. No application code, Docker files, specs, hooks, Skills or MCP configuration exist yet.
+Requirements milestone. The repository contains documentation, steering, diagrams and the requirements of three feature specs in `.kiro/specs/` (D-10), traced in `docs/TRACEABILITY.md`. No design or task files, application code, Docker files, hooks, Skills or MCP configuration exist yet.
 
 ## Spec-driven flow
 Every feature goes: requirements (EARS, with acceptance criteria) -> design -> tasks -> implementation -> verification. Do not implement behavior that has no requirement. Specs live in `.kiro/specs/<feature>/`.
