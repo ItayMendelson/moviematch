@@ -18,10 +18,11 @@ Tests prove that requirements are met. The course credits tests that trace to ac
 
 | Level | What it covers | Tool (Proposed) |
 | --- | --- | --- |
-| Unit | Ranking functions, business rules, validation. Pure functions with no network or database. | pytest |
+| Unit | Ranking functions, business rules, validation. Pure functions with no network or database. | pytest, with Hypothesis for property-based tests (D-37) |
 | Integration | Backend API endpoints with a temporary test database and a mocked Movie Data Provider | pytest + FastAPI test client |
 | Frontend component | Key UI behavior: rating buttons, the voting panel, error states | Vitest + Testing Library |
 | End-to-end | One or two main user journeys in a real browser | Playwright (Proposed, if time allows) |
+| Accessibility | WCAG 2.1 AA checks on every screen, a manual keyboard pass, and a unit test that recomputes the token contrast table in `frontend-conventions.md` | `@axe-core/playwright` (D-37) |
 
 Tools are proposed together with the stack in `tech.md`, and they change if the stack changes.
 
@@ -48,7 +49,7 @@ Tools are proposed together with the stack in `tech.md`, and they change if the 
 
 - **Automated tests never call the real Movie Data Provider.** Real calls make tests slow, flaky, rate-limited and dependent on an API key.
 - Mock at the Movie Data Provider adapter boundary (see `movie-data-api.md`). Unit and integration tests receive MovieMatch `Movie` objects or recorded sample responses.
-- Fixtures are small, hand-made or trimmed samples stored under `tests/fixtures/`. Do not commit bulk Movie Data Provider data or images.
+- Fixtures are small, hand-made **synthetic** samples in the Movie Data Provider's response shape, with invented titles and IDs, stored under `tests/fixtures/`. Never copy real provider responses, data or images into the repository, because the AI agent reads these files (D-39, `movie-data-api.md` rule 12).
 - Test the adapter's own handling of timeouts, HTTP 429, missing fields and malformed responses with mocked HTTP responses.
 
 ## Traceability

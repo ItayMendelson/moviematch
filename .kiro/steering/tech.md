@@ -5,7 +5,8 @@ inclusion: always
 
 ## Decision status
 - **Confirmed:** Python for the backend and all recommendation and ranking logic. Docker for running the application.
-- **Proposed (not approved):** React + TypeScript + Vite frontend, FastAPI backend, Pydantic v2, SQLAlchemy 2.x, SQLite, short polling for Room updates, Docker Compose and the container layout below, `uv` for Python packaging, Alembic for database migrations, `httpx` for outbound calls, `pytest`, `ruff` and `mypy` for the backend, ESLint, Prettier, Vitest with Testing Library and Playwright for the frontend.
+- **Proposed (not approved):** React + TypeScript + Vite frontend, FastAPI backend, Pydantic v2, SQLAlchemy 2.x, SQLite, short polling for Room updates, Docker Compose and the container layout below, `uv` for Python packaging, Alembic for database migrations, `httpx` for outbound calls, `pytest`, `ruff` and `mypy` for the backend, ESLint, Prettier, Vitest with Testing Library and Playwright for the frontend. Added in Design (D-37, D-49): nginx in the frontend container, Hypothesis for property-based tests, `argon2-cffi` for password hashing, `email-validator` for email syntax, `@axe-core/playwright` for accessibility checks, and CSS Modules with CSS custom properties for styling. Licenses are in `docs/THIRD_PARTY.md`.
+- **Shared backend design:** modules, error precedence, the Movie Data Provider adapter, caching and cookies are specified once in `.kiro/specs/taste-profile-and-recommendations/design.md`, sections 2.2 and 4 (D-31). The other designs refer to it.
 - **Open:** see "Open technical decisions" at the end of this file. It is the only list of open technical decisions.
 
 Treat Proposed items as working assumptions. Do not present them as final in specs or documentation. If a task depends on one, say so in the design.
@@ -26,8 +27,8 @@ The team knows Python well and has limited experience with the other tools. Each
 
 ## Container and deployment architecture
 Docker is Confirmed. Everything else in this section is Proposed. The diagram is the [UML Deployment diagram](../../docs/diagrams/deployment.png).
-- **Frontend container:** serves the built web UI to the browser.
-- **Backend container:** runs the Python application. It is the only component that calls the Movie Data Provider.
+- **Frontend container:** nginx serves the built web UI and forwards `/api` to the backend, so the browser sees one origin (D-32).
+- **Backend container:** runs the Python application with one worker process (D-38). It is the only component that calls the Movie Data Provider's API. The browser loads poster images from the provider's image server directly (D-50).
 - **Docker Compose:** coordinates the two containers on one application host, either a developer machine or a single hosted server. The hosting location is Open.
 - **Persistent Docker volume:** holds the SQLite database file (if SQLite is approved), so data survives container restarts and rebuilds.
 - **Credentials:** the Movie Data Provider's API keys and secrets are passed to the backend container at runtime from `.env`. They are never built into an image, never sent to the frontend, and never committed (see `security-privacy.md`).
@@ -68,13 +69,12 @@ Alternatives considered: Django with server-rendered pages (one runtime, but the
 
 ## Open technical decisions
 This is the only list of open technical decisions. Open product decisions are listed only in `product.md`. Items marked Proposed above are not Open: they wait for team approval.
-- Movie Data Provider: which one, and the documented check of its terms (see `movie-data-api.md`).
-- Which Movie Data Provider endpoints supply Onboarding candidates and recommendations (decided in Design).
-- Cache duration for movie metadata, within the Movie Data Provider's terms.
+- Movie Data Provider: TMDB is preferred (D-18) but not final until the licensing questions in `docs/DECISIONS.md` F-22 are answered by TMDB. The endpoints and cache durations are set in the designs (D-28, conditional on the same answer).
 - Hosting: a local-only demo or a hosted server, and where.
 - The exact container configuration (Dockerfiles and compose file), created with the first implementation task.
-- MCP server and Skill (planned choices are in `workflow.md`).
+- MCP server and Skill: GitHub MCP is proposed (D-45); the Skill is planned (`workflow.md`).
+- PNG exports of the updated and new PlantUML diagrams: PlantUML is not installed in the current environment (F-34).
 - CI.
 - Project license.
-- Collaboration tools: task tracker and team chat (see `workflow.md`).
+- Collaboration tools: task tracker (GitHub Issues and Projects proposed, D-51) and team chat (see `workflow.md`).
 - Redistribution permission for `docs/course-requirements.md` (instructor confirmation needed).

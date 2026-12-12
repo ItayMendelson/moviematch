@@ -47,7 +47,11 @@ MovieMatch stores account data and viewing preferences, which are personal data.
 | Cached movie metadata | Only as long as the Movie Data Provider's terms allow | Depends on its terms |
 | Logs | No passwords, tokens, cookies, API keys or personal data; use opaque IDs | Confirmed |
 
-No third-party analytics or trackers.
+No third-party analytics or trackers. Fonts are self-hosted, with no third-party font CDN (D-49).
+
+**Poster images (Proposed, D-50).** The browser loads poster images directly from the Movie Data Provider's image server, so the provider receives the visitor's IP address and the image URL. The privacy notice and the About screen state this. MovieMatch stores no images.
+
+**Development tools.** The GitHub MCP server token is a fine-grained token limited to the team repository, kept in the environment and never committed. Issues and comments contain no personal data and no Movie Data Provider content (D-45, `workflow.md`).
 
 ## Licensing and attribution
 - The project license is not chosen yet (listed in the open technical decisions in `tech.md`).

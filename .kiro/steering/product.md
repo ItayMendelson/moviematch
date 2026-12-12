@@ -82,11 +82,16 @@ Confirmed:
 - BR-19: Only Participants of a Room can see or act in it.
 - BR-20: Each Room has exactly one Host, the Participant who created it.
 
+Proposed (needs team approval and a requirement, see `docs/REQUIREMENT-CHANGE-PROPOSALS.md`):
+- BR-21: Adult titles are excluded from Onboarding, search, Personal Recommendations and Group Recommendations (D-40).
+
 Not approved: genre exclusion (for example "no horror") is not part of MovieMatch. Do not specify, design or build it.
 
 ## Open product decisions (resolve in Requirements or Design)
 This is the only list of open product decisions. Open technical decisions are listed only in `tech.md`. Other files link here instead of repeating them.
-- Numerical weights for Love, Like and Dislike, recommendation scoring formulas, relative weight of long-term taste vs. Session Preferences (decided in Design).
+- Whether adult titles are excluded (Proposed BR-21, D-40).
+
+Decided in Design and no longer open: the rating weights (love +2, like +1, dislike −2, skip ignored), the personal and group formulas, 70% Session Preference and 30% Taste Profile, and the group fairness rule of 80% mean plus 20% minimum. See `docs/DECISIONS.md` D-19 to D-25 and the feature designs. A Room's own Inspiration Movies are never recommended to that Room (D-26). Movies disliked by a Participant are not removed from a Room's candidates (D-27).
 
 Decided in Requirements and no longer open: Onboarding size and minimum Ratings, the combination rule and genre source, Host eligibility, the number of recommendations, the bracketed default values and the UI language (English only). See `docs/DECISIONS.md` D-11. The voting workflow and tie-breaking are in D-12 (BR-14, BR-15).
 ## Core user journeys

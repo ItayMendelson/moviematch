@@ -23,10 +23,11 @@ moviematch/
 │   │   └── core/        # config, logging, errors
 │   └── tests/           # unit/, integration/, fixtures/
 ├── frontend/
-│   ├── src/             # components/, pages/, api/, hooks/
+│   ├── src/             # components/, pages/, api/, hooks/, styles/tokens.css (design tokens)
+│   ├── public/fonts/    # self-hosted Outfit and Inter files with their OFL license files
 │   └── tests/
 ├── docs/                # proposal, course requirements, THIRD_PARTY.md, DECISIONS.md, TRACEABILITY.md (planned)
-│   └── diagrams/        # PlantUML sources (.puml) and PNG exports: use-case, deployment, domain-class
+│   └── diagrams/        # PlantUML sources (.puml) and PNG exports: use-case, deployment, domain-class, seq-* (design sequence diagrams)
 ├── .env.example         # planned, created with the first code
 ├── compose file         # planned (Docker Compose, Proposed), created with the first implementation task
 └── README.md
@@ -60,6 +61,7 @@ Dependencies point one way: `api -> services -> ranking / models / providers`.
 
 ## API conventions (Proposed)
 - JSON over HTTP, all routes under `/api`. Endpoints and schemas are defined in each feature's `design.md`.
+- An action that is not create, read, update or delete may use a kebab-case action path under its resource, for example `POST /api/rooms/{room_code}/voting-start` (D-43, Proposed).
 - Status codes: 400 invalid input, 401 not signed in, 403 not allowed, 404 not found, 409 conflicting state (for example voting in a closed Room), 429 too many attempts, 503 Movie Data Provider unavailable.
 - One error shape everywhere: `{"error": {"code": "ROOM_CLOSED", "message": "Voting has ended for this room."}}`.
 

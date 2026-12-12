@@ -1,0 +1,36 @@
+@startuml seq-start-voting
+' Sequence: the Host starts voting; candidate lists are fetched before the write lock is taken.
+' Edit this file, then re-export: plantuml -tpng docs/diagrams/seq-start-voting.puml
+title Start voting (group-recommendations-and-voting 1, 2)
+
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontSize 14
+skinparam ArrowColor #1F2A44
+skinparam sequenceParticipantBorderColor #1F2A44
+skinparam sequenceParticipantBackgroundColor #EDF1FA
+
+participant "Host browser" as H
+participant "GroupRecommendationService" as GRS
+participant "CandidatePoolBuilder" as CPB
+participant "MovieCatalog" as MC
+participant "ranking.group (pure)" as RK
+database "SQLite" as DB
+
+H -> GRS : POST /api/rooms/{code}/voting-start
+GRS -> DB : checks: Host, collecting, at least 2 Participants, all preferences valid
+GRS -> CPB : fetch all lists needed (no lock)
+CPB -> MC : recommendations, similar, genre lists (cached 24 h)
+alt provider unavailable
+  GRS --> H : 503 PROVIDER_UNAVAILABLE (Room stays collecting)
+end
+GRS -> DB : BEGIN IMMEDIATE; re-read Room and preferences; re-run checks
+GRS -> CPB : build pool from cache (fetch a missing list inside the lock)
+GRS -> RK : rank_group(pool, participants)
+alt empty pool
+  GRS --> H : 409 NO_CANDIDATES (Room stays collecting)
+else ranked
+  GRS -> DB : store Ranked Movies; state = voting; version + 1; COMMIT
+  GRS --> H : 200 {voting}
+end
+@enduml

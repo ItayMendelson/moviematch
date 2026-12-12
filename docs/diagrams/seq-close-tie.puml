@@ -1,0 +1,31 @@
+@startuml seq-close-tie
+' Sequence: closing voting with a tie, then the Host chooses the Selected Movie.
+' Edit this file, then re-export: plantuml -tpng docs/diagrams/seq-close-tie.puml
+title Close voting with a tie (group-recommendations-and-voting 4, 5)
+
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontSize 14
+skinparam ArrowColor #1F2A44
+skinparam sequenceParticipantBorderColor #1F2A44
+skinparam sequenceParticipantBackgroundColor #EDF1FA
+
+participant "Participant browser" as P
+participant "Host browser" as H
+participant "VotingService" as VS
+database "SQLite" as DB
+
+P -> VS : PUT .../participants/3/vote {"movie_id": 11}
+VS -> DB : upsert the Participant's one Vote
+H -> VS : PUT .../participants/1/vote {"movie_id": 22}
+VS -> DB : upsert the Participant's one Vote
+H -> VS : POST /api/rooms/{code}/voting-close
+VS -> DB : counts {11: 1, 22: 1}, a tie
+VS -> DB : store tied Movies and frozen counts; state = awaiting_host_choice
+VS --> H : 200 {state, tied_movie_ids}
+H -> VS : PUT /api/rooms/{code}/selected-movie {"movie_id": 22}
+VS -> DB : Selected Movie = 22; state = closed
+VS --> H : 200 {state: closed}
+P -> VS : GET /api/rooms/{code} (polling)
+VS --> P : 200 {selected_movie_id: 22}
+@enduml

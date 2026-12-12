@@ -29,16 +29,25 @@ No dependencies are installed yet. The entries below are Proposed in `.kiro/stee
 | Testing Library | Frontend component testing helpers | Proposed | Not verified | — |
 | Playwright | End-to-end browser tests | Proposed | Not verified | — |
 | Docker | Containers (Confirmed tool, not a code dependency) | Confirmed | Not verified | — |
+| nginx | Frontend container: static UI and `/api` reverse proxy (D-32) | Proposed | BSD-2-Clause style (2-clause license text) | [nginx.org/LICENSE](https://nginx.org/LICENSE), 5 Dec 2026 |
+| Hypothesis | Property-based tests (D-37) | Proposed | MPL-2.0 (weak copyleft, file level). **Flag for team review** (`tech.md` dependency policy). Used only in tests and not distributed with the app. | [PyPI metadata](https://pypi.org/pypi/hypothesis/json), 5 Dec 2026 |
+| argon2-cffi | Password hashing with argon2id (D-37) | Proposed | MIT | [PyPI metadata](https://pypi.org/pypi/argon2-cffi/json), 5 Dec 2026 |
+| email-validator | Email syntax check through Pydantic (D-37) | Proposed | Unlicense | [PyPI metadata](https://pypi.org/pypi/email-validator/json), 5 Dec 2026 |
+| @axe-core/playwright | Accessibility checks in end-to-end tests (D-37) | Proposed | MPL-2.0 (weak copyleft). **Flag for team review.** Test-only. | [npm registry](https://registry.npmjs.org/@axe-core/playwright/latest), 5 Dec 2026 |
+| GitHub MCP server (`github/github-mcp-server`) | Development tool: issues and pull requests for tasks, defects and traceability (D-45) | Proposed | MIT | [GitHub repository metadata](https://api.github.com/repos/github/github-mcp-server), 5 Dec 2026 |
 
 ## External APIs and data sources
 | Name | Purpose | Status | Terms, attribution and caching | Verified (source, date) |
 | --- | --- | --- | --- | --- |
-| Movie Data Provider | Movie metadata and recommendations | Open. TMDB is a candidate. | Not verified. See `.kiro/steering/movie-data-api.md`. | — |
+| TMDB API (Movie Data Provider) | Movie metadata, genre list, similarity and recommendation lists, poster images | Preferred (D-18), subject to licensing clarification | Non-commercial use with attribution. Approved logo and the notice from the API Terms §3 on the About screen. No caching longer than 6 months. No use "in connection with" ML or AI based applications, and no derivatives. Both are open questions (F-22). **No compliance is claimed** until TMDB answers. | [API Terms of Use](https://www.themoviedb.org/api-terms-of-use) (updated 20 Oct 2023), [FAQ](https://developer.themoviedb.org/docs/faq), [Rate limiting](https://developer.themoviedb.org/docs/rate-limiting), 5 Dec 2026 |
 
 ## Assets (images, icons, fonts)
 | Name | Source | Status | License | Required attribution |
 | --- | --- | --- | --- | --- |
-| — | — | — | — | — |
+| Outfit (heading font) | [Outfitio/Outfit-Fonts](https://github.com/Outfitio/Outfit-Fonts) (repository archived; also on Google Fonts) | Proposed (D-47, D-49), self-hosted | SIL Open Font License 1.1 (verified in the [repository metadata](https://api.github.com/repos/Outfitio/Outfit-Fonts), 5 Dec 2026) | Ship the OFL license file next to the font files |
+| Inter (body font) | [rsms/inter](https://github.com/rsms/inter) | Proposed (D-47, D-49), self-hosted | SIL Open Font License 1.1 (verified in the [repository metadata](https://api.github.com/repos/rsms/inter), 5 Dec 2026) | Ship the OFL license file next to the font files |
+| TMDB logo | [TMDB logos and attribution](https://www.themoviedb.org/about/logos-attribution) | Proposed | TMDB's branding rules (unmodified logo, approved versions only) | Less prominent than MovieMatch branding, with the non-endorsement notice |
+| Poster images | Loaded at runtime from TMDB's image server; never stored or committed | Proposed (D-50) | TMDB Content under the API Terms | Covered by the TMDB attribution |
 
 ## Project documents
 | Document | Owner | Redistribution |

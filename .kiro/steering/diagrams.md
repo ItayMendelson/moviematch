@@ -35,8 +35,11 @@ Each diagram has an editable PlantUML source next to its PNG export in `docs/dia
 #[[file:docs/diagrams/deployment.puml]]
 
 - Docker is Confirmed. The two containers, Docker Compose, React, FastAPI, SQLite on a Docker volume, short polling and the hosting location are **Proposed** (see `tech.md`).
+- The browser reaches MovieMatch only through the frontend container: nginx serves the UI and forwards `/api` to the backend, so the app has one origin (D-32, **Proposed**).
+- The backend runs one worker process (D-38, **Proposed**).
 - SQLite is a file on persistent storage, not a separate execution environment.
-- Only the backend container calls the Movie Data Provider, and its credentials stay there (see `security-privacy.md`).
+- Only the backend container calls the Movie Data Provider's API, and its credentials stay there (see `security-privacy.md`). The browser loads poster images directly from the provider's image server (D-50, **Proposed**).
+- The Movie Data Provider is TMDB, preferred and subject to licensing clarification (D-18, F-22).
 
 ## UML Domain Class diagram
 ![MovieMatch UML Domain Class diagram](../../docs/diagrams/domain-class.png)
@@ -47,4 +50,18 @@ Each diagram has an editable PlantUML source next to its PNG export in `docs/dia
 - `User` is a Registered User. A Participant with no User is a Guest, so it has no Taste Profile (BR-7, BR-10).
 - A Participant's Session Preference is shown as up to two "inspiration movies" and an optional `preferredGenre`. Only valid combinations may be submitted (BR-6).
 - A Taste Profile derives from non-`skip` Ratings (BR-3).
-- Each Participant has one changeable Vote and the Host resolves ties (BR-14, BR-15). A Vote targets a Ranked Movie in the same Room.
+- Each Participant has at most one Vote, which can be changed, and the Host resolves ties (BR-14, BR-15). A Vote targets a Ranked Movie in the same Room.
+- A Room has at most one Group Recommendation, created when voting starts. `Room.state` uses the Room states of the feature specs (`collecting`, `voting`, `awaiting_host_choice`, `closed`).
+
+## Sequence diagrams for the feature designs
+The feature designs use PlantUML sequence diagrams for the flows that are hard to follow from text alone (D-46). Each has a `.puml` source in `docs/diagrams/`, follows the same rules as above, and is referenced from the design that owns it:
+
+| Source | Flow | Used in |
+| --- | --- | --- |
+| `docs/diagrams/seq-account-deletion.puml` | Account deletion across specs | `taste-profile-and-recommendations/design.md` §9.3 |
+| `docs/diagrams/seq-join-room.puml` | Create a Room, a Guest joins, polling | `movie-night-rooms/design.md` §9.1 |
+| `docs/diagrams/seq-submit-inspiration.puml` | Submit Inspiration Movies, including a provider outage | `movie-night-rooms/design.md` §9.2 |
+| `docs/diagrams/seq-start-voting.puml` | Start voting | `group-recommendations-and-voting/design.md` §9.1 |
+| `docs/diagrams/seq-close-tie.puml` | Close voting with a tie | `group-recommendations-and-voting/design.md` §9.2 |
+
+PNG exports of the sequence diagrams are **pending**: PlantUML was not available when they were written. Export them with the command above before the design is merged, then add the image links to the designs.

@@ -26,7 +26,7 @@ class Movie {
 }
 class Room {
   code
-  status
+  state
 }
 class Participant {
   isHost: Boolean
@@ -46,10 +46,10 @@ User "0..1" -- "0..*" Participant : "Guest has no User"
 
 Room "1" -- "1..*" Participant
 Participant "0..*" -- "0..2" Movie : inspiration movies
-Participant "1" -- "0..*" Vote
+Participant "1" -- "0..1" Vote
 Vote "0..*" -- "1" RankedMovie
 
-Room "1" -- "0..*" GroupRecommendation
+Room "1" -- "0..1" GroupRecommendation
 GroupRecommendation "1" -- "1..*" RankedMovie
 RankedMovie "0..*" -- "1" Movie
 Room "0..*" -- "0..1" Movie : selected movie

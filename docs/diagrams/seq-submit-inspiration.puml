@@ -1,0 +1,34 @@
+@startuml seq-submit-inspiration
+' Sequence: submitting Inspiration Movies, including the provider-outage path.
+' Edit this file, then re-export: plantuml -tpng docs/diagrams/seq-submit-inspiration.puml
+title Submit Inspiration Movies (movie-night-rooms 3, 6.5)
+
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontSize 14
+skinparam ArrowColor #1F2A44
+skinparam sequenceParticipantBorderColor #1F2A44
+skinparam sequenceParticipantBackgroundColor #EDF1FA
+
+participant "Participant browser" as P
+participant "RoomGuard" as RG
+participant "SessionPreferenceService" as SPS
+participant "MovieCatalog" as MC
+participant "Movie Data Provider" as MDP
+database "SQLite" as DB
+
+P -> RG : PUT .../participants/{id}/session-preference {"inspiration_movie_ids"}
+RG -> RG : Participant? closed? own preference? collecting?
+RG -> SPS : submit(participant, movie IDs)
+SPS -> SPS : value rules (count, duplicates, not combined with a genre)
+SPS -> MC : get_movie(id), cache bypassed
+MC -> MDP : movie details
+alt provider unavailable
+  SPS --> P : 503 PROVIDER_UNAVAILABLE (earlier preference kept)
+else unknown ID
+  SPS --> P : 404 MOVIE_NOT_FOUND
+else known
+  SPS -> DB : replace preference, store Movie details, record Activity (one transaction)
+  SPS --> P : 200 {preference}
+end
+@enduml

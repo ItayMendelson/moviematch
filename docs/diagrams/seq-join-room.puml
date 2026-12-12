@@ -1,0 +1,29 @@
+@startuml seq-join-room
+' Sequence: a User creates a Room and a Guest joins it; both see changes by polling.
+' Edit this file, then re-export: plantuml -tpng docs/diagrams/seq-join-room.puml
+title Create a Room and join as a Guest (movie-night-rooms 1, 2, 4.3)
+
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontSize 14
+skinparam ArrowColor #1F2A44
+skinparam sequenceParticipantBorderColor #1F2A44
+skinparam sequenceParticipantBackgroundColor #EDF1FA
+
+participant "Host browser" as H
+participant "Guest browser" as G
+participant "Backend" as API
+database "SQLite" as DB
+
+H -> API : POST /api/rooms (Session cookie)
+API -> DB : insert Room (collecting) and Host Participant, one transaction
+API --> H : 201 {code, participant_id}
+G -> API : POST /api/rooms/{code}/participants {"display_name"}
+API -> API : rate limit, Matching of the code
+API -> DB : state, capacity and name checks; insert Guest; record Activity
+API --> G : 201 {participant_id, guest notice} + Guest cookie for this Room
+loop every 2 s while the Room screen is open
+  H -> API : GET /api/rooms/{code}
+  API --> H : 200 {version, participants}
+end
+@enduml

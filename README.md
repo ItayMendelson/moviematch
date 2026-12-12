@@ -20,14 +20,14 @@ The full scope is in [docs/project-proposal.md](docs/project-proposal.md).
 Out of scope: streaming services, social networking features, custom machine-learning model training.
 
 ## Current status
-**Steering milestone.** The repository contains the Kiro steering documents, the UML diagram images and project documentation only. No application code has been written yet.
+**Design milestone.** The repository contains the Kiro steering documents, the requirements and design of three feature specs in `.kiro/specs/`, UML diagrams and project documentation. No application code has been written yet.
 
 ## Technologies
 | Status | Technologies |
 | --- | --- |
 | Confirmed | Python (backend and ranking logic), Docker |
 | Proposed, not approved | React + TypeScript (frontend), FastAPI (backend), SQLite, short polling, Docker Compose |
-| Open | Movie Data Provider (TMDB is a candidate only) |
+| Preferred, subject to licensing clarification | TMDB as the Movie Data Provider (see `docs/DECISIONS.md` D-18 and F-22) |
 
 Details: [.kiro/steering/tech.md](.kiro/steering/tech.md).
 

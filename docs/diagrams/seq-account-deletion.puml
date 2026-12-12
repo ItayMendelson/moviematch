@@ -1,0 +1,29 @@
+@startuml seq-account-deletion
+' Sequence: deleting an account, across taste-profile-and-recommendations and movie-night-rooms.
+' Edit this file, then re-export: plantuml -tpng docs/diagrams/seq-account-deletion.puml
+title Account deletion (taste-profile-and-recommendations 3, movie-night-rooms 5.5)
+
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontSize 14
+skinparam ArrowColor #1F2A44
+skinparam sequenceParticipantBorderColor #1F2A44
+skinparam sequenceParticipantBackgroundColor #EDF1FA
+
+actor "User" as U
+participant "Browser" as UI
+participant "AccountService" as AS
+participant "RoomMembershipService" as RM
+database "SQLite" as DB
+
+U -> UI : confirm deletion
+UI -> AS : DELETE /api/me {"confirm": true}
+AS -> DB : BEGIN IMMEDIATE
+AS -> RM : handle_account_deleted(user_id)
+RM -> DB : delete hosted Rooms not closed (3.5)
+RM -> DB : closed hosted Rooms: Host shown as "Deleted user" (3.7)
+RM -> DB : delete own participation, Session Preference and Vote elsewhere (3.4)
+AS -> DB : delete user (cascade: sessions, ratings, shown_movies)
+AS -> DB : COMMIT
+AS --> UI : 204 No Content, Session cookie cleared
+@enduml
