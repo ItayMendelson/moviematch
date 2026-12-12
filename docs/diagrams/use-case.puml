@@ -50,4 +50,6 @@ G --> UC_VOTE
 UC_RATE --> MDP
 UC_PERSONAL --> MDP
 UC_VOTE --> MDP
+' norank keeps the time-ordered layout when this arrow is added.
+UC_PREF -[norank]-> MDP
 @enduml
