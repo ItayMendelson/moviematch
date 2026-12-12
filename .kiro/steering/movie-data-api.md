@@ -50,5 +50,6 @@ def score_candidates(candidates: list[Movie], profiles: list[TasteProfile],
                      preferences: list[SessionPreference]) -> list[ScoredMovie]: ...
 ```
 
+10. **Timeout and retries (Proposed).** Every call has a timeout of at most [5] seconds and at most [2] retries. When they are used up, the backend answers with status 503 and code `PROVIDER_UNAVAILABLE`. Specs refer to this rule and do not repeat it.
 ## Open decisions
 The open decisions about the Movie Data Provider (which one, its endpoints, cache duration and the check of its terms) are listed only in `tech.md`, section "Open technical decisions".

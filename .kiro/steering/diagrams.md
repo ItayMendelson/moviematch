@@ -22,8 +22,8 @@ Each diagram has an editable PlantUML source next to its PNG export in `docs/dia
 
 - **User** is a Registered User (glossary in `product.md`). The diagram uses the short role name.
 - **Guest** joins a Room without an account, so a Guest cannot Rate Movies or Get Personal Recommendations (BR-1, BR-10).
-- There is no Host actor. The User who creates a Room becomes its Host (BR-20). Host-only actions and whether a Guest may create a Room are Open (see `product.md`).
-- A Session Preference is one or two Inspiration Movies, or a Preferred Genre (BR-6). Whether both can be combined is Open.
+- There is no Host actor. The User who creates a Room becomes its Host (BR-20). Only a User can create a Room, so a Guest cannot (D-11). The Host starts and closes voting (BR-15).
+- A Session Preference is one or two Inspiration Movies, or a Preferred Genre (BR-6). The two cannot be combined (D-11).
 - **Movie Data Provider** is passive: MovieMatch calls it for movie data and recommendation data. Which provider is used is Open (see `tech.md`).
 - Registering, signing in and deleting an account are left out on purpose. They are routine, and the account rules are in `security-privacy.md`.
 
@@ -45,4 +45,4 @@ Each diagram has an editable PlantUML source next to its PNG export in `docs/dia
 - `User` is a Registered User. A Participant with no User is a Guest, so it has no Taste Profile (BR-7, BR-10).
 - A Participant's Session Preference is shown as up to two "inspiration movies" and an optional `preferredGenre`. Only valid combinations may be submitted (BR-6).
 - A Taste Profile derives from non-`skip` Ratings (BR-3).
-- Vote limits and tie rules are Open (BR-14, BR-15). A Vote targets a Ranked Movie in the same Room.
+- Each Participant has one changeable Vote and the Host resolves ties (BR-14, BR-15). A Vote targets a Ranked Movie in the same Room.

@@ -37,11 +37,10 @@ Tools are proposed together with the stack in `tech.md`, and they change if the 
   | Three Inspiration Movies | Invalid |
   | A Preferred Genre, no Inspiration Movies | Valid. Zero Inspiration Movies is not an error when a Preferred Genre is given. |
   | Neither Inspiration Movies nor a Preferred Genre at submission | Invalid |
-  | Inspiration Movies and a Preferred Genre together | **Open.** Write no test until Requirements decides. |
+  | Inspiration Movies and a Preferred Genre together | Invalid (`movie-night-rooms 3.5`) |
 
 - **Ranking determinism and properties:** the same inputs always produce the same order; no Participant's input is ignored (BR-7); a `skip` never changes a score (BR-3); ordering is stable for equal inputs.
-- **Negative paths (Confirmed rules):** invalid Room Code, an invalid Session Preference (see the table), malformed input, a non-Participant reading or acting in a Room (BR-19), a Guest trying to rate a Movie (BR-10), and a request for another user's Ratings or Taste Profile (BR-18).
-- **Proposed or Open rules:** the Proposed rules BR-11, BR-12, BR-13, BR-16, BR-17 and BR-20 (for example full Room, a second Host), and the Open rules BR-14 and BR-15 (non-Host closing voting, duplicate or changed Votes). Plan these tests only after Requirements fixes the rule. Do not encode a proposed value as a test expectation before then.
+- **Negative paths (Confirmed rules):** invalid Room Code, an invalid Session Preference (see the table), malformed input, a non-Participant reading or acting in a Room (BR-19), a Guest trying to rate a Movie (BR-10), a request for another user's Ratings or Taste Profile (BR-18), a full Room and a second Host (BR-13, BR-20), a non-Host starting or closing voting and a duplicate or changed Vote (BR-14, BR-15), a Movie rated `dislike` in Personal Recommendations (BR-17), and a Room used after it is closed or expired (BR-16). Numeric limits (BR-11, BR-12, BR-13, BR-16) are tunable: write tests against the values in the specs and change them only through `docs/DECISIONS.md`.
 - **Failure paths:** invalid input, an unauthorized user, an expired or closed Room, and Movie Data Provider timeouts and errors.
 - **Boundaries** defined in requirements, such as limits, counts and expiry times.
 
@@ -65,6 +64,9 @@ Tools are proposed together with the stack in `tech.md`, and they change if the 
 - Each spec's `tasks.md` lists the tests that a task adds or updates.
 - The final submission needs a summary that maps important requirements to their tests. Keep the spec names and criterion numbers consistent so it can be generated easily.
 
+- **Every acceptance criterion in every spec maps to at least one automated test**, named with the spec folder and the criterion number. Specs refer to this rule and do not repeat it.
+## Performance reference environment
+All performance criteria in the specs are measured in one environment, with the Movie Data Provider mocked: the Docker Compose setup (Proposed, see `tech.md`) on a machine with 4 CPU cores and 8 GB RAM. Each criterion states its own load (for example [20] concurrent users for 60 seconds), the percentile and the number of runs.
 ## Reviewing AI-generated tests
 
 - A team member reviews every AI-generated test before merging.

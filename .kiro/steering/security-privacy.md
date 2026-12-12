@@ -29,7 +29,7 @@ MovieMatch stores account data and viewing preferences, which are personal data.
 - Guest data (display name, Session Preference, Votes) belongs to the Room and is deleted with it (BR-16). UI text must say guest participation is temporary.
 
 ## Rooms and authorization
-- The backend enforces every permission. Only Participants can read or change a Room (BR-19). Only the Host performs Host-only actions. Each Room has exactly one Host (BR-20, Proposed).
+- The backend enforces every permission. Only Participants can read or change a Room (BR-19). Only the Host performs Host-only actions. Each Room has exactly one Host (BR-20).
 - A Participant can change only their own Session Preference and Vote.
 - Room Codes come from a cryptographically secure random source, stop working after the Room expires, and join attempts are rate-limited. Length and expiry are in `product.md` (BR-12, BR-16).
 
@@ -43,7 +43,7 @@ MovieMatch stores account data and viewing preferences, which are personal data.
 | Data | Rule | Status |
 | --- | --- | --- |
 | Account and Ratings | Kept until the user deletes the account | Confirmed principle |
-| Rooms (Participants, Guest data, Session Preferences, Votes) | A Room becomes read-only once the Selected Movie is chosen. All of its data is deleted when it expires after [24 hours] of inactivity. | Proposed (BR-16) |
+| Rooms (Participants, Guest data, Session Preferences, Votes) | A Room becomes read-only once the Selected Movie is chosen. All of its data is deleted when it expires after [24 hours] of inactivity. | Confirmed (BR-16) |
 | Cached movie metadata | Only as long as the Movie Data Provider's terms allow | Depends on its terms |
 | Logs | No passwords, tokens, cookies, API keys or personal data; use opaque IDs | Confirmed |
 

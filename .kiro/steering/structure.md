@@ -60,7 +60,7 @@ Dependencies point one way: `api -> services -> ranking / models / providers`.
 
 ## API conventions (Proposed)
 - JSON over HTTP, all routes under `/api`. Endpoints and schemas are defined in each feature's `design.md`.
-- Status codes: 400 invalid input, 401 not signed in, 403 not allowed, 404 not found, 409 conflicting state (for example voting in a closed Room).
+- Status codes: 400 invalid input, 401 not signed in, 403 not allowed, 404 not found, 409 conflicting state (for example voting in a closed Room), 429 too many attempts, 503 Movie Data Provider unavailable.
 - One error shape everywhere: `{"error": {"code": "ROOM_CLOSED", "message": "Voting has ended for this room."}}`.
 
 ## Steering vs. specs

@@ -11,7 +11,7 @@ Persistent, cross-cutting context only. Feature behavior belongs in `.kiro/specs
 
 Decision status labels used in all steering files:
 - **Confirmed**: approved by the team or stated in the approved proposal.
-- **Proposed**: a working default the team has not approved. Raise it before relying on it. Values in [brackets] are proposed numbers.
+- **Proposed**: a working default the team has not approved. Raise it before relying on it. Values in [brackets] are tunable numbers: the rule is decided, the number may still change in Design. Change one only through DECISIONS.md.
 - **Open**: undecided. Do not invent a value. Ask, or leave it to the feature spec.
 
 ## Agreed scope (Confirmed)
@@ -66,39 +66,29 @@ Confirmed:
 - BR-3: `skip` means "no opinion". It never lowers a Movie's score, never counts as a dislike, does not change Taste Profile weights and does not count toward profile initialization. It may only be used to avoid showing the same Movie again.
 - BR-4: Registered Users build a Taste Profile through Onboarding and can keep rating at any time.
 - BR-5: MovieMatch provides Personal Recommendations and Group Recommendations.
-- BR-6: Each Participant, whether a Registered User or a Guest, gives a Session Preference for each Room: one or two Inspiration Movies, **or** a Preferred Genre as an alternative. Three or more Inspiration Movies are never valid. A Participant cannot complete preference submission without a valid Session Preference. Whether a Participant may combine Inspiration Movies and a Preferred Genre is **Open** (decided in Requirements).
+- BR-6: Each Participant, whether a Registered User or a Guest, gives a Session Preference for each Room: one or two Inspiration Movies, **or** a Preferred Genre as an alternative. Three or more Inspiration Movies are never valid. A Participant cannot complete preference submission without a valid Session Preference. Inspiration Movies and a Preferred Genre cannot be combined: a Participant gives one or the other (D-11).
 - BR-7: Group Recommendations combine each Participant's Taste Profile (when one exists) with all Participants' Session Preferences, both Inspiration Movies and Preferred Genres. A Guest has no Taste Profile, so only their Session Preference counts. It must still affect the result, including when it is a Preferred Genre. No Participant's input may be ignored.
 - BR-8: Participants vote on Group Recommendations and the Room ends with one Selected Movie.
 - BR-9: The ranking is MovieMatch's own lightweight mechanism. It may use candidates and similarity data from the Movie Data Provider, but the scoring logic stays ours (see `movie-data-api.md`).
 - BR-10: Ratings belong to Registered Users only. Guests do not rate Movies.
-- BR-18: Session Preferences (Inspiration Movies and Preferred Genres) are visible to the Room on purpose. Ratings and Taste Profiles are private to their owner.
-- BR-19: Only Participants of a Room can see or act in it.
-
-Proposed:
 - BR-11: A Taste Profile is "initialized" after at least [10] Ratings other than `skip`.
 - BR-12: A Room Code is unique among active Rooms and [6] characters long.
 - BR-13: A Room holds at most [8] Participants.
+- BR-14: Each Participant has one Vote, which can be changed until voting is closed (D-12).
+- BR-15: The Host starts and closes voting. If Ranked Movies tie for the most Votes, the Host chooses the Selected Movie among the tied Ranked Movies (D-12).
 - BR-16: A Room becomes read-only once the Selected Movie is chosen. All of its data (Participants, Guest data, Session Preferences, Votes) is deleted when it expires after [24 hours] of inactivity (see `security-privacy.md`).
 - BR-17: Movies a Registered User rated `dislike` are excluded from that user's Personal Recommendations.
+- BR-18: Session Preferences (Inspiration Movies and Preferred Genres) are visible to the Room on purpose. Ratings and Taste Profiles are private to their owner.
+- BR-19: Only Participants of a Room can see or act in it.
 - BR-20: Each Room has exactly one Host, the Participant who created it.
-
-Open:
-- BR-14: Vote limits per Participant, and whether a Vote can be changed.
-- BR-15: Who starts and closes voting, and the tie-breaking rule.
 
 Not approved: genre exclusion (for example "no horror") is not part of MovieMatch. Do not specify, design or build it.
 
 ## Open product decisions (resolve in Requirements or Design)
 This is the only list of open product decisions. Open technical decisions are listed only in `tech.md`. Other files link here instead of repeating them.
-- Number of Movies shown in Onboarding and minimum Ratings before Personal Recommendations appear.
-- Numerical weights for Love, Like and Dislike, recommendation scoring formulas, relative weight of long-term taste vs. Session Preferences.
-- Whether Inspiration Movies and a Preferred Genre can be combined (BR-6), and where the list of selectable genres comes from.
-- Host eligibility, for example whether a Guest may create a Room.
-- Voting workflow and tie-breaking (BR-14, BR-15).
-- Number of recommendations shown.
-- Final values for the bracketed defaults above.
-- UI language (English only, or also Hebrew/RTL).
+- Numerical weights for Love, Like and Dislike, recommendation scoring formulas, relative weight of long-term taste vs. Session Preferences (decided in Design).
 
+Decided in Requirements and no longer open: Onboarding size and minimum Ratings, the combination rule and genre source, Host eligibility, the number of recommendations, the bracketed default values and the UI language (English only). See `docs/DECISIONS.md` D-11. The voting workflow and tie-breaking are in D-12 (BR-14, BR-15).
 ## Core user journeys
 1. A Registered User rates Movies by swiping (Onboarding), then sees Personal Recommendations.
 2. A Host creates a Room and shares the Room Code. Participants join (Guests with a name only), and each submits a Session Preference: one or two Inspiration Movies, or a Preferred Genre.
