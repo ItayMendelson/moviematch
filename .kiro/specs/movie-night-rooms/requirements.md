@@ -22,7 +22,7 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 - Pattern tags and forms: `[U]` THE system SHALL; `[S]` WHILE <state> THE system SHALL; `[E]` WHEN <trigger> THE system SHALL; `[O]` WHERE <feature> THE system SHALL; `[X]` WHILE <state> WHEN <trigger> THE system SHALL; `[W]` IF <condition> THEN THE system SHALL (also WHILE <state>, IF <condition> THEN THE system SHALL).
 - Error shape and status codes follow `structure.md`.
 - **State-code rule:** any change to a Room in state `closed` gets the response defined once in `group-recommendations-and-voting` 5.9. That rule wins over every other state code. Criteria here that name another state code cover only the states `voting` and `awaiting_host_choice`.
-- Cross-feature rules live in steering and are referenced: provider timeouts and retries (`movie-data-api.md`), accessibility thresholds (`frontend-conventions.md`), test mapping and the performance reference environment (`testing-approach.md`). UI language is English only (`taste-profile-and-recommendations` 11.8).
+- Cross-feature rules live in steering and are referenced: provider timeouts and retries (`movie-data-api.md`), accessibility thresholds (`frontend-conventions.md`), test mapping and the performance reference environment (`testing-approach.md`). UI language is English only (`taste-profile-and-recommendations` 11.7).
 
 ## Boundaries and assumptions
 - In scope: create, join, Session Preferences, Room view, expiry, Guest identity.
@@ -38,6 +38,8 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 ## Requirement 1: Create a Room (Must)
 **User story:** As a Registered User, I want to create a Room, so that my group can plan a movie night.
 
+**Use case:** Create Movie Night Room
+
 **Acceptance criteria**
 - 1.1 [E] WHEN a signed-in Registered User creates a Room THE system SHALL create a Room in state `collecting`, make the user its only Host and a Participant, and return the Room Code.
 - 1.2 [U] THE system SHALL generate every Room Code from a cryptographically secure random source.
@@ -51,6 +53,8 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 ## Requirement 2: Join a Room (Must)
 **User story:** As a Registered User or Guest, I want to join with a Room Code, so that my input counts in the group's choice.
 
+**Use case:** Join Room with Room Code
+
 **Acceptance criteria**
 - 2.1 [E] WHEN a signed-in Registered User submits a matching Room Code for a Room in state `collecting` with fewer than [8] Participants THE system SHALL add the user as a Participant.
 - 2.2 [E] WHEN a visitor with no account submits a matching Room Code and a display name of 1 to 40 characters for such a Room THE system SHALL add them as a Guest Participant and issue a Guest token.
@@ -58,7 +62,7 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 - 2.4 [E] WHEN a Registered User who is already a Participant submits the Room Code again THE system SHALL return the existing participation and SHALL NOT add a second Participant. This applies in every Room state and before the checks in 2.6 and 2.7.
 - 2.5 [W] IF the Room Code is malformed, unknown or belongs to an expired Room THEN THE system SHALL respond with status 404 and code `ROOM_NOT_FOUND` with one identical response for all three cases, so that the response does not reveal whether a code ever existed.
 - 2.6 [W] WHILE a Room has [8] Participants, IF another user tries to join, THEN THE system SHALL reject the request with status 409 and code `ROOM_FULL` and SHALL NOT add the user (BR-13).
-- 2.7 [W] IF the Room is in state `voting` or `awaiting_host_choice` THEN THE system SHALL reject a join with status 409 and code `ROOM_NOT_ACCEPTING_PARTICIPANTS`.
+- 2.7 [W] WHILE a Room is in state `voting` or `awaiting_host_choice`, IF a user who is not a Participant tries to join, THEN THE system SHALL reject the join with status 409 and code `ROOM_NOT_ACCEPTING_PARTICIPANTS`.
 - 2.8 [W] IF a Guest's display name is empty or longer than 40 characters THEN THE system SHALL reject the join with status 400 and code `INVALID_INPUT`.
 - 2.9 [W] IF a Client makes more than [10] failed join attempts within 1 minute THEN THE system SHALL respond to that Client's further join attempts with status 429 and code `TOO_MANY_ATTEMPTS` until the minute has passed.
 - 2.10 [U] THE system SHALL render display names as plain text, never as HTML.
@@ -68,6 +72,8 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 
 ## Requirement 3: Give a Session Preference (Must)
 **User story:** As a Participant, I want to say what I feel like watching now, so that the group result reflects it.
+
+**Use case:** Submit Session Preference
 
 **Acceptance criteria**
 - 3.1 [E] WHEN a Participant submits one or two distinct Inspiration Movies THE system SHALL accept the Session Preference (BR-6).
@@ -79,7 +85,7 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 - 3.7 [W] IF the same Movie is given twice as an Inspiration Movie THEN THE system SHALL reject it with status 400 and code `INVALID_SESSION_PREFERENCE`.
 - 3.8 [W] IF an Inspiration Movie ID is unknown to the Movie Data Provider THEN THE system SHALL reject it with status 404 and code `MOVIE_NOT_FOUND`.
 - 3.9 [X] WHILE a Room is in state `collecting` WHEN a Participant submits a new valid Session Preference THE system SHALL replace that Participant's earlier one.
-- 3.10 [W] IF a Participant submits or changes a Session Preference when the Room is in state `voting` or `awaiting_host_choice` THEN THE system SHALL reject it with status 409 and code `ROOM_NOT_COLLECTING`.
+- 3.10 [W] WHILE a Room is in state `voting` or `awaiting_host_choice`, IF a Participant submits or changes a Session Preference, THEN THE system SHALL reject it with status 409 and code `ROOM_NOT_COLLECTING`.
 - 3.11 [W] IF a Participant tries to change another Participant's Session Preference THEN THE system SHALL respond with status 403 and code `FORBIDDEN`.
 - 3.12 [E] WHEN a Participant searches for an Inspiration Movie by title THE system SHALL return matching Movies from the Movie Data Provider with title, year and poster.
 - 3.13 [W] IF a Movie has no poster THEN THE system SHALL show a text placeholder with the title.
@@ -87,6 +93,8 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 
 ## Requirement 4: Room view and privacy between Participants (Must)
 **User story:** As a Participant, I want to see who joined and what they chose, so that the group stays in sync.
+
+**Use case:** Join Room with Room Code, Submit Session Preference
 
 **Acceptance criteria**
 - 4.1 [S] WHILE a user is a Participant of a Room THE system SHALL show them the Room Code, the Host, each Participant's display name, whether each has submitted a Session Preference, and each submitted Session Preference (BR-18).
@@ -101,6 +109,8 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 ## Requirement 5: Room lifetime and deletion (Should)
 **User story:** As a Participant, I want the Room's data to disappear after the night, so that my information is not kept.
 
+**Use case:** Create Movie Night Room, Join Room with Room Code
+
 **Acceptance criteria**
 - 5.1 [E] WHEN a Room has had no Activity for [24] hours THE system SHALL delete the Room, its Participants, Guest data, Session Preferences and Votes, and SHALL stop accepting its Room Code (BR-16).
 - 5.2 [U] THE system SHALL count Activity as defined in the glossary and SHALL NOT count read-only views.
@@ -111,6 +121,8 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 ## Requirement 6: Movie Data Provider failures (Should)
 **User story:** As a Participant, I want the Room to keep working when movie data is unavailable, so that the group is not blocked by an outside service.
 
+**Use case:** Submit Session Preference
+
 **Acceptance criteria**
 - 6.1 [W] IF the Movie Data Provider is still failing after the limits in `movie-data-api.md` (integration rule 10), is rate limited (HTTP 429) or returns an unreadable response while a Participant searches Movies or loads the genre list THEN THE system SHALL respond with status 503 and code `PROVIDER_UNAVAILABLE` and SHALL NOT return an empty list as a result.
 - 6.2 [X] WHILE the Movie Data Provider is unavailable WHEN a user creates, joins or views a Room THE system SHALL complete the request successfully with the same response as when the Movie Data Provider is available.
@@ -120,14 +132,24 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 ## Requirement 7: Non-functional requirements (Should)
 **User story:** As a Participant, I want Rooms to be fast, safe and usable by everyone, so that the group can decide without friction.
 
-**Acceptance criteria** (all performance measurements use the reference environment in `testing-approach.md`)
+**Use case:** Create Movie Night Room, Join Room with Room Code, Submit Session Preference
+
+**Acceptance criteria** (all performance measurements use the reference environment in `testing-approach.md`; every criterion of this spec maps to at least one automated test, as required there)
 - 7.1 Performance. [U] THE system SHALL respond to 95% of Room requests in under 300 ms, with [20] concurrent users sending requests for 60 seconds across Rooms of [8] Participants.
 - 7.2 Timeliness. [U] THE system SHALL make a Room change visible to every other Participant within [5] seconds for at least 95 of 100 observed changes, with [20] concurrent polling clients.
 - 7.3 Security. [U] THE system SHALL enforce every Room permission on the server. For every Host-only and Participant-only endpoint, an automated negative test SHALL show that an unauthorized request is rejected.
 - 7.4 Security. [U] THE system SHALL generate Room Codes with at least 30 bits of entropy ([6] characters from an alphabet of at least 32 symbols).
 - 7.5 Privacy. [U] THE system SHALL collect from a Guest only a display name, and SHALL write no display name or Guest token to logs. An automated test SHALL find zero occurrences of the test Guest's name and token in log output.
 - 7.6 Accessibility. [U] THE system SHALL meet the accessibility thresholds in `frontend-conventions.md` (WCAG 2.1 level AA) on every Room screen.
-- 7.7 Verifiability. [U] Every criterion of this spec SHALL map to at least one automated test, as required in `testing-approach.md`.
+
+## Traceability to use cases
+Use case names are those in `docs/diagrams/use-case.puml`. The full map, with columns for design, tasks and tests, is in `docs/TRACEABILITY.md`.
+
+| Use case | Requirements |
+| --- | --- |
+| Create Movie Night Room | 1, 5, 7 |
+| Join Room with Room Code | 2, 4, 5, 7 |
+| Submit Session Preference | 3, 4, 6, 7 |
 
 ## Traceability to business rules
 | Rule | Requirements |
