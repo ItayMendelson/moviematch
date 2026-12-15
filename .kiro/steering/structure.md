@@ -27,7 +27,8 @@ moviematch/
 │   ├── public/fonts/    # self-hosted Outfit and Inter files with their OFL license files
 │   └── tests/
 ├── docs/                # proposal, course requirements, THIRD_PARTY.md, DECISIONS.md, TRACEABILITY.md (planned)
-│   └── diagrams/        # PlantUML sources (.puml) and PNG exports: use-case, deployment, domain-class, design-class, seq-* (design sequence diagrams)
+│   ├── diagrams/        # PlantUML sources (.puml) and PNG exports: use-case, deployment, domain-class, design-class, seq-* (design sequence diagrams)
+│   └── ui/              # static UI mockups (HTML) and their screenshots (D-52); design references, not application code
 ├── .env.example         # planned, created with the first code
 ├── compose file         # planned (Docker Compose, Proposed), created with the first implementation task
 └── README.md

@@ -34,6 +34,7 @@ Details: [.kiro/steering/tech.md](.kiro/steering/tech.md).
 ## Project documentation
 - Steering: [product](.kiro/steering/product.md), [tech](.kiro/steering/tech.md), [structure](.kiro/steering/structure.md), [workflow](.kiro/steering/workflow.md), [security and privacy](.kiro/steering/security-privacy.md), [movie data API](.kiro/steering/movie-data-api.md), [testing](.kiro/steering/testing-approach.md), [diagrams](.kiro/steering/diagrams.md), [Python conventions](.kiro/steering/python-conventions.md), [frontend conventions](.kiro/steering/frontend-conventions.md)
 - UML diagrams: [Use Case](docs/diagrams/use-case.png), [Deployment](docs/diagrams/deployment.png), [Domain Class](docs/diagrams/domain-class.png), [Design Class](docs/diagrams/design-class.png), plus the sequence diagrams of the feature designs. The PlantUML sources (`.puml`) are in the same folder.
+- UI mockup: [Home screen](docs/ui/home-screen-mockup.html) ([mobile screenshot](docs/ui/home-screen-mobile.png), [desktop screenshot](docs/ui/home-screen-desktop.png)), specified in [frontend conventions](.kiro/steering/frontend-conventions.md#app-shell-and-home-screen-d-52-proposed)
 - [Decision log](docs/DECISIONS.md)
 - [Third-party components and licenses](docs/THIRD_PARTY.md)
 - [Course requirements](docs/course-requirements.md). Redistribution permission is pending instructor confirmation; see `docs/THIRD_PARTY.md`.

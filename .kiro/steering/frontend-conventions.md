@@ -70,8 +70,8 @@ WCAG 2.1 contrast ratios were computed with the WCAG relative-luminance formula.
 
 Rules that follow from the check:
 - **CTA buttons:** `--color-cta` background, `--color-on-cta` label.
-- **Interactive controls on any surface:** a 1 px `--color-text-muted` border, or a filled CTA.
-- **Text over posters:** never place text directly on a poster image. Captions go on `--color-surface` below the poster.
+- **Interactive controls on any surface:** a filled CTA, a 2 px `--color-accent` border for secondary buttons (D-53; 10.62:1 on bg, 6.09:1 on surface), or a 1 px `--color-text-muted` border for inputs.
+- **Text over posters:** never place text directly on a poster image. Captions go below the poster, on `--color-bg` or `--color-surface`.
 
 ### Typography
 - **Headings:** Outfit, weights 600 and 700, line height 1.2. Fallback: `"Segoe UI", system-ui, sans-serif`.
@@ -97,7 +97,7 @@ Rules that follow from the check:
 ### Interaction states
 | State | Primary button (CTA) | Secondary button and inputs | Selectable card (Rating option, Vote target) |
 | --- | --- | --- | --- |
-| Default | CTA fill, on-CTA label | Transparent or surface, muted border, text label | Surface, muted border |
+| Default | CTA fill, on-CTA label | Secondary button: transparent, 2 px `--color-accent` border, `--color-text` label (D-53). Input: surface, muted border | Surface, muted border |
 | Hover | `--color-cta-hover` | Border `--color-accent-hover` | Border `--color-accent` |
 | Focus-visible | 2 px `--color-accent` outline, 2 px offset | Same | Same |
 | Pressed | `--color-cta-pressed` | Surface fill | Surface fill |
@@ -106,3 +106,25 @@ Rules that follow from the check:
 | Loading | Label kept, spinner with accessible name, repeat clicks blocked | Same | — |
 
 Use **one CTA per screen**, for example "Start voting", "Submit preference" or "Get recommendations". All other actions are secondary buttons.
+
+## App shell and Home screen (D-52, Proposed)
+Built from the team's reference image. The static mockup is [`docs/ui/home-screen-mockup.html`](../../docs/ui/home-screen-mockup.html), with screenshots in `docs/ui/` (mobile 390 px, desktop 1280 px). The mockup is the visual reference; the specs stay the source of behavior.
+
+### App shell (every signed-in screen)
+- **Header:** logo mark (two tickets in `--color-cta`) and the wordmark "MovieMatch" in Outfit 700, 1.75 rem, on the left. On the right, a 48 px round avatar with the user's initial on `--color-surface` with a muted border, linking to Profile. No profile photos: MovieMatch stores none (`taste-profile-and-recommendations` 11.6).
+- **Navigation:** four destinations, each with an outline icon **and** a text label: Home, Rate, Rooms, Profile.
+  - Below 900 px: a bottom tab bar, 72 px high, `--color-bg`, with a 1 px decorative divider (`rgb(164 175 199 / 0.2)`) on top.
+  - From 900 px: the same four links move into the header, between the wordmark and the avatar.
+  - Current destination: `--color-accent`, weight 600 and `aria-current="page"`, so color is not the only signal. Others: `--color-text-muted`.
+- **Icons:** one outline style, 1.75 px stroke, `currentColor`, drawn in-house as inline SVG. No icon library dependency.
+- **Attribution link:** "About MovieMatch and movie data credits" at the end of the page content (above the tab bar), on every screen (`movie-data-api.md` rule 8, RC-7).
+
+### Home screen
+Top to bottom:
+1. **"Tonight's picks"**: the user's top Personal Recommendations. Heading Outfit 700, 2 rem, with a 44 px chevron link to the full recommendations screen (accessible name "See all Personal Recommendations"). Poster grid with the usual 2 / 3 / 4 / 5 columns, showing as many posters as there are columns (one row). Each card: 2:3 poster, `--radius-md`, `--shadow-card`; title in Outfit 600, 1.25 rem; "year · genre" in `--color-text-muted`. The whole card is one link.
+2. **"Movie night" card**: `--color-surface`, `--radius-lg`, group icon, heading "Movie night" (Outfit 700, 1.5 rem) and "Pick a movie with friends." in muted text. Two equal buttons: **"Create Room"** is the screen's one CTA; **"Join Room"** is a secondary button. Both 52 px high, Outfit, labels on one line.
+3. The attribution link.
+
+States, following "Behavior conventions": while Personal Recommendations load, the grid shows surface-colored poster placeholders; before the Taste Profile is initialized (BR-11), the grid area shows the Onboarding progress and a link to Rate instead of posters; on provider failure, a plain-language message with a retry button. The Movie night card stays usable in all these states.
+
+Which screens Rate, Rooms and Profile open is decided in the feature designs; this section fixes only the shell they share.

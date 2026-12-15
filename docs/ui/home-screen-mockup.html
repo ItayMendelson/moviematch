@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MovieMatch – Home screen mockup (D-52)</title>
+<!--
+  Static design mockup of the Home screen, built from the team's reference image (D-52).
+  It is a design artifact, not application code: no requests, no scripts, no real Movie data.
+  Tokens, typography and states follow .kiro/steering/frontend-conventions.md (D-47, D-48).
+  Posters are CSS/SVG placeholders and the titles are synthetic (D-39), so no TMDB content
+  or third-party poster art is committed. Fonts are self-hosted later (D-49); until
+  frontend/public/fonts/ exists the browser uses the fallback stacks.
+-->
+<style>
+  @font-face { font-family: "Outfit"; font-weight: 600 700; font-display: swap;
+    src: local("Outfit"), url("../../frontend/public/fonts/Outfit-Variable.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-weight: 400 600; font-display: swap;
+    src: local("Inter"), url("../../frontend/public/fonts/Inter-Variable.woff2") format("woff2"); }
+
+  :root {
+    /* Color tokens (D-47 Confirmed, D-48 Proposed) */
+    --color-bg: #050334;
+    --color-surface: #273674;
+    --color-accent: #79C8F2;
+    --color-cta: #FF9D45;
+    --color-text: #F5F5F7;
+    --color-text-muted: #A4AFC7;
+    --color-on-cta: #050334;
+    --color-cta-hover: #FFB370;
+    --color-cta-pressed: #E8832B;
+    --color-accent-hover: #A2DAF6;
+    --color-divider: rgb(164 175 199 / 0.2); /* D-52, decorative only */
+
+    --font-heading: "Outfit", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
+
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-6: 24px; --space-8: 32px; --space-12: 48px;
+    --radius-sm: 8px; --radius-md: 12px; --radius-lg: 20px; --radius-pill: 999px;
+    --shadow-card: 0 8px 24px rgb(0 0 0 / 0.35);
+    --duration-fast: 120ms; --duration-base: 200ms;
+    --tabbar-height: 72px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; margin: 0; }
+  a { color: var(--color-accent); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  .skip-link { position: absolute; left: -999px; }
+  .skip-link:focus { left: var(--space-4); top: var(--space-4); background: var(--color-surface);
+    padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); z-index: 10; }
+
+  .page { max-width: 1200px; margin: 0 auto; padding: 0 var(--space-6) calc(var(--tabbar-height) + var(--space-8)); }
+
+  /* App header */
+  .app-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-6) 0; }
+  .brand { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text); text-decoration: none; }
+  .brand svg { width: 44px; height: 44px; flex: none; }
+  .brand span { font-family: var(--font-heading); font-weight: 700; font-size: 1.75rem; letter-spacing: -0.01em; }
+  .avatar { width: 48px; height: 48px; border-radius: var(--radius-pill); display: grid; place-items: center;
+    background: var(--color-surface); border: 1px solid var(--color-text-muted); color: var(--color-text);
+    font-family: var(--font-heading); font-weight: 600; font-size: 1.125rem; text-decoration: none; }
+  .avatar:hover { border-color: var(--color-accent-hover); }
+
+  /* Section header */
+  .section { margin-top: var(--space-6); }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+  .section-header h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; }
+  .icon-link { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-pill); color: var(--color-accent); }
+  .icon-link:hover { color: var(--color-accent-hover); }
+  .icon-link svg { width: 28px; height: 28px; }
+
+  /* Poster grid: 2 / 3 / 4 / 5 columns */
+  .poster-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4) var(--space-3); list-style: none; padding: 0; margin: 0; }
+  .poster-grid li:nth-child(n+3) { display: none; } /* Home shows the top 2 on phones */
+  .movie-card { display: block; color: inherit; text-decoration: none; border-radius: var(--radius-md); }
+  .poster { aspect-ratio: 2 / 3; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-card);
+    transition: transform var(--duration-base) ease-out; }
+  .poster svg { display: block; width: 100%; height: 100%; }
+  .movie-card:hover .poster { transform: translateY(-2px); }
+  .movie-title { font-family: var(--font-heading); font-weight: 600; font-size: 1.25rem; margin-top: var(--space-3); }
+  .movie-meta { color: var(--color-text-muted); font-size: 1rem; }
+
+  /* Movie night card */
+  .movie-night { margin-top: var(--space-8); background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--space-6) var(--space-4) var(--space-4); }
+  .movie-night-head { display: flex; gap: var(--space-4); align-items: flex-start; padding: 0 var(--space-2); }
+  .movie-night-head svg { width: 40px; height: 40px; flex: none; margin-top: 2px; }
+  .movie-night h2 { font-size: 1.5rem; font-weight: 700; }
+  .movie-night p { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: 1.125rem; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-6); }
+  .btn { min-height: 52px; display: inline-flex; align-items: center; justify-content: center; padding: 0 var(--space-4);
+    border-radius: var(--radius-md); font-family: var(--font-heading); font-size: 1.125rem; white-space: nowrap; text-decoration: none; cursor: pointer;
+    transition: background-color var(--duration-fast) ease-out, border-color var(--duration-fast) ease-out; }
+  .btn-cta { background: var(--color-cta); color: var(--color-on-cta); font-weight: 700; border: 2px solid transparent; }
+  .btn-cta:hover { background: var(--color-cta-hover); }
+  .btn-cta:active { background: var(--color-cta-pressed); }
+  .btn-secondary { background: transparent; color: var(--color-text); font-weight: 500; border: 2px solid var(--color-accent); }
+  .btn-secondary:hover { border-color: var(--color-accent-hover); }
+  .btn-secondary:active { background: var(--color-bg); }
+
+  .footer-link { display: block; margin-top: var(--space-8); text-align: center; font-size: 0.875rem; color: var(--color-text-muted); }
+
+  /* Tab bar (phones) */
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--tabbar-height);
+    background: var(--color-bg); border-top: 1px solid var(--color-divider); padding-bottom: env(safe-area-inset-bottom); }
+  .tabbar ul { list-style: none; margin: 0 auto; padding: 0; max-width: 600px; height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .tabbar a { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: var(--color-text-muted); text-decoration: none; font-size: 0.875rem; font-weight: 400; }
+  .tabbar svg { width: 28px; height: 28px; }
+  .tabbar a:hover { color: var(--color-text); }
+  .tabbar a[aria-current="page"] { color: var(--color-accent); font-weight: 600; }
+
+  /* 600–899 px */
+  @media (min-width: 600px) {
+    .poster-grid { grid-template-columns: repeat(3, 1fr); }
+    .poster-grid li:nth-child(3) { display: block; }
+    .movie-night { max-width: 560px; }
+  }
+  /* 900–1199 px: the tab bar becomes a top navigation in the header */
+  @media (min-width: 900px) {
+    .poster-grid { grid-template-columns: repeat(4, 1fr); }
+    .poster-grid li:nth-child(4) { display: block; }
+    .page { padding-bottom: var(--space-12); }
+    .tabbar { position: static; height: auto; border: 0; background: none; }
+    .tabbar ul { grid-template-columns: repeat(4, auto); gap: var(--space-6); max-width: none; }
+    .tabbar a { flex-direction: row; gap: var(--space-2); font-size: 1rem; padding: var(--space-2) 0; }
+    .tabbar svg { width: 22px; height: 22px; }
+    .app-header { gap: var(--space-8); }
+    .app-header .tabbar { margin-left: auto; }
+  }
+  @media (min-width: 1200px) {
+    .poster-grid { grid-template-columns: repeat(5, 1fr); }
+    .poster-grid li:nth-child(5) { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Inline icon set: outline icons, 1.75 stroke, currentColor (D-52). Team-drawn, no icon dependency. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5z"/><path d="M10 20.5v-5h4v5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="8.5" cy="7.5" r="3.2"/><circle cx="16.5" cy="7.5" r="3.2"/><path d="M2.5 19.5v-1.2a4.3 4.3 0 0 1 4.3-4.3h3.4a4.3 4.3 0 0 1 4.3 4.3v1.2zM15.2 14h2a4.3 4.3 0 0 1 4.3 4.3v1.2h-4.5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5v-1a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v1z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <header class="app-header">
+    <a class="brand" href="#" aria-label="MovieMatch home">
+      <!-- Logo mark: two overlapping cinema tickets in the CTA color -->
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <g transform="rotate(-24 24 24)">
+          <path fill="#E8832B" d="M12 14h26a2 2 0 0 1 2 2v4a3.5 3.5 0 0 0 0 7v4a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2v-4a3.5 3.5 0 0 0 0-7v-4a2 2 0 0 1 2-2z" transform="translate(4 4)"/>
+          <path fill="#FF9D45" d="M10 13h26a2 2 0 0 1 2 2v4a3.5 3.5 0 0 0 0 7v4a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-4a3.5 3.5 0 0 0 0-7v-4a2 2 0 0 1 2-2z"/>
+          <path stroke="#050334" stroke-width="1.75" stroke-dasharray="2.5 2.5" d="M27 15v17"/>
+        </g>
+      </svg>
+      <span>MovieMatch</span>
+    </a>
+    <nav class="tabbar" aria-label="Main">
+      <ul>
+        <li><a href="#" aria-current="page"><svg aria-hidden="true"><use href="#i-home"/></svg>Home</a></li>
+        <li><a href="#"><svg aria-hidden="true"><use href="#i-star"/></svg>Rate</a></li>
+        <li><a href="#"><svg aria-hidden="true"><use href="#i-users"/></svg>Rooms</a></li>
+        <li><a href="#"><svg aria-hidden="true"><use href="#i-user"/></svg>Profile</a></li>
+      </ul>
+    </nav>
+    <!-- Initials, not a photo: MovieMatch stores no profile pictures (taste 11.6). -->
+    <a class="avatar" href="#" aria-label="Profile of Noa">N</a>
+  </header>
+
+  <main id="main">
+    <section class="section" aria-labelledby="picks-title">
+      <div class="section-header">
+        <h1 id="picks-title">Tonight’s picks</h1>
+        <a class="icon-link" href="#" aria-label="See all Personal Recommendations"><svg aria-hidden="true"><use href="#i-chevron"/></svg></a>
+      </div>
+      <ul class="poster-grid">
+        <li>
+          <a class="movie-card" href="#">
+            <div class="poster" role="img" aria-label="Poster of Northern Silence">
+              <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E86AE"/><stop offset=".55" stop-color="#B9CCDD"/><stop offset="1" stop-color="#E8EEF3"/></linearGradient>
+                  <linearGradient id="snow1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F7FA"/><stop offset="1" stop-color="#C9D5E0"/></linearGradient>
+                </defs>
+                <rect width="200" height="300" fill="url(#sky1)"/>
+                <path d="M0 175 30 140 52 150 80 105 100 92 118 110 140 98 170 132 200 120V300H0z" fill="#8FA5BC"/>
+                <path d="M80 105 100 92 118 110 108 112 100 104 92 118z" fill="#F7FAFC"/>
+                <path d="M0 190 40 168 75 182 120 160 160 178 200 165V300H0z" fill="url(#snow1)"/>
+                <path d="M0 240 60 226 120 236 200 220V300H0z" fill="#E3EAF0"/>
+                <g fill="#C7D1DB" stroke="#6E7F91" stroke-width="1">
+                  <rect x="92" y="196" width="16" height="26" rx="6"/>
+                  <circle cx="100" cy="190" r="7" fill="#DDE4EA"/>
+                  <rect x="93" y="220" width="6" height="22" rx="3"/><rect x="101" y="220" width="6" height="22" rx="3"/>
+                  <rect x="86" y="199" width="6" height="18" rx="3"/><rect x="108" y="199" width="6" height="18" rx="3"/>
+                </g>
+                <ellipse cx="100" cy="244" rx="16" ry="3" fill="#9FB0C2" opacity=".6"/>
+              </svg>
+            </div>
+            <div class="movie-title">Northern Silence</div>
+            <div class="movie-meta">2014 · Sci-Fi</div>
+          </a>
+        </li>
+        <li>
+          <a class="movie-card" href="#">
+            <div class="poster" role="img" aria-label="Poster of Red Horizon">
+              <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B35A1F"/><stop offset=".6" stop-color="#E08A3C"/><stop offset="1" stop-color="#C46A2A"/></linearGradient>
+                  <radialGradient id="sun2"><stop offset="0" stop-color="#FFC27A"/><stop offset="1" stop-color="#F59A45"/></radialGradient>
+                </defs>
+                <rect width="200" height="300" fill="url(#sky2)"/>
+                <circle cx="120" cy="130" r="48" fill="url(#sun2)" opacity=".9"/>
+                <path d="M0 160C50 150 90 175 140 165S190 150 200 152V300H0z" fill="#D27A35"/>
+                <path d="M0 195C40 180 80 200 120 190S180 172 200 180V300H0z" fill="#B9622A"/>
+                <path d="M0 300V230C40 215 80 205 100 200 130 215 170 240 200 250V300z" fill="#8F4318"/>
+                <path d="M100 200 70 300H95z" fill="#6E3010" opacity=".55"/>
+                <g fill="#3A1A0A"><rect x="96" y="178" width="8" height="22" rx="3"/><circle cx="100" cy="174" r="4"/><path d="M104 182 116 198 104 196z"/></g>
+              </svg>
+            </div>
+            <div class="movie-title">Red Horizon</div>
+            <div class="movie-meta">2021 · Adventure</div>
+          </a>
+        </li>
+        <li><a class="movie-card" href="#"><div class="poster" role="img" aria-label="Poster of Night Signal" style="background:linear-gradient(160deg,#1B2A5E,#0B1240)"></div><div class="movie-title">Night Signal</div><div class="movie-meta">2019 · Thriller</div></a></li>
+        <li><a class="movie-card" href="#"><div class="poster" role="img" aria-label="Poster of Paper Gardens" style="background:linear-gradient(160deg,#3E6B57,#1C3A30)"></div><div class="movie-title">Paper Gardens</div><div class="movie-meta">2022 · Drama</div></a></li>
+        <li><a class="movie-card" href="#"><div class="poster" role="img" aria-label="Poster of Last Ferry" style="background:linear-gradient(160deg,#6B3E63,#2E1636)"></div><div class="movie-title">Last Ferry</div><div class="movie-meta">2017 · Mystery</div></a></li>
+      </ul>
+    </section>
+
+    <section class="movie-night" aria-labelledby="night-title">
+      <div class="movie-night-head">
+        <svg aria-hidden="true"><use href="#i-users"/></svg>
+        <div>
+          <h2 id="night-title">Movie night</h2>
+          <p>Pick a movie with friends.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-cta" href="#">Create Room</a>
+        <a class="btn btn-secondary" href="#">Join Room</a>
+      </div>
+    </section>
+
+    <a class="footer-link" href="#">About MovieMatch and movie data credits</a>
+  </main>
+</div>
+</body>
+</html>
