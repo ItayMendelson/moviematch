@@ -18,39 +18,52 @@ hide empty members
 class User
 class TasteProfile
 class Rating {
-  value: love | like | dislike | skip
+  value : RatingValue
+}
+enum RatingValue <<enumeration>> {
+  love
+  like
+  dislike
+  skip
 }
 class Movie {
-  providerId
-  title
+  providerId : Integer
+  title : String
 }
 class Room {
-  code
-  state
+  code : String
+  state : RoomState
+}
+enum RoomState <<enumeration>> {
+  collecting
+  voting
+  awaiting_host_choice
+  closed
 }
 class Participant {
-  isHost: Boolean
-  preferredGenre [0..1]
+  displayName : String
+  isHost : Boolean
+  preferredGenre : Genre [0..1]
 }
 class GroupRecommendation
 class RankedMovie {
-  rank
-  score
+  rank : Integer
+  matchScore : Integer {0..100}
 }
 class Vote
 
 User "1" -- "0..1" TasteProfile
-User "1" -- "0..*" Rating
+User "1" *-- "0..*" Rating
 Rating "0..*" -- "1" Movie
 User "0..1" -- "0..*" Participant : "Guest has no User"
 
-Room "1" -- "1..*" Participant
+Room "1" *-- "1..*" Participant
 Participant "0..*" -- "0..2" Movie : inspiration movies
 Participant "1" -- "0..1" Vote
 Vote "0..*" -- "1" RankedMovie
 
-Room "1" -- "0..1" GroupRecommendation
-GroupRecommendation "1" -- "1..*" RankedMovie
+Room "1" *-- "0..1" GroupRecommendation
+GroupRecommendation "1" *-- "1..*" RankedMovie
 RankedMovie "0..*" -- "1" Movie
 Room "0..*" -- "0..1" Movie : selected movie
 @enduml

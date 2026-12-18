@@ -1,0 +1,28 @@
+@startuml room-states
+' MovieMatch Room lifecycle: a UML state machine of Room.state.
+' Edit this file, then re-export: plantuml -tpng docs/diagrams/room-states.puml
+title MovieMatch — Room States
+
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontSize 14
+skinparam ArrowColor #1F2A44
+skinparam state {
+  BackgroundColor #EDF1FA
+  BorderColor #1F2A44
+}
+hide empty description
+
+state "open" as Open {
+  [*] --> collecting
+  collecting --> collecting : join, submit\nSession Preference
+  collecting --> voting : Host starts voting\n[at least 2 Participants,\nall preferences valid]
+  voting --> voting : Vote
+  voting --> awaiting_host_choice : Host closes voting\n[tie]
+}
+[*] --> Open : User creates Room\n(becomes Host)
+voting --> closed : Host closes voting\n[one highest Vote count]
+awaiting_host_choice --> closed : Host selects a\ntied Ranked Movie
+Open --> [*] : 24 h without Activity,\nor Host account deleted
+closed --> [*] : 24 h without Activity
+@enduml

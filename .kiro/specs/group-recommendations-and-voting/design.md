@@ -6,7 +6,7 @@ Status labels follow `product.md` (Confirmed, Proposed, Open). Decision IDs (D-n
 
 **Shared foundation:** defined once in steering (D-31): modules and error precedence in `structure.md`, the Movie Data Provider adapter (including the adult-content default, D-40) and `MovieCatalog` caching in `movie-data-api.md`, and Sessions, Guest tokens and Actor resolution in `security-privacy.md`. The runtime view is in `tech.md` and the UML Deployment diagram. The cleanup loop is in `structure.md`, Backend modules. The Taste Profile formula `T(c)` is in its section 3.2. Rooms, Participants, Session Preferences, `RoomGuard` and polling are in `movie-night-rooms/design.md`.
 
-UML diagrams are PlantUML sources in `docs/diagrams/` (D-46). UI screens follow `.kiro/steering/frontend-conventions.md` (D-47).
+UML diagrams are PlantUML sources in `docs/diagrams/` (D-46). UI screens follow `.kiro/steering/frontend-conventions.md` (D-52).
 
 ---
 
@@ -34,10 +34,12 @@ The runtime view is the UML Deployment diagram (`docs/diagrams/deployment.puml`)
 
 Only `CandidatePoolBuilder` and `TasteProfileService` reach the provider, and only while voting is being started. Voting, closing and selecting never call it (5.10, 6.1).
 
-**UI.** The voting screens use the visual identity in `frontend-conventions.md` (D-47):
+**UI.** The voting screens use the visual identity in `frontend-conventions.md` (D-52):
 - **Ranked Movies:** a poster grid, each card showing rank, title, year and a "Match score" badge.
-- **Votes:** each Ranked Movie card is a selectable card. The current Vote has the accent border and the label "Your vote" (7.6).
+- **Votes:** each Ranked Movie card is a selectable card with its Vote count (4.10). The current Vote has the accent border, `aria-pressed="true"` and the tag "Your Vote" (7.6).
+- **Tie:** in `awaiting_host_choice` the Host sees only the Tied Ranked Movies with frozen counts; other Participants see "Waiting for the Host to choose" (5.2, 5.3).
 - **Host action:** "Start voting", "Close voting" or "Choose this movie" is the screen's one CTA.
+- **Mockups:** [Group Recommendation and Vote](../../../docs/ui/vote.png), [Tie choice](../../../docs/ui/tie-choice.png), [Selected Movie](../../../docs/ui/selected.png). The Room states are in `movie-night-rooms` design §2 (`room-states.puml`).
 
 ## 3. Components and Interfaces
 

@@ -28,7 +28,7 @@ package "services" {
   class RoomService {
     + create_room(user : User) : Room
     + join(code : str, actor : Actor, displayName : str [0..1]) : Participant
-    + view(code : str, actor : Actor) : RoomView
+    + view(code : str, actor : Actor) : RoomView {query}
   }
   class SessionPreferenceService {
     + submit(participant : Participant, preference : SessionPreference) : SessionPreference
@@ -48,7 +48,7 @@ package "services" {
     + rate(user : User, movieId : int, value : RatingValue) : Rating
   }
   class TasteProfileService {
-    + profile(user : User) : TasteProfile [0..1]
+    + profile(user : User) : TasteProfile [0..1] {query}
   }
   class PersonalRecommendationService {
     + recommend(user : User) : Movie [0..10]
@@ -67,18 +67,18 @@ package "services" {
 
 package "ranking (pure functions)" {
   class "ranking.taste" as RT <<module>> {
-    + taste_match(movie : Movie, ratings : Rating [*]) : float
+    + taste_match(movie : Movie, ratings : Rating [*]) : float {query}
   }
   class "ranking.personal" as RP <<module>> {
-    + rank_personal(candidates : Movie [*], seeds : Rating [0..5]) : Movie [0..10]
+    + rank_personal(candidates : Movie [*], seeds : Rating [0..5]) : Movie [0..10] {query}
   }
   class "ranking.group" as RG <<module>> {
-    + rank_group(candidates : Movie [*], participants : ParticipantInput [2..8], limit : int = 5) : RankedResult [0..5]
+    + rank_group(candidates : Movie [*], participants : ParticipantInput [2..8], limit : int = 5) : RankedResult [0..5] {query}
   }
 }
 
 package "providers" {
-  interface MovieDataProvider {
+  interface MovieDataProvider <<interface>> {
     + get_movie(movieId : int) : Movie [0..1]
     + recommendations(movieId : int) : Movie [*]
     + discover_by_genres(genreIds : int [1..*]) : Movie [*]

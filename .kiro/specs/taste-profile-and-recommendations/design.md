@@ -6,7 +6,7 @@ Status labels follow `product.md`: **Confirmed** (approved by the team), **Propo
 
 The **shared foundation** used by all three specs (modules, error precedence, provider adapter, caching, Actor resolution) is in steering; §2.2 says where (D-31).
 
-UML diagrams are PlantUML sources in `docs/diagrams/` (D-9, D-46). UI screens follow the visual identity and interaction states in `.kiro/steering/frontend-conventions.md` (D-47).
+UML diagrams are PlantUML sources in `docs/diagrams/` (D-9, D-46). UI screens follow the visual identity and interaction states in `.kiro/steering/frontend-conventions.md` (D-52).
 
 ---
 
@@ -173,7 +173,7 @@ The Comedy ranks first.
 - The frontend records each displayed Movie with `PUT …/shown-movies/{movie_id}`. This matches the glossary's "Shown Movie" (displayed, whether or not rated). Onboarding then resumes with Movies not yet shown (5.1, 5.7).
 - When [10] non-skip Ratings exist, `GET /api/me` reports `initialized: true` and the UI offers to finish (5.5).
 - The UI offers four buttons operable with the keyboard, with `skip` labelled "Haven't watched" (5.2, 5.3, 11.5). On touch devices, swipe gestures are also accepted, one direction per value (5.9), using native pointer events with no gesture library.
-- **Screens.** The swipe card, poster placeholder, Rating buttons, progress display and recommendation grid use the layout, tokens and interaction states in `frontend-conventions.md` (D-47). The Rating buttons are selectable cards with text labels. "Get recommendations" is the screen's one CTA, and the contrast rules there satisfy 11.4 and 11.5.
+- **Screens.** The swipe card, poster placeholder, Rating buttons, progress display and recommendation grid use the layout, tokens and interaction states in `frontend-conventions.md` (D-52). The Rating buttons are selectable cards with text labels. "Get recommendations" is the screen's one CTA, and the contrast rules there satisfy 11.4 and 11.5. Mockups: [Onboarding](../../../docs/ui/onboarding.png) and [Picked for you](../../../docs/ui/recommendations.png); the screen map is in `frontend-conventions.md`, Screens and navigation.
 
 ## 4. Shared interfaces
 

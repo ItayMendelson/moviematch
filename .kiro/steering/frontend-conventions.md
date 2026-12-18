@@ -4,7 +4,7 @@ fileMatchPattern: "frontend/**/*.{ts,tsx,css}"
 ---
 # Frontend and UI/UX Conventions
 
-Status: Proposed (depends on the React + TypeScript stack in `tech.md`), except the visual direction, which the team approved (D-47).
+Status: Proposed (depends on the React + TypeScript stack in `tech.md`), except the visual identity, which the team approved ("Red seats, dark room", D-52).
 
 ## Code conventions
 - TypeScript `strict` mode. ESLint and Prettier must pass.
@@ -28,81 +28,109 @@ Target: WCAG 2.1 level AA (Proposed). The specs refer to these thresholds:
 - Color is never the only signal: each Rating option, status and current Vote also has a text label.
 - Every icon-only control has an accessible name.
 
-## Visual identity (D-47)
-**Direction (Confirmed):** cinematic, modern and minimal, dark mode only, rounded components, layouts built around movie posters. MovieMatch's own branding stays more prominent than any provider logo.
+## Visual identity: "Red seats, dark room" (D-52)
+**Direction (Confirmed, D-52):** the app is a cinema with the lights down. Dark mode only, charcoal walls, the poster is the hero of every screen, Seat red is spent once per screen on the main action, and the Room Code is spelled out on a letter board. Flat color only: no gradients, no purple, no amber. MovieMatch's own branding stays more prominent than any provider logo.
+
+The design system and the screen mockups are in [docs/ui/](../../docs/ui/README.md), exported from the team's design canvas. The tokens below are the source of truth; if a mockup and this file disagree, this file wins and the mockup is corrected.
 
 ### Color tokens
-| Token | Value | Use | Status |
-| --- | --- | --- | --- |
-| `--color-bg` | `#050334` | Page background | Confirmed |
-| `--color-surface` | `#273674` | Cards, sheets, inputs, secondary surfaces | Confirmed |
-| `--color-accent` | `#79C8F2` | Secondary accent: links, focus ring, selected state, current Vote outline | Confirmed |
-| `--color-cta` | `#FF9D45` | Primary accent: the one main action per screen (CTA) | Confirmed |
-| `--color-text` | `#F5F5F7` | Primary text | Confirmed |
-| `--color-text-muted` | `#A4AFC7` | Secondary text, also control borders | Confirmed (border use Proposed, D-48) |
-| `--color-on-cta` | `#050334` | Text and icons on CTA buttons | Proposed (D-48) |
-| `--color-cta-hover` | `#FFB370` | CTA hover | Proposed (D-48) |
-| `--color-cta-pressed` | `#E8832B` | CTA pressed | Proposed (D-48) |
-| `--color-accent-hover` | `#A2DAF6` | Link and secondary-button hover | Proposed (D-48) |
-| `--color-error` | `#FF8A8A` | Error text and icons, always with a text message | Proposed (D-48) |
-| `--color-success` | `#7FE0A8` | Success text and icons, always with a text message | Proposed (D-48) |
-| `--color-disabled` | `#7C88A6` | Disabled labels | Proposed (D-48) |
+| Token | Value | Name | Use | Status |
+| --- | --- | --- | --- | --- |
+| `--color-bg` | `#14171C` | House ink | Page background | Confirmed |
+| `--color-surface` | `#1F242C` | Balcony | Cards, sheets, list rows | Confirmed |
+| `--color-surface-raised` | `#2C323C` | | Disabled fills, dividers, empty progress cells | Confirmed |
+| `--color-text` | `#EEF0F3` | Projector white | Primary text | Confirmed |
+| `--color-text-muted` | `#9AA3AF` | Usher slate | Secondary text | Confirmed |
+| `--color-cta` | `#D7263D` | Seat red | The one main action per screen (CTA), the Love Rating, the "Your Vote" tag | Confirmed |
+| `--color-on-cta` | `#FFFFFF` | | Labels and icons on Seat red | Confirmed |
+| `--color-accent` | `#F2636A` | Exit-sign red | Links, focus ring, progress, the selected-card border, Match score text, error borders | Confirmed |
+| `--color-like` | `#F3B5AE` | Blush | The Like Rating button, label in `--color-bg` | Confirmed |
+| `--color-dislike` | `#3A414D` | | The Dislike Rating button, label in `--color-text` | Confirmed |
+| `--color-success` | `#4CC38A` | Exit green | "Preference submitted", "Voted", "Voting open"; always with a text label | Confirmed |
+| `--color-letterboard` | `#F2F0EA` | Letter board | Room Code tiles and the Selected Movie ticket, text in `--color-bg` | Confirmed |
+| `--color-border` | `#6E7684` | | Borders of inputs, secondary buttons and chips | Proposed (D-53) |
+| `--color-cta-hover` | `#C41F35` | | CTA hover | Proposed (D-53) |
+| `--color-cta-pressed` | `#B81E33` | | CTA pressed | Proposed (D-53) |
 
 ### Contrast check
-WCAG 2.1 contrast ratios were computed with the WCAG relative-luminance formula. AA needs 4.5:1 for normal text, and 3:1 for large text, control borders and icons.
+WCAG 2.1 contrast ratios, computed with the relative-luminance formula (F-37). AA needs 4.5:1 for normal text, and 3:1 for large text (24 px, or 18.66 px bold), control borders and icons.
 
 | Foreground on background | Ratio | Result |
 | --- | --- | --- |
-| Text `#F5F5F7` on bg `#050334` | 18.04 | Pass |
-| Text `#F5F5F7` on surface `#273674` | 10.34 | Pass |
-| Muted text `#A4AFC7` on bg | 8.92 | Pass |
-| Muted text `#A4AFC7` on surface | 5.11 | Pass |
-| Accent `#79C8F2` on bg / on surface | 10.62 / 6.09 | Pass (text and focus ring) |
-| CTA `#FF9D45` on bg / on surface (as text or icon) | 9.50 / 5.44 | Pass |
-| **On-CTA `#050334` on CTA `#FF9D45`** | **9.50** | Pass: use this for CTA labels |
-| **Text `#F5F5F7` on CTA `#FF9D45`** | **1.90** | **Fails. Never put light text on the CTA color.** |
-| On-CTA on CTA hover / pressed | 11.16 / 7.21 | Pass |
-| Error `#FF8A8A` on bg / on surface | 8.66 / 4.96 | Pass |
-| Success `#7FE0A8` on bg / on surface | 12.28 / 7.04 | Pass |
-| **Surface `#273674` against bg `#050334`** | **1.75** | **Below 3:1.** A card edge alone must not be the only way to identify a control. |
-| Muted text as a control border, on bg / on surface | 8.92 / 5.11 | Pass: use it for input and secondary-button borders |
-| Disabled `#7C88A6` on bg / on surface | 5.55 / 3.18 | Disabled controls are exempt in WCAG; still legible on bg |
+| Text `#EEF0F3` on bg / on surface | 15.73 / 13.66 | Pass |
+| Muted text `#9AA3AF` on bg / on surface / on raised | 7.04 / 6.11 / 5.05 | Pass |
+| Accent `#F2636A` on bg / on surface | 5.79 / 5.02 | Pass (text, links, focus ring) |
+| **On-CTA `#FFFFFF` on CTA `#D7263D`** | **4.96** | Pass: use white for CTA labels |
+| **Text `#EEF0F3` on CTA `#D7263D`** | **4.34** | **Fails for normal text. Never use Projector white on Seat red.** |
+| **CTA `#D7263D` as text on bg** | **3.62** | **Large text and icons only.** Seat red is a fill, not a text color. |
+| On-CTA on CTA hover / pressed | 5.84 / 6.42 | Pass. Hover darkens, because a lighter red fails with white labels. |
+| Bg `#14171C` on Like `#F3B5AE` | 10.29 | Pass |
+| Text on Dislike `#3A414D` | 9.00 | Pass |
+| Bg on success `#4CC38A`; success on bg / on surface | 8.11; 8.11 / 7.04 | Pass |
+| Bg on letter board `#F2F0EA` | 15.76 | Pass |
+| Border `#6E7684` on bg / on surface | 3.92 / 3.41 | Pass for control borders (3:1) |
+| **Surface `#1F242C` against bg** | **1.15** | **A card edge alone never identifies a control.** Controls have a border or a filled CTA. |
 
 Rules that follow from the check:
-- **CTA buttons:** `--color-cta` background, `--color-on-cta` label.
-- **Interactive controls on any surface:** a 1 px `--color-text-muted` border, or a filled CTA.
-- **Text over posters:** never place text directly on a poster image. Captions go on `--color-surface` below the poster.
+- **CTA buttons:** `--color-cta` fill, `--color-on-cta` label. Hover and pressed get darker, never lighter.
+- **Interactive controls on any surface:** a 2 px `--color-border` border, or a filled CTA.
+- **Focus ring:** 2 px `--color-accent` outline with a 2 px offset, so the ring sits on `--color-bg` (5.79:1), also around a red button.
+- **Errors:** a `--color-accent` border and icon plus a plain-language message and one next step. Color is never the only error signal.
+- **Text over posters:** never directly on a poster image. Captions go on `--color-surface` below or beside the poster.
 
 ### Typography
-- **Headings:** Outfit, weights 600 and 700, line height 1.2. Fallback: `"Segoe UI", system-ui, sans-serif`.
-- **Body and UI text:** Inter, weights 400, 500 and 600, line height 1.5. Fallback: `system-ui, sans-serif`.
-- **Scale** (rem, base 16 px): 0.75, 0.875, 1 (body, minimum for running text), 1.125, 1.25, 1.5, 2, 2.5.
-- **Font files:** self-hosted from `frontend/public/fonts/` with their OFL license files. No third-party font CDN, so visitors' IP addresses are not sent to a font provider (D-49, Proposed). Licenses are in `docs/THIRD_PARTY.md`.
+- **Display and headings:** Big Shoulders (condensed signage face), weights 800 and 900, line height 0.85 to 1.0. Used for the wordmark, screen titles, rank numbers, Room Code tiles and poster placeholders. Fallback: `"Arial Narrow", system-ui, sans-serif`.
+- **Body and UI text:** Instrument Sans, weights 400, 500 and 600, line height 1.5. Fallback: `system-ui, sans-serif`.
+- **Scale** (px, base 16): display 64 and 44 to 52 on phones, heading 40, title 24, body 16 (minimum for running text), small 13. Labels under 13 px are not used.
+- **Font files:** self-hosted from `frontend/public/fonts/` with their OFL license files. No third-party font CDN, so visitors' IP addresses are not sent to a font provider (D-49). The design canvas loads Google Fonts only as a mockup tool. Licenses are in `docs/THIRD_PARTY.md`.
+
+### Signature components
+| Component | Rule | Criteria |
+| --- | --- | --- |
+| **Rating buttons** | Four buttons, each with an icon and a word: Love (Seat red), Like (Blush), Dislike (`--color-dislike`), Haven't watched (transparent, dashed `--color-border`, the neutral `skip`). 56 px high, 2 × 2 grid under the swipe card. | `taste-profile-and-recommendations` 5.2, 5.3, 11.5 |
+| **Onboarding progress** | A film strip of [10] cells, filled with `--color-accent`, plus the text "6 of 10 Ratings". `role="img"` with the same text as its accessible name. | `taste-profile-and-recommendations` 5.4 |
+| **Room Code letter board** | Six `--color-letterboard` tiles in Big Shoulders 900 on a `#0D0F13` board. Decorative (`aria-hidden`); the code is also given as text and in the "Copy Room Code" button. | `movie-night-rooms` 4.1 |
+| **Participant status chips** | Text first: "Preference submitted", "Waiting", "Voted", "Host", "Guest". Success chips are filled `--color-success` with a check icon. | `movie-night-rooms` 4.1, 4.2 |
+| **Ranked Movie card** | Rank in Big Shoulders, poster, title, year and genres, "Match score NN" and the Vote count as text. The current Vote has a 2 px `--color-accent` border, `aria-pressed="true"` and the tag "Your Vote". | `group-recommendations-and-voting` 3.1, 4.10, 7.6 |
+| **Selected Movie ticket** | A `--color-letterboard` ticket with the poster, title, Vote count and Room Code. | `group-recommendations-and-voting` 5.8 |
+| **State card** | One card for error, empty and loading states, with one next step (for example "Try again" on 503). | `taste-profile-and-recommendations` 5.8, 8.8 |
 
 ### Shape, space and motion
 | Token group | Values |
 | --- | --- |
-| Spacing | 4 px base: `--space-1` 4, `-2` 8, `-3` 12, `-4` 16, `-6` 24, `-8` 32, `-12` 48 |
-| Radius | `--radius-sm` 8 px (inputs, chips), `--radius-md` 12 px (buttons, cards), `--radius-lg` 20 px (swipe card, sheets), `--radius-pill` 999 px (badges) |
-| Elevation | `--shadow-card`: `0 8px 24px rgb(0 0 0 / 0.35)` |
+| Spacing | 4 px base: `--space-1` 4, `-2` 8, `-3` 12, `-4` 16, `-6` 24, `-8` 32, `-12` 48. Phone screens use 24 px side padding. |
+| Radius | `--radius-sm` 3 px (letter-board tiles), `--radius-md` 12 px (cards, Rating buttons), `--radius-lg` 14 px (sheets, ticket), `--radius-pill` 24 px (buttons, chips) |
+| Elevation | None. Surfaces are flat; depth comes from `--color-surface` on `--color-bg`. |
 | Motion | `--duration-fast` 120 ms, `--duration-base` 200 ms, ease-out. Under `prefers-reduced-motion: reduce`, swipe and page transitions become instant. |
-| Touch targets | At least 44 × 44 px |
+| Touch targets | At least 44 × 44 px; CTAs are 48 px high. |
 
 ### Layout
-- **Breakpoints, mobile-first:** below 600 px; 600–899 px; 900–1199 px; 1200 px and wider. Content width is at most 1200 px, centered.
-- **Posters:** aspect ratio 2:3, `object-fit: cover`, `--radius-md`. Without a poster, show a `--color-surface` placeholder with the title in `--color-text` (`taste-profile-and-recommendations` 5.6, `movie-night-rooms` 3.13).
-- **Poster grids** (recommendations, Ranked Movies, search results): 2, 3, 4 and 5 columns at the four breakpoints.
+- **Breakpoints, mobile-first:** below 600 px; 600–899 px; 900–1199 px; 1200 px and wider. Content width is at most 1200 px, centered. The mockups are drawn at 390 × 844 px.
+- **Posters:** aspect ratio 2:3, `object-fit: cover`, `--radius-md`. Without a poster, show a flat placeholder with the title in Big Shoulders (`taste-profile-and-recommendations` 5.6, `movie-night-rooms` 3.13, `group-recommendations-and-voting` 3.3).
+- **Poster grids** (Personal Recommendations, search results): 2, 3, 4 and 5 columns at the four breakpoints. Ranked Movies are a single-column list on phones, so rank, Match score and Votes stay readable.
 - **Swipe card:** one poster at a time, width `min(90vw, 360px)`, with the four Rating buttons always visible below it.
+- **Action bar:** the screen's CTA sits at the bottom of the phone screen, above a one-line explanation, where the thumb reaches it.
 
 ### Interaction states
-| State | Primary button (CTA) | Secondary button and inputs | Selectable card (Rating option, Vote target) |
+| State | Primary button (CTA) | Secondary button and inputs | Selectable card (Rating option, Vote target, tie choice) |
 | --- | --- | --- | --- |
-| Default | CTA fill, on-CTA label | Transparent or surface, muted border, text label | Surface, muted border |
-| Hover | `--color-cta-hover` | Border `--color-accent-hover` | Border `--color-accent` |
+| Default | CTA fill, on-CTA label | Transparent, `--color-border` border, text label | Surface, transparent border |
+| Hover | `--color-cta-hover` | Border `--color-text-muted` | Border `--color-border` |
 | Focus-visible | 2 px `--color-accent` outline, 2 px offset | Same | Same |
 | Pressed | `--color-cta-pressed` | Surface fill | Surface fill |
-| Selected | — | — | 2 px `--color-accent` border **and** a text label, for example "Your vote" (`group-recommendations-and-voting` 7.6) |
-| Disabled | Surface fill, `--color-disabled` label, `aria-disabled` | `--color-disabled` label and border | Not focusable |
+| Selected | — | — | 2 px `--color-accent` border **and** a text tag ("Your Vote", "Your choice") and `aria-pressed="true"` (`group-recommendations-and-voting` 7.6) |
+| Disabled | `--color-surface-raised` fill, `--color-text-muted` label, `aria-disabled` | `--color-text-muted` label and border | Not focusable |
 | Loading | Label kept, spinner with accessible name, repeat clicks blocked | Same | — |
 
-Use **one CTA per screen**, for example "Start voting", "Submit preference" or "Get recommendations". All other actions are secondary buttons.
+Use **one CTA per screen**, for example "Join Room", "Start voting", "Submit Session Preference" or "Choose this movie". All other actions are secondary buttons or links.
+
+## Screens and navigation
+The screen map is a UML state machine diagram: each state is a screen, each transition is the user action or server event that moves between them. Mockups for the main screens are in [docs/ui/](../../docs/ui/README.md).
+
+![MovieMatch screen navigation](../../docs/diagrams/ui-navigation.png)
+
+#[[file:docs/diagrams/ui-navigation.puml]]
+
+- Every screen except Sign in, Register and Join has a header with the MovieMatch wordmark and an account menu (Rating history, About, Sign out, Delete account).
+- The About screen holds the Movie Data Provider attribution and is linked from the footer of every screen (`movie-data-api.md` rule 8).
+- Room screens follow the Room state: `collecting` shows the Room view, `voting` the Group Recommendation, `awaiting_host_choice` the tie choice (Host) or a waiting message (others), and `closed` the Selected Movie. Polling moves every Participant to the next screen within [5] s (`group-recommendations-and-voting` 5.8).

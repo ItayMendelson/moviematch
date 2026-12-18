@@ -44,8 +44,8 @@ No dependencies are installed yet. The entries below are Proposed in `.kiro/stee
 ## Assets (images, icons, fonts)
 | Name | Source | Status | License | Required attribution |
 | --- | --- | --- | --- | --- |
-| Outfit (heading font) | [Outfitio/Outfit-Fonts](https://github.com/Outfitio/Outfit-Fonts) (repository archived; also on Google Fonts) | Proposed (D-47, D-49), self-hosted | SIL Open Font License 1.1 (verified in the [repository metadata](https://api.github.com/repos/Outfitio/Outfit-Fonts), 5 Dec 2026) | Ship the OFL license file next to the font files |
-| Inter (body font) | [rsms/inter](https://github.com/rsms/inter) | Proposed (D-47, D-49), self-hosted | SIL Open Font License 1.1 (verified in the [repository metadata](https://api.github.com/repos/rsms/inter), 5 Dec 2026) | Ship the OFL license file next to the font files |
+| Big Shoulders (display font) | [xotypeco/big_shoulders](https://github.com/xotypeco/big_shoulders) (also on Google Fonts) | Confirmed font choice (D-52), self-hosted (D-49, Proposed) | SIL Open Font License 1.1 (verified in the [repository license file](https://api.github.com/repos/xotypeco/big_shoulders/license), 18 Dec 2026) | Ship the OFL license file next to the font files |
+| Instrument Sans (body font) | [Instrument/instrument-sans](https://github.com/Instrument/instrument-sans) (also on Google Fonts) | Confirmed font choice (D-52), self-hosted (D-49, Proposed) | SIL Open Font License 1.1 (verified in the [repository license file](https://api.github.com/repos/Instrument/instrument-sans/license), 18 Dec 2026) | Ship the OFL license file next to the font files |
 | TMDB logo | [TMDB logos and attribution](https://www.themoviedb.org/about/logos-attribution) | Proposed | TMDB's branding rules (unmodified logo, approved versions only) | Less prominent than MovieMatch branding, with the non-endorsement notice |
 | Poster images | Loaded at runtime from TMDB's image server; never stored or committed | Proposed (D-50) | TMDB Content under the API Terms | Covered by the TMDB attribution |
 

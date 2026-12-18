@@ -24,10 +24,11 @@ moviematch/
 │   └── tests/           # unit/, integration/, fixtures/
 ├── frontend/
 │   ├── src/             # components/, pages/, api/, hooks/, styles/tokens.css (design tokens)
-│   ├── public/fonts/    # self-hosted Outfit and Inter files with their OFL license files
+│   ├── public/fonts/    # self-hosted Big Shoulders and Instrument Sans files with their OFL license files
 │   └── tests/
-├── docs/                # proposal, course requirements, THIRD_PARTY.md, DECISIONS.md, TRACEABILITY.md (planned)
-│   └── diagrams/        # PlantUML sources (.puml) and PNG exports: use-case, deployment, domain-class, design-class, seq-* (design sequence diagrams)
+├── docs/                # proposal, course requirements, THIRD_PARTY.md, DECISIONS.md, TRACEABILITY.md, TASK-PLAN.md
+│   ├── diagrams/        # PlantUML sources (.puml) and PNG exports: use-case, deployment, domain-class, design-class, room-states, ui-navigation, seq-*
+│   └── ui/              # design system and screen mockups (PNG exports of the design canvas)
 ├── .env.example         # planned, created with the first code
 ├── compose file         # planned (Docker Compose, Proposed), created with the first implementation task
 └── README.md

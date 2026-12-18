@@ -6,7 +6,7 @@ Status labels follow `product.md` (Confirmed, Proposed, Open). Decision IDs (D-n
 
 **Shared foundation:** defined once in steering (D-31): modules and error precedence in `structure.md`, the Movie Data Provider adapter (including the adult-content default, D-40) and `MovieCatalog` caching in `movie-data-api.md`, and Sessions, Guest tokens and Actor resolution in `security-privacy.md`. The runtime view is in `tech.md` and the UML Deployment diagram. They are not repeated here.
 
-UML diagrams are PlantUML sources in `docs/diagrams/` (D-46). UI screens follow `.kiro/steering/frontend-conventions.md` (D-47).
+UML diagrams are PlantUML sources in `docs/diagrams/` (D-46). UI screens follow `.kiro/steering/frontend-conventions.md` (D-52).
 
 ---
 
@@ -33,11 +33,17 @@ The runtime view and layering are in `tech.md`, `structure.md` and the UML Deplo
 
 Only `SessionPreferenceService` (Movie verification), and the shared search and genre endpoints, reach the Movie Data Provider (6.2).
 
-**UI.** The Room screens use the visual identity in `frontend-conventions.md` (D-47):
-- **Room Code display:** large text set in Outfit.
+**UI.** The Room screens use the visual identity in `frontend-conventions.md` (D-52):
+- **Room Code display:** the letter board, six tiles in Big Shoulders, with the code also as text and a "Copy Room Code" button. Joining is by Room Code only; there is no share link.
 - **Participant list:** status shown as text labels ("Preference submitted").
 - **Inspiration Movie search:** results in a poster grid with placeholders when a poster is missing (3.13).
-- **One CTA per screen:** "Join Room" or "Submit preference".
+- **One CTA per screen:** "Join Room", "Start voting" (Host) or "Submit Session Preference".
+- **Mockups:** [Join a Room](../../../docs/ui/join.png), [Room view](../../../docs/ui/room.png), [Session Preference](../../../docs/ui/preference.png); screen map in `frontend-conventions.md`, Screens and navigation.
+- **Room lifecycle:** the UML state machine below shows the Room states that the Room, voting and expiry rules move between.
+
+![Room states](../../../docs/diagrams/room-states.png)
+
+Source: `docs/diagrams/room-states.puml`.
 
 ## 3. Components and Interfaces
 

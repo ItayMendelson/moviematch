@@ -1,0 +1,46 @@
+@startuml ui-navigation
+' MovieMatch screen navigation: a UML state machine where each state is a screen.
+' Edit this file, then re-export: plantuml -tpng docs/diagrams/ui-navigation.puml
+title MovieMatch — Screen Navigation
+
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontSize 14
+skinparam ArrowColor #1F2A44
+skinparam state {
+  BackgroundColor #EDF1FA
+  BorderColor #1F2A44
+}
+hide empty description
+
+state "Sign in / Register" as SignIn
+state "Privacy notice" as Notice
+state "Onboarding" as Onboarding
+state "Picked for you" as Recs
+state "Join a Room" as Join
+state "Room view" as Room
+state "Session Preference" as Pref
+state "Group Recommendation\nand Vote" as Vote
+state "Tie choice" as Tie
+state "Selected Movie" as Selected
+
+[*] --> SignIn : Registered User
+[*] --> Join : Guest
+SignIn --> Notice : notice not\nacknowledged
+SignIn --> Onboarding : profile not\ninitialized
+SignIn --> Recs : profile initialized
+Notice --> Onboarding : acknowledged
+Onboarding --> Recs : 10 non-skip Ratings
+Recs --> Onboarding : rate more
+Recs --> Room : create Room\n(becomes Host)
+Recs --> Join : join Room
+Join --> Room : valid Room Code
+Room --> Pref : edit preference
+Pref --> Room : submitted
+Room --> Vote : Host starts voting
+Vote --> Selected : Host closes,\none winner
+Vote --> Tie : Host closes,\ntie
+Tie --> Selected : Host chooses
+Selected --> Recs : Registered User
+Selected --> [*] : Guest leaves
+@enduml

@@ -5,7 +5,7 @@ inclusion: always
 # Team Workflow and AI Usage
 
 ## Current status
-Design milestone. The three feature specs in `.kiro/specs/` (D-10) have requirements and a `design.md` each, traced in `docs/TRACEABILITY.md`. No task files, application code, Docker files, hooks, Skills or MCP configuration exist yet.
+Design milestone. The three feature specs in `.kiro/specs/` (D-10) have `requirements.md`, `design.md` and a preliminary `tasks.md` each, traced in `docs/TRACEABILITY.md`; the waves are in `docs/TASK-PLAN.md` (D-54). The UI design is in `frontend-conventions.md` and `docs/ui/` (D-52). No application code, Docker files, hooks, Skills or MCP configuration exist yet.
 
 ## Spec-driven flow
 Every feature goes: requirements (EARS, with acceptance criteria) -> design -> tasks -> implementation -> verification. Do not implement behavior that has no requirement. Specs live in `.kiro/specs/<feature>/`.
