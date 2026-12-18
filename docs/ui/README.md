@@ -18,9 +18,12 @@ The images are PNG exports (2x) of the team's design canvas. The mockups are pro
 | Session Preference | [preference.png](preference.png) | Inspiration Movies or Preferred Genre (switching clears the other), the 2-Movie limit | `movie-night-rooms` 3.1, 3.4, 3.5, 3.12–3.14 |
 | Group Recommendation and Vote | [vote.png](vote.png) | Five Ranked Movies with rank, Match score and Vote count, the current Vote marked "Your Vote", "Close voting" | `group-recommendations-and-voting` 3.1, 4.1, 4.10, 7.6 |
 | Tie choice (Host) | [tie-choice.png](tie-choice.png) | Frozen counts, the tied Ranked Movies only, "Choose this movie" | `group-recommendations-and-voting` 5.2, 5.3 |
+| Room view, light theme | [room-light.png](room-light.png) | The same screen in the light theme (D-55): the letter board stays dark, links and focus use `#B81E33` | `taste-profile-and-recommendations` 11.8 |
 | Selected Movie | [selected.png](selected.png) | The Selected Movie ticket, read-only Room, expiry notice | `group-recommendations-and-voting` 5.8; `movie-night-rooms` 5.1, 5.3 |
 
 ![Onboarding](onboarding.png) ![Picked for you](recommendations.png) ![Join a Room](join.png) ![Room view](room.png)
+
+![Room view, light theme](room-light.png)
 
 ![Session Preference](preference.png) ![Group Recommendation and Vote](vote.png) ![Tie choice](tie-choice.png) ![Selected Movie](selected.png)
 

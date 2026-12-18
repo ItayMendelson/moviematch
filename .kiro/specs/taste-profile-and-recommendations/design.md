@@ -256,7 +256,7 @@ Tools are Proposed in `tech.md`. Hypothesis, `argon2-cffi`, `email-validator` an
 | Adapter | `TmdbProvider` with `httpx.MockTransport` (built into httpx, no extra dependency) | Timeouts, retries, HTTP 404, 429 and 5xx, missing fields, malformed JSON (10.1, 10.2, 10.4) |
 | Frontend component (Vitest + Testing Library) | Rating buttons and labels, swipe handler, progress display, notice, error states | 5.2–5.4, 5.6, 5.9, 11.5 |
 | End-to-end (Playwright, `FakeProvider`) | Journey 1: register → notice → Onboarding → Personal Recommendations | 5, 6, 8 |
-| Accessibility | axe checks in Playwright on every screen of this spec, plus a manual keyboard pass. A unit test recomputes the contrast table in `frontend-conventions.md` from the token values, so a token change cannot silently break AA. | 11.4, 11.5 |
+| Accessibility | axe checks in Playwright on every screen of this spec in both themes, plus a manual keyboard pass. A unit test recomputes both contrast tables in `frontend-conventions.md` from the token values, so a token change cannot silently break AA. | 11.4, 11.5, 11.8 |
 | Performance | An asynchronous `httpx` script: [20] concurrent users for 60 s, 10,000 stored Ratings, provider mocked, in the reference environment (D-17 Proposed) | 11.1 |
 | Privacy and security | Log capture (Property 10); a test that the provider token appears in no response (11.3); a schema check (11.6) | 9.4, 11.3, 11.6 |
 
@@ -318,7 +318,7 @@ All Room effects and the user's own deletion run in one `BEGIN IMMEDIATE` transa
 | 8. Personal Recommendations | `PersonalRecommendationService`, `ranking.personal` §3.3, §9.2 | 1, 2, 6, 7, 8 | unit (PBT), integration, end-to-end |
 | 9. Privacy | `core/auth`, ownership checks §3.1 | 9, 10 | integration |
 | 10. Provider failures | `MovieCatalog` and adapter (`movie-data-api.md`), §7 | — | adapter, integration |
-| 11. Non-functional | §2, §8 (performance, accessibility, security, language) | 8, 10 | performance, accessibility, integration |
+| 11. Non-functional | §2, §8 (performance, accessibility, security, language, themes in `frontend-conventions.md`) | 8, 10 | performance, accessibility, integration, component |
 | 12. Rating history | `RatingService`, §3.1 (history endpoint, empty-state text), §7 | 5 | integration, component |
 
 ## 12. Risks

@@ -29,7 +29,7 @@ Target: WCAG 2.1 level AA (Proposed). The specs refer to these thresholds:
 - Every icon-only control has an accessible name.
 
 ## Visual identity: "Red seats, dark room" (D-52)
-**Direction (Confirmed, D-52):** the app is a cinema with the lights down. Dark mode only, charcoal walls, the poster is the hero of every screen, Seat red is spent once per screen on the main action, and the Room Code is spelled out on a letter board. Flat color only: no gradients, no purple, no amber. MovieMatch's own branding stays more prominent than any provider logo.
+**Direction (Confirmed, D-52):** the app is a cinema with the lights down. Dark is the signature theme, with charcoal walls, the poster is the hero of every screen, Seat red is spent once per screen on the main action, and the Room Code is spelled out on a letter board. Flat color only: no gradients, no purple, no amber. A light theme ("house lights up", D-55) uses the same reds, type and components on a warm paper ground. MovieMatch's own branding stays more prominent than any provider logo.
 
 The design system and the screen mockups are in [docs/ui/](../../docs/ui/README.md), exported from the team's design canvas. The tokens below are the source of truth; if a mockup and this file disagree, this file wins and the mockup is corrected.
 
@@ -48,9 +48,9 @@ The design system and the screen mockups are in [docs/ui/](../../docs/ui/README.
 | `--color-dislike` | `#3A414D` | | The Dislike Rating button, label in `--color-text` | Confirmed |
 | `--color-success` | `#4CC38A` | Exit green | "Preference submitted", "Voted", "Voting open"; always with a text label | Confirmed |
 | `--color-letterboard` | `#F2F0EA` | Letter board | Room Code tiles and the Selected Movie ticket, text in `--color-bg` | Confirmed |
-| `--color-border` | `#6E7684` | | Borders of inputs, secondary buttons and chips | Proposed (D-53) |
-| `--color-cta-hover` | `#C41F35` | | CTA hover | Proposed (D-53) |
-| `--color-cta-pressed` | `#B81E33` | | CTA pressed | Proposed (D-53) |
+| `--color-border` | `#6E7684` | | Borders of inputs, secondary buttons and chips | Confirmed (D-53) |
+| `--color-cta-hover` | `#C41F35` | | CTA hover | Confirmed (D-53) |
+| `--color-cta-pressed` | `#B81E33` | | CTA pressed | Confirmed (D-53) |
 
 ### Contrast check
 WCAG 2.1 contrast ratios, computed with the relative-luminance formula (F-37). AA needs 4.5:1 for normal text, and 3:1 for large text (24 px, or 18.66 px bold), control borders and icons.
@@ -74,9 +74,37 @@ WCAG 2.1 contrast ratios, computed with the relative-luminance formula (F-37). A
 Rules that follow from the check:
 - **CTA buttons:** `--color-cta` fill, `--color-on-cta` label. Hover and pressed get darker, never lighter.
 - **Interactive controls on any surface:** a 2 px `--color-border` border, or a filled CTA.
-- **Focus ring:** 2 px `--color-accent` outline with a 2 px offset, so the ring sits on `--color-bg` (5.79:1), also around a red button.
+- **Focus ring:** 2 px `--color-accent` outline with a 2 px offset, so the ring sits on `--color-bg` (5.79:1 dark, 5.89:1 light), also around a red button.
 - **Errors:** a `--color-accent` border and icon plus a plain-language message and one next step. Color is never the only error signal.
 - **Text over posters:** never directly on a poster image. Captions go on `--color-surface` below or beside the poster.
+
+### Light theme (D-55)
+The app starts in the theme of the device's `prefers-color-scheme` setting. A theme switch in the header (and on the Join screen, for Guests) changes it; the choice is kept in `localStorage` under `mm_theme` and never sent to the server (`taste-profile-and-recommendations` 11.8). Tokens are set on `:root[data-theme="dark"]` and `:root[data-theme="light"]`, so components never name a theme. Mockup: [Room view, light theme](../../docs/ui/room-light.png).
+
+Only these tokens change. Seat red, on-CTA white, Blush, Exit green fills, the hover and pressed reds and the letter board are shared.
+
+| Token | Dark | Light | Light use |
+| --- | --- | --- | --- |
+| `--color-bg` | `#14171C` | `#F7F5F0` | Page background (warm paper) |
+| `--color-surface` | `#1F242C` | `#FFFFFF` | Cards, sheets, list rows |
+| `--color-surface-raised` | `#2C323C` | `#ECE9E2` | Disabled fills, dividers |
+| `--color-text` | `#EEF0F3` | `#14171C` | Primary text |
+| `--color-text-muted` | `#9AA3AF` | `#5A626E` | Secondary text |
+| `--color-accent` | `#F2636A` | `#B81E33` | Links, focus ring, progress, selected border, Match score text |
+| `--color-success-text` | `#4CC38A` | `#1E7A4F` | Success text and icons outside a filled chip |
+| `--color-border` | `#6E7684` | `#7D8592` | Control borders |
+| `--color-board` | `#0D0F13` | `#14171C` | The letter board behind the Room Code tiles stays dark in both themes |
+
+| Light-theme pair | Ratio | Result |
+| --- | --- | --- |
+| Text `#14171C` on bg / surface / raised | 16.49 / 17.96 / 14.82 | Pass |
+| Muted `#5A626E` on bg / surface / raised | 5.66 / 6.16 / 5.08 | Pass |
+| Accent `#B81E33` on bg / surface | 5.89 / 6.42 | Pass (text, links, focus ring) |
+| Success text `#1E7A4F` on bg / surface | 4.88 / 5.31 | Pass |
+| White on CTA `#D7263D` | 4.96 | Pass (same as dark) |
+| Border `#7D8592` on bg / surface | 3.42 / 3.72 | Pass for control borders (3:1) |
+| **Blush `#F3B5AE` against bg** | **1.60** | **The Like button needs its 2 px `--color-border` border in the light theme.** |
+| **Surface `#FFFFFF` against bg** | **1.09** | Same rule as dark: a card edge alone never identifies a control. |
 
 ### Typography
 - **Display and headings:** Big Shoulders (condensed signage face), weights 800 and 900, line height 0.85 to 1.0. Used for the wordmark, screen titles, rank numbers, Room Code tiles and poster placeholders. Fallback: `"Arial Narrow", system-ui, sans-serif`.

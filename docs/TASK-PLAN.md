@@ -1,6 +1,6 @@
 # Preliminary Task Plan
 
-The task lists are in each spec's `tasks.md` (Kiro format). This page shows how they fit together: the waves, the dependencies between specs and the milestone each wave serves (D-54, Proposed). Task IDs are written `<spec> N.M`, with the short spec names of `structure.md` (taste, rooms, group); inside a `tasks.md` the spec is implied.
+The task lists are in each spec's `tasks.md` (Kiro format). This page shows how they fit together: the waves, the dependencies between specs and the milestone each wave serves (D-54, Confirmed). Task IDs are written `<spec> N.M`, with the short spec names of `structure.md` (taste, rooms, group); inside a `tasks.md` the spec is implied.
 
 Tasks marked `*` in a `tasks.md` are optional: postponing them does not block any required task. Every acceptance criterion of the three specs is cited by at least one task (checked with a script that expands the criterion ranges; see F-37).
 
@@ -16,7 +16,7 @@ A wave starts when the tasks it depends on are done. Tasks inside a wave can run
 | W3 | Voting: candidate pool, start voting, Votes, close and tie, voting screens; Room membership on account deletion | `group` 1, 3–6, `rooms` 7 | W1 (`TasteProfileService`), W2 | 2 Jan 2027 |
 | W4 | Cross-spec: account deletion, end-to-end journeys, accessibility, security and performance checks | `taste` 10–11, `rooms` 8, `group` 7 | W1–W3 | 3 Jan 2027 (beta), finished by 9 Jan 2027 |
 
-The Beta milestone (4 Jan 2027) needs W0 to W3 and the end-to-end journeys of W4. The remaining W4 checks and the optional tasks are finished for the final submission (11 Jan 2027). The target dates are a proposal worked back from the course milestones, for the team to confirm.
+The Beta milestone (4 Jan 2027) needs W0 to W3 and the end-to-end journeys of W4. The remaining W4 checks and the optional tasks are finished for the final submission (11 Jan 2027). The target dates are a proposal worked back from the course milestones, approved by the team on 18 Dec 2026 (D-54).
 
 ## Dependencies between specs
 

@@ -40,9 +40,10 @@ This spec also owns the shared foundation (wave W0), because it is implemented f
 
 - [ ] 4. Build the frontend shell and design tokens
   - Add `styles/tokens.css` with the D-52 tokens, self-hosted Big Shoulders and Instrument Sans with their OFL files, the `src/api/` client, routing for the screens in `frontend-conventions.md`, the state card (loading, empty, error with retry) and the About screen with the attribution
-  - Add a unit test that recomputes the contrast table of `frontend-conventions.md` from `tokens.css`
+  - Add both themes to `tokens.css` and the theme switch (device setting first, choice kept in `localStorage`) to the header and the Join screen
+  - Add a unit test that recomputes both contrast tables of `frontend-conventions.md` from `tokens.css`
   - Wave W0. Depends on: 1
-  - _Requirements: 8.5, 11.4, 11.7_
+  - _Requirements: 8.5, 11.4, 11.7, 11.8_
 
 - [ ] 5. Implement accounts
   - [ ] 5.1 Implement `AuthService` and the register, sign-in and sign-out endpoints (argon2id, email-validator, one message for all credential errors)
