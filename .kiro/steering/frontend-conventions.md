@@ -125,12 +125,9 @@ Rules that follow from the check:
 Use **one CTA per screen**, for example "Join Room", "Start voting", "Submit Session Preference" or "Choose this movie". All other actions are secondary buttons or links.
 
 ## Screens and navigation
-The screen map is a UML state machine diagram: each state is a screen, each transition is the user action or server event that moves between them. Mockups for the main screens are in [docs/ui/](../../docs/ui/README.md).
-
-![MovieMatch screen navigation](../../docs/diagrams/ui-navigation.png)
-
-#[[file:docs/diagrams/ui-navigation.puml]]
-
+Mockups for the main screens are in [docs/ui/](../../docs/ui/README.md). Navigation is kept as text on purpose: only the Room part is non-obvious, and the Room states diagram (`docs/diagrams/room-states.puml`) already shows it.
+- A Registered User goes Sign in or Register, then the privacy notice (until acknowledged), then Onboarding (until the Taste Profile is initialized), then "Picked for you". From there they rate more, create a Room (and become its Host) or join one.
+- A Guest starts at "Join a Room" and goes straight to the Room view.
 - Every screen except Sign in, Register and Join has a header with the MovieMatch wordmark and an account menu (Rating history, About, Sign out, Delete account).
 - The About screen holds the Movie Data Provider attribution and is linked from the footer of every screen (`movie-data-api.md` rule 8).
 - Room screens follow the Room state: `collecting` shows the Room view, `voting` the Group Recommendation, `awaiting_host_choice` the tie choice (Host) or a waiting message (others), and `closed` the Selected Movie. Polling moves every Participant to the next screen within [5] s (`group-recommendations-and-voting` 5.8).

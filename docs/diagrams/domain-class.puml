@@ -20,12 +20,6 @@ class TasteProfile
 class Rating {
   value : RatingValue
 }
-enum RatingValue <<enumeration>> {
-  love
-  like
-  dislike
-  skip
-}
 class Movie {
   providerId : Integer
   title : String
@@ -33,12 +27,6 @@ class Movie {
 class Room {
   code : String
   state : RoomState
-}
-enum RoomState <<enumeration>> {
-  collecting
-  voting
-  awaiting_host_choice
-  closed
 }
 class Participant {
   displayName : String

@@ -38,7 +38,7 @@ Only `SessionPreferenceService` (Movie verification), and the shared search and 
 - **Participant list:** status shown as text labels ("Preference submitted").
 - **Inspiration Movie search:** results in a poster grid with placeholders when a poster is missing (3.13).
 - **One CTA per screen:** "Join Room", "Start voting" (Host) or "Submit Session Preference".
-- **Mockups:** [Join a Room](../../../docs/ui/join.png), [Room view](../../../docs/ui/room.png), [Session Preference](../../../docs/ui/preference.png); screen map in `frontend-conventions.md`, Screens and navigation.
+- **Mockups:** [Join a Room](../../../docs/ui/join.png), [Room view](../../../docs/ui/room.png), [Session Preference](../../../docs/ui/preference.png); navigation in `frontend-conventions.md`, Screens and navigation.
 - **Room lifecycle:** the UML state machine below shows the Room states that the Room, voting and expiry rules move between.
 
 ![Room states](../../../docs/diagrams/room-states.png)

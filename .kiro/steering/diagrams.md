@@ -52,7 +52,7 @@ Each diagram has an editable PlantUML source next to its PNG export in `docs/dia
 - A Taste Profile derives from non-`skip` Ratings (BR-3).
 - Each Participant has at most one Vote, which can be changed, and the Host resolves ties (BR-14, BR-15). A Vote targets a Ranked Movie in the same Room.
 - A Room has at most one Group Recommendation, created when voting starts. `Room.state` uses the Room states of the feature specs (`collecting`, `voting`, `awaiting_host_choice`, `closed`).
-- Attributes use the class-diagram notation from the lectures, `name : Type [multiplicity]`. `RatingValue` and `RoomState` are enumerations.
+- Attributes use the class-diagram notation from the lectures, `name : Type [multiplicity]`. The values of `RatingValue` (`love`, `like`, `dislike`, `skip`) and `RoomState` are in the glossary and are not drawn as separate boxes.
 - Filled diamonds are compositions ("is part of"): a Room's Participants and Group Recommendation, and a Group Recommendation's Ranked Movies, are deleted with their whole; a User's Ratings are deleted with the account (BR-16, `taste-profile-and-recommendations` 3.1).
 
 ## Diagrams of the feature designs
@@ -62,7 +62,6 @@ The feature designs add one UML Design Class diagram and PlantUML sequence diagr
 | --- | --- | --- |
 | `docs/diagrams/design-class.puml` | Main backend classes, operations and dependencies, grouped by layer. `MovieDataProvider` carries the `<<interface>>` stereotype, and operations that change nothing are marked `{query}`, as in the class-diagram lecture. | `structure.md`, Backend modules (shared by all three designs) |
 | `docs/diagrams/room-states.puml` | UML state machine of the Room lifecycle (`collecting`, `voting`, `awaiting_host_choice`, `closed`, expiry) | `movie-night-rooms/design.md` §2, used by `group-recommendations-and-voting/design.md` |
-| `docs/diagrams/ui-navigation.puml` | UML state machine of the screens (each state is a screen) | `frontend-conventions.md`, Screens and navigation |
 | `docs/diagrams/seq-account-deletion.puml` | Account deletion across specs | `taste-profile-and-recommendations/design.md` §9.3 |
 | `docs/diagrams/seq-join-room.puml` | Create a Room, a Guest joins, polling | `movie-night-rooms/design.md` §9.1 |
 | `docs/diagrams/seq-submit-inspiration.puml` | Submit Inspiration Movies, including a provider outage | `movie-night-rooms/design.md` §9.2 |

@@ -33,7 +33,7 @@ Details: [.kiro/steering/tech.md](.kiro/steering/tech.md).
 
 ## Project documentation
 - Steering: [product](.kiro/steering/product.md), [tech](.kiro/steering/tech.md), [structure](.kiro/steering/structure.md), [workflow](.kiro/steering/workflow.md), [security and privacy](.kiro/steering/security-privacy.md), [movie data API](.kiro/steering/movie-data-api.md), [testing](.kiro/steering/testing-approach.md), [diagrams](.kiro/steering/diagrams.md), [Python conventions](.kiro/steering/python-conventions.md), [frontend conventions](.kiro/steering/frontend-conventions.md)
-- UML diagrams: [Use Case](docs/diagrams/use-case.png), [Deployment](docs/diagrams/deployment.png), [Domain Class](docs/diagrams/domain-class.png), [Design Class](docs/diagrams/design-class.png), [Room states](docs/diagrams/room-states.png), [Screen navigation](docs/diagrams/ui-navigation.png), plus the sequence diagrams of the feature designs. The PlantUML sources (`.puml`) are in the same folder.
+- UML diagrams: [Use Case](docs/diagrams/use-case.png), [Deployment](docs/diagrams/deployment.png), [Domain Class](docs/diagrams/domain-class.png), [Design Class](docs/diagrams/design-class.png), [Room states](docs/diagrams/room-states.png), plus the sequence diagrams of the feature designs. The PlantUML sources (`.puml`) are in the same folder.
 - [UI design: visual identity and screen mockups](docs/ui/README.md)
 - [Preliminary task plan](docs/TASK-PLAN.md) and the `tasks.md` of each spec
 - [Requirements traceability](docs/TRACEABILITY.md)

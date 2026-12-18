@@ -39,7 +39,7 @@ This spec also owns the shared foundation (wave W0), because it is implemented f
     - _Requirements: 10.1, 10.2, 10.4_
 
 - [ ] 4. Build the frontend shell and design tokens
-  - Add `styles/tokens.css` with the D-52 tokens, self-hosted Big Shoulders and Instrument Sans with their OFL files, the `src/api/` client, routing for the screen map in `frontend-conventions.md`, the state card (loading, empty, error with retry) and the About screen with the attribution
+  - Add `styles/tokens.css` with the D-52 tokens, self-hosted Big Shoulders and Instrument Sans with their OFL files, the `src/api/` client, routing for the screens in `frontend-conventions.md`, the state card (loading, empty, error with retry) and the About screen with the attribution
   - Add a unit test that recomputes the contrast table of `frontend-conventions.md` from `tokens.css`
   - Wave W0. Depends on: 1
   - _Requirements: 8.5, 11.4, 11.7_
