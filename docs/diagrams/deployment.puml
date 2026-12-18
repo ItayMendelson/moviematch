@@ -24,19 +24,21 @@ node "User device" <<device>> as USER_DEVICE {
 node "Application host" <<device>> as APP_HOST {
   node "Docker Engine" <<executionEnvironment>> as DOCKER {
     node "Frontend container" <<executionEnvironment>> as FRONTEND {
-      artifact "React web UI bundle" as UI_BUNDLE
+      artifact "nginx: React web UI bundle\nand /api reverse proxy" as UI_BUNDLE
     }
     node "Backend container" <<executionEnvironment>> as BACKEND {
-      artifact "FastAPI application" as API_APP
+      artifact "FastAPI application\n(one worker process)" as API_APP
     }
   }
   artifact "moviematch.db\n(SQLite file on a Docker volume)" as SQLITE_FILE
 }
 
-node "Movie Data Provider API" <<system>> as PROVIDER
+node "Movie Data Provider" <<system>> as PROVIDER
 
-BROWSER -- FRONTEND : HTTPS
-BROWSER -- BACKEND : HTTPS / JSON
-BACKEND -- PROVIDER : HTTPS
+' The browser reaches MovieMatch only through the frontend container (one origin).
+BROWSER -- FRONTEND : HTTPS (UI and /api)
+FRONTEND -- BACKEND : HTTP /api (internal Docker network)
+BACKEND -- PROVIDER : HTTPS (API token from environment)
+BROWSER -- PROVIDER : HTTPS (poster images)
 API_APP ..> SQLITE_FILE : reads / writes
 @enduml

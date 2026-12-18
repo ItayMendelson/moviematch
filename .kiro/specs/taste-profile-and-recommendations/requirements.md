@@ -187,6 +187,7 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - 11.5 Accessibility. [U] THE system SHALL give each of the four Rating options a text label, so that color is not the only difference (WCAG 2.1 success criterion 1.4.1).
 - 11.6 Privacy. [U] THE system SHALL store no personal data other than display name, email, password hash, Ratings and Room activity. A check of the database schema SHALL confirm it.
 - 11.7 Language. [U] THE system SHALL show all user interface text in English only (D-11).
+- 11.8 Usability. [U] THE system SHALL offer a dark theme and a light theme on every screen, SHALL start in the theme of the device's color-scheme setting until the user chooses one, and SHALL keep the user's choice on that device (D-55).
 
 ## Requirement 12: Rating history (Could)
 **User story:** As a Registered User, I want to see my past Ratings and change one, so that my Taste Profile stays accurate.

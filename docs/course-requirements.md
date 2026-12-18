@@ -33,11 +33,12 @@ According to the course syllabus, the final project contributes 80% of the overa
 | 30 Nov 2026 | Team | Team-member names |
 | 6 Dec 2026 | Proposal | Concise description including problem, users, expected value, proposed scope. |
 | 7 Dec 2026 | Steering documents | Initial Kiro steering documents: project-wide conventions, domain context, business/legal constraints, technical principles and relevant diagrams. The steering documents should include (at a minimum) at least a single UML Use Case diagram and a single UML Deployment Diagram. |
-| 14 Dec 2026 | Requirements | Versioned requirements for the agreed scope, using EARS where suitable; acceptance criteria, key nonfunctional requirements |
+| 14 Dec 2026 | Requirements | Requirements for the agreed scope, using EARS where suitable; acceptance criteria, key nonfunctional requirements |
 | 21 Dec 2026 | Design | Architecture and detailed design, interfaces, data model, diagrams, risks, alternatives and design decisions; preliminary task plan. |
-| 28 Dec 2026 | Skill | A usable Skill with its instructions and supporting assets, evidence of use, and rationale; include a custom Skill if justified. |
+| 28 Dec 2026 | Skill | A custom Skill with its instructions and supporting assets, evidence of use, and rationale. |
 | 4 Jan 2027 | Beta version | Runnable end-to-end beta, current specs/tasks, basic automated tests, setup instructions, known issues and remaining-work list. |
-| 11 Jan 2027 | Final submission (Monday) | Final repository and documentation, complete working solution, MCP demonstration, test evidence, slides and in-class presentation. |
+| 11 Jan 2027 | Final submission (Monday) | A ZIP file of the project folder and a PDF file (slides). The slides include the six slides listed in section 5. The submitted slides must not include the team members' names or the name of the university; the first page shows only the team name and the project name. |
+| 12 Jan 2027 | Presenting in class | Add the team members' names and the university name to the slides, and provide a link that everyone can use to try the project. |
 
 All milestones are mandatory. Submit through the course-designated channel (Moodle) by the specific time announced for that milestone.
 
@@ -56,7 +57,7 @@ Each category is worth 10 points. The assessment considers relevance and correct
 | Design | 10% | Architecture, interfaces, data, trade-offs, risks and alignment to requirements. |
 | MCP server integration | 10% | Purposeful MCP usage, configuration, safe operation and demonstration. |
 | Skills | 10% | Well-designed Skill, reuse, applicability, verification and demonstration. |
-| Task planning and traceability | 10% | Decomposition, dependencies, waves, change management and traceability. |
+| Task planning and traceability | 10% | Decomposition, dependencies, waves, and traceability. |
 | Testing and quality assurance | 10% | Automated tests, requirement coverage, negative cases and defect management. |
 | AI workflow, review and automation | 10% | Oversight of AI output, iterative improvement, hooks and evidence of decisions. |
 | TOTAL | 100% | Project grade, before any late-submission deductions. |
@@ -97,7 +98,7 @@ Each category is worth 10 points. The assessment considers relevance and correct
 
 - Coverage of actors, workflows, business rules, validation, failure cases, edge cases and essential nonfunctional qualities (security, performance, accessibility, privacy as relevant).
 
-- Explicit acceptance criteria or examples allowing objective verification; priorities, assumptions, boundaries and out-of-scope functionality are visible.
+- Explicit acceptance criteria or examples allowing objective verification; priorities, assumptions, and boundaries.
 
 - Requirements are uniquely identifiable and linked to design, tasks and tests;
 
@@ -115,27 +116,19 @@ Each category is worth 10 points. The assessment considers relevance and correct
 
 ### F. MCP server integration — 10%
 
-- An MCP server supports a concrete project workflow (for example external information, internal service operations, or development tooling) rather than being included solely for grading.
+- An MCP server supports a concrete project workflow (for example external information or development tooling) rather than being included solely for grading.
 
 - Correct configuration, tool/resource interface selection and clear documentation of what is exposed and why.
 
-- Demonstrable successful calls with appropriate input validation, permission boundaries, error handling and protection of secrets.
-
 - Justified decision to integrate an existing server or implement a new one; if custom, quality of the interface and maintainability also count.
-
-- Repeatable demonstration or recorded evidence, plus awareness of trust boundaries and untrusted tool output.
 
 ### G. Skills — 10%
 
-- A well-scoped, reusable Skill that solves a recurring project task; a clear reason to invoke it rather than relying on a generic prompt.
+- A well-scoped, reusable Skill that solves a recurring project task.
 
-- Correct structure, concise triggering/usage instructions and sufficient reference assets, scripts or templates where beneficial.
-
-- Reliable, project-relevant behavior with examples demonstrating use and results; no hidden manual steps.
+- Correct structure and sufficient reference assets, scripts or templates.
 
 - Justified use of an existing Skill or creation of a custom Skill where needed, with appropriate safety, permissions and maintenance considerations.
-
-- Evidence that the Skill improves consistency, quality or efficiency in the development workflow.
 
 ### H. Using Collaboration Tool — 10%
 
@@ -149,43 +142,28 @@ Each category is worth 10 points. The assessment considers relevance and correct
 
 ### I. Testing and quality assurance — 10%
 
-- Automated unit and integration tests, plus end-to-end or system-level checks where meaningful; tests exercise behavior rather than merely boosting counts.
+- Automated unit and integration tests.
 
-- Tests trace to acceptance criteria, important business rules, failure paths, boundaries and nonfunctional risks.
-
-- Independently reviewed AI-generated tests and assertions; tests detect realistic faults and do not simply mirror implementation assumptions.
-
-- Repeatable execution with results reported, defects tracked and significant issues resolved or transparently documented.
-
-- Proportionate static analysis, linting, security checks or CI where useful; evidence of quality improvements made after test feedback.
+- Tests trace to acceptance criteria.
 
 ### J. AI workflow, review and automation — 10%
 
-- Intentional use of Kiro and AI agents guided by project context and specifications, not uncontrolled “generate everything” prompting.
+- Critical review of AI output (code, requirements, designs and tests), with examples of errors found.
 
-- Critical review of AI output (code, requirements, designs and tests), with examples of errors found, rejected proposals and corrective iterations.
-
-- Appropriate Kiro hooks or similar event-based automation to enforce useful checks or reduce repetitive tasks; demonstrate why the automation helps.
-
-- Reproducible evidence of key prompts/decisions, meaningful checkpoints and human approval of consequential changes, without submitting exhaustive chat transcripts.
+- Appropriate Kiro hooks (if needed) or similar event-based automation to enforce useful checks or reduce repetitive tasks; demonstrate why the automation helps.
 
 - Responsible engineering: no fabricated results, no exposed credentials or personal data, and clear identification of third-party code/assets and restrictions.
 
 ## 5. Final submission package
 
-By the final presentation, provide a single accessible repository or submission package containing:
+A ZIP file of the final project and the slides in PDF format. In addition to any other slides that are needed, the slides include:
 
-- README with project purpose, user scenarios, scope, team members, prerequisites, installation, configuration, run instructions and demonstration steps.
-
-- Kiro steering documents and complete, versioned feature specs: requirements, design and task lists; supporting diagrams in editable source format where practical.
-
-- Source code, configuration templates (without secrets), dependency and licensing information, and sample/test data that may legally be shared.
-
-- MCP setup/implementation information and evidence of calls; Skill folder/files and evidence of invocation; hooks or comparable automation configuration.
-
-- Tests, execution instructions, latest results, known limitations, and a traceability summary linking selected important requirements to tests.
-
-- Slides and a short engineering retrospective describing at least two significant AI-generated issues or design trade-offs and how the team resolved them.
+1. Slide that summarizes your use of collaboration tools.
+2. Slide that overviews one of the business aspects you had in mind during the initial phase of the project.
+3. Slide that overviews the technology options you considered and explains your decision.
+4. Slide that overviews the problem your project aims to solve.
+5. Slide that describes the MCP in use and explains your decision to use it.
+6. Slide that describes the Skill in use and explains your decision to use it.
 
 ## 6. Presentation preparation
 
