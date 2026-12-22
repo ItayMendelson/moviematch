@@ -210,17 +210,71 @@ Personal data stored by this spec: display name, email, password hash, Ratings, 
 
 Each property is a universally quantified statement, verified with an automated test. Properties marked **PBT** use property-based tests (Hypothesis, Proposed: D-37).
 
-1. **Skip invariance (PBT).** For any set of Ratings and any Movie c, adding, removing or changing `skip` Ratings does not change `a_g`, `T(c)`, `S(c)`, `P(c)`, the initialization status or the order of Personal Recommendations. *Validates 6.3, 7.1, 8.9.*
-2. **Bounds (PBT).** For any Ratings and candidates, `0 < a_g < 1`, `0 < T(c) < 1`, `0 ≤ S(c) ≤ 1` and `0 ≤ P(c) ≤ 1`. *Validates 8.1.*
-3. **Rating direction (PBT).** For any Ratings, replacing one Rating of a Movie with genre g by a higher-weight value (`dislike` → `like` → `love`) never lowers `a_g`. *Validates D-19, R-1.*
-4. **Initialization (PBT).** For any Ratings, the profile is initialized exactly when the number of non-skip Ratings is at least [10]. *Validates 7.2, 7.4, BR-11.*
-5. **One Rating per pair.** For any sequence of Rating submissions by one user for one Movie, exactly one Rating exists afterwards and it holds the last value. *Validates 6.1, 6.2.*
-6. **Eligibility (PBT).** For any Ratings and candidates, no Personal Recommendation is a Movie the user rated `love`, `like` or `dislike`, and a candidate rated `skip` is never removed for that reason. *Validates 8.2, 8.9.*
-7. **Determinism and order (PBT).** For any Ratings and candidate pool, shuffling the input order gives the same list. The list is sorted by `P` (6 decimals) descending, then Movie ID ascending, and has at most [10] entries. *Validates 8.1, 8.3, 8.7.*
-8. **Purity.** `ranking.taste` and `ranking.personal` import nothing from `providers/`, `models/` or the network, clock or random modules. A static import check proves it. *Validates `tech.md` principles 3 and 4.*
-9. **Privacy.** For any two different Registered Users U and V, every request by U for V's Ratings, Taste Profile, recommendations or Shown Movies returns 403 `FORBIDDEN`, and Guests get 403 `GUEST_NOT_ALLOWED`. *Validates 9.1–9.3, 9.5.*
-10. **No secrets or personal data in logs.** For any test run, log output contains no test email, password, Session token, Rating value or provider token. *Validates 9.4, 11.3.*
-11. **Deletion completeness.** After an account is deleted, no row references the user ID and the email can be registered again. *Validates 3.1, 3.2, 3.8.*
+### Property 1: Skip invariance (PBT)
+
+For any set of Ratings and any Movie c, adding, removing or changing `skip` Ratings does not change `a_g`, `T(c)`, `S(c)`, `P(c)`, the initialization status or the order of Personal Recommendations.
+
+**Validates: Requirements 6.3, 7.1, 8.9**
+
+### Property 2: Bounds (PBT)
+
+For any Ratings and candidates, `0 < a_g < 1`, `0 < T(c) < 1`, `0 ≤ S(c) ≤ 1` and `0 ≤ P(c) ≤ 1`.
+
+**Validates: Requirements 8.1**
+
+### Property 3: Rating direction (PBT)
+
+For any Ratings, replacing one Rating of a Movie with genre g by a higher-weight value (`dislike` → `like` → `love`) never lowers `a_g`.
+
+**Validates: Requirements 7.1** (also D-19, R-1)
+
+### Property 4: Initialization (PBT)
+
+For any Ratings, the profile is initialized exactly when the number of non-skip Ratings is at least [10].
+
+**Validates: Requirements 7.2, 7.4** (also BR-11)
+
+### Property 5: One Rating per pair
+
+For any sequence of Rating submissions by one user for one Movie, exactly one Rating exists afterwards and it holds the last value.
+
+**Validates: Requirements 6.1, 6.2**
+
+### Property 6: Eligibility (PBT)
+
+For any Ratings and candidates, no Personal Recommendation is a Movie the user rated `love`, `like` or `dislike`, and a candidate rated `skip` is never removed for that reason.
+
+**Validates: Requirements 8.2, 8.9**
+
+### Property 7: Determinism and order (PBT)
+
+For any Ratings and candidate pool, shuffling the input order gives the same list. The list is sorted by `P` (6 decimals) descending, then Movie ID ascending, and has at most [10] entries.
+
+**Validates: Requirements 8.1, 8.3, 8.7**
+
+### Property 8: Purity
+
+`ranking.taste` and `ranking.personal` import nothing from `providers/`, `models/` or the network, clock or random modules. A static import check proves it.
+
+**Validates: Requirements 8.3** (also `tech.md` principles 3 and 4)
+
+### Property 9: Privacy
+
+For any two different Registered Users U and V, every request by U for V's Ratings, Taste Profile, recommendations or Shown Movies returns 403 `FORBIDDEN`, and Guests get 403 `GUEST_NOT_ALLOWED`.
+
+**Validates: Requirements 9.1, 9.2, 9.3, 9.5**
+
+### Property 10: No secrets or personal data in logs
+
+For any test run, log output contains no test email, password, Session token, Rating value or provider token.
+
+**Validates: Requirements 9.4, 11.3**
+
+### Property 11: Deletion completeness
+
+After an account is deleted, no row references the user ID and the email can be registered again.
+
+**Validates: Requirements 3.1, 3.2, 3.8**
 
 ## Error Handling
 

@@ -171,20 +171,89 @@ Removing a Participant from a `collecting` Room can make "everyone has a valid S
 
 ## Correctness Properties
 
-1. **Code format (PBT).** For any generated code: 6 characters, each from the 32-symbol alphabet. *Validates 1.2, 1.7, 7.4.*
-2. **Code uniqueness.** For any sequence of creations, including forced collisions in the test, no two active Rooms share a code. *Validates 1.8.*
-3. **Matching (PBT).** For any existing code and any change of letter case and surrounding spaces, the lookup finds the same Room. For any malformed, unknown or expired code, the response body and status are identical. *Validates 2.5, 2.12, 5.4.*
-4. **One Host (PBT over operation sequences).** For any sequence of create, join, account-deletion and state operations, every existing Room has exactly one Participant with `is_host`. *Validates 1.3, BR-20.*
-5. **Idempotent re-join (PBT).** For any sequence of repeated joins by the same Registered User or Guest token, in any Room state, the Room has one Participant for that person. *Validates 2.4, 2.11.*
-6. **Capacity.** For any number of concurrent joins, a Room never has more than [8] Participants. *Validates 2.6, BR-13.*
-7. **Session Preference validity (PBT).** For any submission, it is accepted exactly when it is either one or two distinct Movies known to the provider with no genre, or one genre on the Allowed list with no Movies. *Validates 3.1–3.7.*
-8. **Replacement (PBT).** For any sequence of valid submissions while `collecting`, the stored Session Preference equals the last one. *Validates 3.9.*
-9. **Guest parity (PBT).** For any submission, a Guest and a Registered User get the same outcome. *Validates 3.14.*
-10. **No taste data in Room views.** For any Room, the Room view schema has no field for Ratings, Taste Profiles or their status. *Validates 4.2, BR-18.*
-11. **Token isolation.** For any two Rooms A and B, a Guest token for A gives 403 `NOT_A_PARTICIPANT` on B, and 403 `GUEST_NOT_ALLOWED` on account endpoints. *Validates 4.6, 4.8.*
-12. **Closed wins.** For any change request on a `closed` Room, whatever else is wrong with it, the answer is 409 `ROOM_CLOSED`. *Validates 5.3, `group-recommendations-and-voting` 5.9.*
-13. **Expiry completeness.** For any Room with no Activity for [24] hours, after the next cleanup run or the next request, no row of the Room remains. Read-only views never postpone expiry. *Validates 5.1, 5.2.*
-14. **No Guest names or tokens in logs.** For any test run, log output contains no test Guest name or token. *Validates 7.5.*
+### Property 1: Code format (PBT)
+
+For any generated code: 6 characters, each from the 32-symbol alphabet.
+
+**Validates: Requirements 1.2, 1.7, 7.4**
+
+### Property 2: Code uniqueness
+
+For any sequence of creations, including forced collisions in the test, no two active Rooms share a code.
+
+**Validates: Requirements 1.8**
+
+### Property 3: Matching (PBT)
+
+For any existing code and any change of letter case and surrounding spaces, the lookup finds the same Room. For any malformed, unknown or expired code, the response body and status are identical.
+
+**Validates: Requirements 2.5, 2.12, 5.4**
+
+### Property 4: One Host (PBT over operation sequences)
+
+For any sequence of create, join, account-deletion and state operations, every existing Room has exactly one Participant with `is_host`.
+
+**Validates: Requirements 1.3** (also BR-20)
+
+### Property 5: Idempotent re-join (PBT)
+
+For any sequence of repeated joins by the same Registered User or Guest token, in any Room state, the Room has one Participant for that person.
+
+**Validates: Requirements 2.4, 2.11**
+
+### Property 6: Capacity
+
+For any number of concurrent joins, a Room never has more than [8] Participants.
+
+**Validates: Requirements 2.6** (also BR-13)
+
+### Property 7: Session Preference validity (PBT)
+
+For any submission, it is accepted exactly when it is either one or two distinct Movies known to the provider with no genre, or one genre on the Allowed list with no Movies.
+
+**Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7**
+
+### Property 8: Replacement (PBT)
+
+For any sequence of valid submissions while `collecting`, the stored Session Preference equals the last one.
+
+**Validates: Requirements 3.9**
+
+### Property 9: Guest parity (PBT)
+
+For any submission, a Guest and a Registered User get the same outcome.
+
+**Validates: Requirements 3.14**
+
+### Property 10: No taste data in Room views
+
+For any Room, the Room view schema has no field for Ratings, Taste Profiles or their status.
+
+**Validates: Requirements 4.2** (also BR-18)
+
+### Property 11: Token isolation
+
+For any two Rooms A and B, a Guest token for A gives 403 `NOT_A_PARTICIPANT` on B, and 403 `GUEST_NOT_ALLOWED` on account endpoints.
+
+**Validates: Requirements 4.6, 4.8**
+
+### Property 12: Closed wins
+
+For any change request on a `closed` Room, whatever else is wrong with it, the answer is 409 `ROOM_CLOSED`.
+
+**Validates: Requirements 5.3** (also `group-recommendations-and-voting` 5.9)
+
+### Property 13: Expiry completeness
+
+For any Room with no Activity for [24] hours, after the next cleanup run or the next request, no row of the Room remains. Read-only views never postpone expiry.
+
+**Validates: Requirements 5.1, 5.2**
+
+### Property 14: No Guest names or tokens in logs
+
+For any test run, log output contains no test Guest name or token.
+
+**Validates: Requirements 7.5**
 
 ## Error Handling
 

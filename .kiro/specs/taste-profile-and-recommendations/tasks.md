@@ -1,11 +1,15 @@
 # Implementation Plan: Taste Profile and Personal Recommendations
 
+## Overview
+
 Preliminary task plan for the Design milestone (D-54). Waves and cross-spec dependencies are in `docs/TASK-PLAN.md`. Criteria are cited as `N.M` of this spec's `requirements.md`; properties as P1–P11 of `design.md` "Correctness Properties". Tasks marked `*` are optional and can be postponed without blocking the required plan.
 
 This spec also owns the shared foundation (wave W0), because it is implemented first. The foundation follows steering, which Kiro does not load automatically for every task:
 #[[file:.kiro/steering/structure.md]]
 #[[file:.kiro/steering/movie-data-api.md]]
 #[[file:.kiro/steering/security-privacy.md]]
+
+## Tasks
 
 - [ ] 1. Scaffold the repository and containers
   - Create `backend/` (FastAPI, `uv`, ruff, mypy, pytest) and `frontend/` (React, TypeScript, Vite, ESLint, Prettier, Vitest) in the layout of `structure.md`
@@ -121,3 +125,28 @@ This spec also owns the shared foundation (wave W0), because it is implemented f
   - [ ] 11.4 Security and privacy checks: token never in a response, schema check, log capture
     - Wave W4. Depends on: 8.4
     - _Requirements: 9.4, 11.3, 11.6_
+
+## Notes
+
+The graph below covers only the tasks of this spec. It follows the waves (W0 to W4) and the `Depends on` lines above; a parent task is done when its subtasks are done. Dependencies on tasks of other specs are in `docs/TASK-PLAN.md` ("Dependencies between specs") and must be finished first.
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["1"] },
+    { "id": 1, "tasks": ["2.1", "4"] },
+    { "id": 2, "tasks": ["2.2", "2.3", "3.1"] },
+    { "id": 3, "tasks": ["2.4", "3.2", "3.3"] },
+    { "id": 4, "tasks": ["5.1", "6.1"] },
+    { "id": 5, "tasks": ["5.2", "6.2", "6.3"] },
+    { "id": 6, "tasks": ["5.3", "5.4", "7.1"] },
+    { "id": 7, "tasks": ["7.2", "8.1", "9"] },
+    { "id": 8, "tasks": ["7.3", "8.2"] },
+    { "id": 9, "tasks": ["7.4", "8.3", "8.4"] },
+    { "id": 10, "tasks": ["10", "11.1", "11.3", "11.4"] },
+    { "id": 11, "tasks": ["11.2"] }
+  ]
+}
+```

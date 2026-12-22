@@ -283,21 +283,95 @@ Ranked Movie details come from the shared `movies` table, which was filled when 
 
 All ranking properties are property-based tests with Hypothesis (D-37), as the note on Requirement 7 requires for 2.2–2.8, 2.10 and 2.11.
 
-1. **Every Participant counts (PBT).** For any inputs, Participant p and candidate c, raising `u_p(c)` by δ > 0 with everything else fixed raises `G(c)` by at least 0.8·δ/n. *Validates 2.2, 2.4, BR-7.*
-2. **Taste only when initialized (PBT).** For any Participant without an initialized Taste Profile, `u_p = Sess_p`. For one with an initialized profile, `u_p = 0.7·Sess_p + 0.3·T_p`. *Validates 2.3, 2.4.*
-3. **A Guest's Preferred Genre has effect (PBT).** For any Room in which a Guest has Preferred Genre g, and any other genre h: replacing g by h changes `G(c)` by at least 0.8/n for every candidate c that has exactly one of g and h. *Validates 2.5; see the interpretation in F-23.*
-4. **Skip invariance (PBT).** For any inputs, adding, removing or changing `skip` Ratings of any Participant changes no `G(c)` and no ranking. *Validates 2.6, BR-3.*
-5. **Determinism (PBT).** For any inputs, shuffling the order of candidates and Participants gives identical Ranked Movies, scores and order. Equal rounded scores are ordered by ascending Movie ID. *Validates 2.7.*
-6. **Shape (PBT).** For any inputs, at most [5] Ranked Movies, ranks 1..k without gaps, and no Movie twice. *Validates 2.8, 2.10, 2.11.*
-7. **Bounds (PBT).** For any inputs, every `Sess`, `u` and `G` lies in [0, 1]. *Validates D-21–D-23.*
-8. **Session priority (PBT).** For any initialized Participant and candidates a and b with `Sess(a) − Sess(b) > 3/7`, `u(a) > u(b)`. *Validates D-22.*
-9. **Fairness (PBT).** For any two candidates with equal mean Participant score, the one with the higher minimum has the higher `G`. *Validates D-23.*
-10. **Purity.** `ranking.group` imports nothing from `providers/`, `models/` or the network, clock or random modules (static check). *Validates 2.1, 2.9.*
-11. **Pool (PBT).** For any provider lists, the pool is the same on every run, contains no Inspiration Movie of the Room, has at most [100] Movies, and each Participant with enough Movies in its queue contributes at least ⌊100/n⌋. *Validates R-6, D-26, 7.1.*
-12. **One Vote (stateful PBT).** For any interleaving of Vote requests, every Participant has at most one Vote, equal to the last one processed. *Validates 4.1, 4.2, 4.3, 4.9.*
-13. **Close outcome (PBT).** For any Vote counts at close, a unique maximum gives `closed` with that Movie. Otherwise the result is `awaiting_host_choice`, with `tied_movie_ids` exactly the Movies at the maximum, and all Ranked Movies when there are no Votes. *Validates 5.1, 5.2.*
-14. **Closed wins.** For any change request on a `closed` Room, the answer is 409 `ROOM_CLOSED`. *Validates 5.9.*
-15. **No provider calls after the start.** With `FakeProvider` set to fail, voting, closing and selecting give the same responses as with it working. *Validates 5.10, 6.1.*
+### Property 1: Every Participant counts (PBT)
+
+For any inputs, Participant p and candidate c, raising `u_p(c)` by δ > 0 with everything else fixed raises `G(c)` by at least 0.8·δ/n.
+
+**Validates: Requirements 2.2, 2.4** (also BR-7)
+
+### Property 2: Taste only when initialized (PBT)
+
+For any Participant without an initialized Taste Profile, `u_p = Sess_p`. For one with an initialized profile, `u_p = 0.7·Sess_p + 0.3·T_p`.
+
+**Validates: Requirements 2.3, 2.4**
+
+### Property 3: A Guest's Preferred Genre has effect (PBT)
+
+For any Room in which a Guest has Preferred Genre g, and any other genre h: replacing g by h changes `G(c)` by at least 0.8/n for every candidate c that has exactly one of g and h.
+
+**Validates: Requirements 2.5**; see the interpretation in F-23.
+
+### Property 4: Skip invariance (PBT)
+
+For any inputs, adding, removing or changing `skip` Ratings of any Participant changes no `G(c)` and no ranking.
+
+**Validates: Requirements 2.6** (also BR-3)
+
+### Property 5: Determinism (PBT)
+
+For any inputs, shuffling the order of candidates and Participants gives identical Ranked Movies, scores and order. Equal rounded scores are ordered by ascending Movie ID.
+
+**Validates: Requirements 2.7**
+
+### Property 6: Shape (PBT)
+
+For any inputs, at most [5] Ranked Movies, ranks 1..k without gaps, and no Movie twice.
+
+**Validates: Requirements 2.8, 2.10, 2.11**
+
+### Property 7: Bounds (PBT)
+
+For any inputs, every `Sess`, `u` and `G` lies in [0, 1].
+
+**Validates: Requirements 2.1** (also D-21–D-23)
+
+### Property 8: Session priority (PBT)
+
+For any initialized Participant and candidates a and b with `Sess(a) − Sess(b) > 3/7`, `u(a) > u(b)`.
+
+**Validates: Requirements 2.3** (also D-22)
+
+### Property 9: Fairness (PBT)
+
+For any two candidates with equal mean Participant score, the one with the higher minimum has the higher `G`.
+
+**Validates: Requirements 2.2** (also D-23)
+
+### Property 10: Purity
+
+`ranking.group` imports nothing from `providers/`, `models/` or the network, clock or random modules (static check).
+
+**Validates: Requirements 2.1, 2.9**
+
+### Property 11: Pool (PBT)
+
+For any provider lists, the pool is the same on every run, contains no Inspiration Movie of the Room, has at most [100] Movies, and each Participant with enough Movies in its queue contributes at least ⌊100/n⌋.
+
+**Validates: Requirements 7.1** (also R-6, D-26)
+
+### Property 12: One Vote (stateful PBT)
+
+For any interleaving of Vote requests, every Participant has at most one Vote, equal to the last one processed.
+
+**Validates: Requirements 4.1, 4.2, 4.3, 4.9**
+
+### Property 13: Close outcome (PBT)
+
+For any Vote counts at close, a unique maximum gives `closed` with that Movie. Otherwise the result is `awaiting_host_choice`, with `tied_movie_ids` exactly the Movies at the maximum, and all Ranked Movies when there are no Votes.
+
+**Validates: Requirements 5.1, 5.2**
+
+### Property 14: Closed wins
+
+For any change request on a `closed` Room, the answer is 409 `ROOM_CLOSED`.
+
+**Validates: Requirements 5.9**
+
+### Property 15: No provider calls after the start
+
+With `FakeProvider` set to fail, voting, closing and selecting give the same responses as with it working.
+
+**Validates: Requirements 5.10, 6.1**
 
 ## Error Handling
 
