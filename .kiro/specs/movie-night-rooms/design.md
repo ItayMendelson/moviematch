@@ -10,7 +10,7 @@ UML diagrams are PlantUML sources in `docs/diagrams/` (D-46). UI screens follow 
 
 ---
 
-## 1. Overview
+## Overview
 
 A Registered User creates a Room and becomes its only Host (BR-20). Registered Users and Guests join with a Room Code. Each Participant gives a Session Preference: one or two Inspiration Movies, or a Preferred Genre, never both (BR-6, D-11). Participants see each other's progress and Session Preferences, never each other's Ratings (BR-18). A Room's data is deleted after [24] hours without Activity (BR-16).
 
@@ -22,9 +22,9 @@ Design goals:
 - **Rooms keep working during a provider outage** except for actions that need new movie data (6.2, 6.5).
 - **Simple synchronization** by short polling (D-36).
 
-## 2. System Architecture
+## Architecture
 
-The runtime view and layering are in `tech.md`, `structure.md` and the UML Deployment diagram (`docs/diagrams/deployment.puml`). This spec adds the components in section 3. Their dependencies:
+The runtime view and layering are in `tech.md`, `structure.md` and the UML Deployment diagram (`docs/diagrams/deployment.puml`). This spec adds the components in "Components and Interfaces". Their dependencies:
 - **Routers** call `RoomGuard` for every Room request, then `RoomService` or `SessionPreferenceService`.
 - **`RoomService`** uses `RoomCodeGenerator`, `GuestIdentityService` and `ActivityTracker`.
 - **`SessionPreferenceService`** uses the shared `MovieCatalog` and `ActivityTracker`.
@@ -45,7 +45,7 @@ Only `SessionPreferenceService` (Movie verification), and the shared search and 
 
 Source: `docs/diagrams/room-states.puml`.
 
-## 3. Components and Interfaces
+## Components and Interfaces
 
 | Component | Responsibility | Criteria |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ Steps 6 and 7 are both state codes. When both apply, the design returns `ROOM_NO
 
 The rules are the same for Guests and Registered Users (3.14).
 
-## 4. Data Models
+## Data Models
 
 These tables are preliminary for implementation. The domain class diagram stays conceptual.
 
@@ -148,11 +148,11 @@ These tables are preliminary for implementation. The domain class diagram stays 
 | `session_preferences` | `participant_id`, `preferred_genre_id` null, `submitted_at` | PK `participant_id`; FK ON DELETE CASCADE |
 | `inspiration_movies` | `participant_id`, `position` (1 or 2), `movie_id` | PK (`participant_id`, `position`); unique (`participant_id`, `movie_id`) (3.7); FK ON DELETE CASCADE |
 
-- **Exactly one Host.** "At most one" comes from the unique index. "At least one" comes from creating the Room and its Host Participant in one transaction. The Host is never removed while the Room exists; deleting the Host's account deletes the Room or anonymizes the Host (section 5).
+- **Exactly one Host.** "At most one" comes from the unique index. "At least one" comes from creating the Room and its Host Participant in one transaction. The Host is never removed while the Room exists; deleting the Host's account deletes the Room or anonymizes the Host ("Expiry and account deletion").
 - **Guest data** is the `participants` row with `user_id` null, plus its Session Preference and Vote. It is deleted with the Room (5.1, BR-16). The Guest token is stored only as a SHA-256 hash.
 - **Personal data:** a Guest's display name only (7.5). The Client IP used for 2.9 exists only in memory.
 
-## 5. Expiry and account deletion
+## Expiry and account deletion
 
 **Expiry (5.1–5.4).**
 - The shared cleanup loop runs every [10] minutes and deletes every Room whose `last_activity_at` is [24] hours old or older. Cascades remove Participants, Guest data, Session Preferences, Group Recommendations and Votes.
@@ -169,24 +169,93 @@ These tables are preliminary for implementation. The domain class diagram stays 
 
 Removing a Participant from a `collecting` Room can make "everyone has a valid Session Preference" true. That is the intended effect.
 
-## 6. Correctness Properties
+## Correctness Properties
 
-1. **Code format (PBT).** For any generated code: 6 characters, each from the 32-symbol alphabet. *Validates 1.2, 1.7, 7.4.*
-2. **Code uniqueness.** For any sequence of creations, including forced collisions in the test, no two active Rooms share a code. *Validates 1.8.*
-3. **Matching (PBT).** For any existing code and any change of letter case and surrounding spaces, the lookup finds the same Room. For any malformed, unknown or expired code, the response body and status are identical. *Validates 2.5, 2.12, 5.4.*
-4. **One Host (PBT over operation sequences).** For any sequence of create, join, account-deletion and state operations, every existing Room has exactly one Participant with `is_host`. *Validates 1.3, BR-20.*
-5. **Idempotent re-join (PBT).** For any sequence of repeated joins by the same Registered User or Guest token, in any Room state, the Room has one Participant for that person. *Validates 2.4, 2.11.*
-6. **Capacity.** For any number of concurrent joins, a Room never has more than [8] Participants. *Validates 2.6, BR-13.*
-7. **Session Preference validity (PBT).** For any submission, it is accepted exactly when it is either one or two distinct Movies known to the provider with no genre, or one genre on the Allowed list with no Movies. *Validates 3.1–3.7.*
-8. **Replacement (PBT).** For any sequence of valid submissions while `collecting`, the stored Session Preference equals the last one. *Validates 3.9.*
-9. **Guest parity (PBT).** For any submission, a Guest and a Registered User get the same outcome. *Validates 3.14.*
-10. **No taste data in Room views.** For any Room, the Room view schema has no field for Ratings, Taste Profiles or their status. *Validates 4.2, BR-18.*
-11. **Token isolation.** For any two Rooms A and B, a Guest token for A gives 403 `NOT_A_PARTICIPANT` on B, and 403 `GUEST_NOT_ALLOWED` on account endpoints. *Validates 4.6, 4.8.*
-12. **Closed wins.** For any change request on a `closed` Room, whatever else is wrong with it, the answer is 409 `ROOM_CLOSED`. *Validates 5.3, `group-recommendations-and-voting` 5.9.*
-13. **Expiry completeness.** For any Room with no Activity for [24] hours, after the next cleanup run or the next request, no row of the Room remains. Read-only views never postpone expiry. *Validates 5.1, 5.2.*
-14. **No Guest names or tokens in logs.** For any test run, log output contains no test Guest name or token. *Validates 7.5.*
+### Property 1: Code format (PBT)
 
-## 7. Error Handling
+For any generated code: 6 characters, each from the 32-symbol alphabet.
+
+**Validates: Requirements 1.2, 1.7, 7.4**
+
+### Property 2: Code uniqueness
+
+For any sequence of creations, including forced collisions in the test, no two active Rooms share a code.
+
+**Validates: Requirements 1.8**
+
+### Property 3: Matching (PBT)
+
+For any existing code and any change of letter case and surrounding spaces, the lookup finds the same Room. For any malformed, unknown or expired code, the response body and status are identical.
+
+**Validates: Requirements 2.5, 2.12, 5.4**
+
+### Property 4: One Host (PBT over operation sequences)
+
+For any sequence of create, join, account-deletion and state operations, every existing Room has exactly one Participant with `is_host`.
+
+**Validates: Requirements 1.3** (also BR-20)
+
+### Property 5: Idempotent re-join (PBT)
+
+For any sequence of repeated joins by the same Registered User or Guest token, in any Room state, the Room has one Participant for that person.
+
+**Validates: Requirements 2.4, 2.11**
+
+### Property 6: Capacity
+
+For any number of concurrent joins, a Room never has more than [8] Participants.
+
+**Validates: Requirements 2.6** (also BR-13)
+
+### Property 7: Session Preference validity (PBT)
+
+For any submission, it is accepted exactly when it is either one or two distinct Movies known to the provider with no genre, or one genre on the Allowed list with no Movies.
+
+**Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7**
+
+### Property 8: Replacement (PBT)
+
+For any sequence of valid submissions while `collecting`, the stored Session Preference equals the last one.
+
+**Validates: Requirements 3.9**
+
+### Property 9: Guest parity (PBT)
+
+For any submission, a Guest and a Registered User get the same outcome.
+
+**Validates: Requirements 3.14**
+
+### Property 10: No taste data in Room views
+
+For any Room, the Room view schema has no field for Ratings, Taste Profiles or their status.
+
+**Validates: Requirements 4.2** (also BR-18)
+
+### Property 11: Token isolation
+
+For any two Rooms A and B, a Guest token for A gives 403 `NOT_A_PARTICIPANT` on B, and 403 `GUEST_NOT_ALLOWED` on account endpoints.
+
+**Validates: Requirements 4.6, 4.8**
+
+### Property 12: Closed wins
+
+For any change request on a `closed` Room, whatever else is wrong with it, the answer is 409 `ROOM_CLOSED`.
+
+**Validates: Requirements 5.3** (also `group-recommendations-and-voting` 5.9)
+
+### Property 13: Expiry completeness
+
+For any Room with no Activity for [24] hours, after the next cleanup run or the next request, no row of the Room remains. Read-only views never postpone expiry.
+
+**Validates: Requirements 5.1, 5.2**
+
+### Property 14: No Guest names or tokens in logs
+
+For any test run, log output contains no test Guest name or token.
+
+**Validates: Requirements 7.5**
+
+## Error Handling
 
 | Situation | Response | Criteria |
 | --- | --- | --- |
@@ -212,7 +281,7 @@ Removing a Participant from a `collecting` Room can make "everyone has a valid S
 
 **Genre list caching (interpretation, F-27).** `GET /api/genres` serves the stored list while it is fresh ([24] hours) without calling the provider. When it is stale or missing, the endpoint calls the provider, and a failure gives 503 (6.1). Submissions still accept genres from the last loaded list (6.3).
 
-## 8. Testing Strategy
+## Testing Strategy
 
 | Level | Scope | Notes |
 | --- | --- | --- |
@@ -226,7 +295,7 @@ Removing a Participant from a `collecting` Room can make "everyone has a valid S
 | Accessibility | axe checks on every Room screen, plus a manual keyboard pass | 7.6 |
 | Logs | Log capture, with assertions on the Guest name and token | 7.5 |
 
-## 9. Sequence diagrams and data flows
+## Sequence diagrams and data flows
 
 Each diagram is shown as its PNG export, followed by its editable PlantUML source.
 
@@ -244,7 +313,7 @@ Source: `docs/diagrams/seq-submit-inspiration.puml`.
 
 #[[file:docs/diagrams/seq-submit-inspiration.puml]]
 
-## 10. Architectural trade-offs
+## Architectural trade-offs
 
 | Decision | Chosen | Alternative | Why |
 | --- | --- | --- | --- |
@@ -255,7 +324,7 @@ Source: `docs/diagrams/seq-submit-inspiration.puml`.
 | Expiry | In-process loop plus a check on access (D-36) | cron or a scheduler container | No extra infrastructure, and an expired Room is never served. |
 | Data on expiry | Hard delete | Anonymize | BR-16 and 5.1 require deletion. |
 
-## 11. Requirements traceability
+## Requirements traceability
 
 | Requirement | Design elements | Properties | Main test levels |
 | --- | --- | --- | --- |
@@ -263,19 +332,19 @@ Source: `docs/diagrams/seq-submit-inspiration.puml`.
 | 2. Join a Room | Join flow §3.3 (including plain-text names, 2.10), `GuestIdentityService`, `core/rate_limit` | 3, 5, 6 | unit, integration, end-to-end |
 | 3. Give a Session Preference | `SessionPreferenceService` §3.4, `session_preferences`, `inspiration_movies` | 7, 8, 9 | unit (PBT), integration |
 | 4. Room view and privacy | Room view §3.2, `RoomGuard`, polling | 10, 11 | integration, end-to-end |
-| 5. Room lifetime and deletion | §5, cleanup loop, `RoomMembershipService` | 4, 12, 13 | integration, state-sequence |
-| 6. Provider failures | §3.4 step 6, §7, `MovieCatalog`, adapter rule 10 (6.4) | — | integration, adapter |
-| 7. Non-functional | §3.2 polling, §8 | 1, 14 | performance, security, accessibility |
+| 5. Room lifetime and deletion | "Expiry and account deletion", cleanup loop, `RoomMembershipService` | 4, 12, 13 | integration, state-sequence |
+| 6. Provider failures | §3.4 step 6, "Error Handling", `MovieCatalog`, adapter rule 10 (6.4) | — | integration, adapter |
+| 7. Non-functional | §3.2 polling, "Testing Strategy" | 1, 14 | performance, security, accessibility |
 
-## 12. Risks
+## Risks
 
 Likelihood and impact are the team's estimates (Low, Medium, High). Each risk names how the design reduces it and how the team will notice it.
 
 | Risk | Likelihood | Impact | Mitigation in this design | Early signal |
 | --- | --- | --- | --- | --- |
-| Polling load is too high for one backend worker (D-36, D-38) | Low | Medium | Room views read only the database and never call the provider; about 10 requests per second for [20] clients. Server-sent events are the recorded alternative (§10). | Performance script for 7.1 and 7.2 in the reference environment |
+| Polling load is too high for one backend worker (D-36, D-38) | Low | Medium | Room views read only the database and never call the provider; about 10 requests per second for [20] clients. Server-sent events are the recorded alternative ("Architectural trade-offs"). | Performance script for 7.1 and 7.2 in the reference environment |
 | Concurrent joins or submissions conflict on SQLite's single writer | Low | Medium | WAL mode, short `BEGIN IMMEDIATE` transactions, no provider call inside a write transaction (Inspiration Movies are verified before the transaction in §3.4 step 7) | Concurrency test for 2.6 |
 | Someone guesses a Room Code and joins a stranger's Room | Low | Medium | 30-bit codes from a secure source (§3.1), the join rate limit (2.9), identical 404 for malformed, unknown and expired codes | Rate-limit hits in the logs |
-| Script injection through a Guest display name, or a stolen Guest token | Low | High | Names rendered only as text (2.10, §3.3); Guest tokens random, hashed, `httpOnly` and valid for one Room (§4) | Component test with an HTML name; Property 11 (token isolation) |
+| Script injection through a Guest display name, or a stolen Guest token | Low | High | Names rendered only as text (2.10, §3.3); Guest tokens random, hashed, `httpOnly` and valid for one Room ("Data Models") | Component test with an HTML name; Property 11 (token isolation) |
 | Rate-limit counters are lost on restart (D-38) | Medium | Low | Accepted for a course project with one worker | — |
-| The cleanup loop does not run while the container is stopped | Low | Low | Every Room request checks expiry first, so an expired Room is never served (§5) | Property 13 (expiry completeness) |
+| The cleanup loop does not run while the container is stopped | Low | Low | Every Room request checks expiry first, so an expired Room is never served ("Expiry and account deletion") | Property 13 (expiry completeness) |
