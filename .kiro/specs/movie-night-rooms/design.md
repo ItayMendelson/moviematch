@@ -24,7 +24,7 @@ Design goals:
 
 ## Architecture
 
-The runtime view and layering are in `tech.md`, `structure.md` and the UML Deployment diagram (`docs/diagrams/deployment.puml`). This spec adds the components in section 3. Their dependencies:
+The runtime view and layering are in `tech.md`, `structure.md` and the UML Deployment diagram (`docs/diagrams/deployment.puml`). This spec adds the components in "Components and Interfaces". Their dependencies:
 - **Routers** call `RoomGuard` for every Room request, then `RoomService` or `SessionPreferenceService`.
 - **`RoomService`** uses `RoomCodeGenerator`, `GuestIdentityService` and `ActivityTracker`.
 - **`SessionPreferenceService`** uses the shared `MovieCatalog` and `ActivityTracker`.
@@ -148,7 +148,7 @@ These tables are preliminary for implementation. The domain class diagram stays 
 | `session_preferences` | `participant_id`, `preferred_genre_id` null, `submitted_at` | PK `participant_id`; FK ON DELETE CASCADE |
 | `inspiration_movies` | `participant_id`, `position` (1 or 2), `movie_id` | PK (`participant_id`, `position`); unique (`participant_id`, `movie_id`) (3.7); FK ON DELETE CASCADE |
 
-- **Exactly one Host.** "At most one" comes from the unique index. "At least one" comes from creating the Room and its Host Participant in one transaction. The Host is never removed while the Room exists; deleting the Host's account deletes the Room or anonymizes the Host (section 5).
+- **Exactly one Host.** "At most one" comes from the unique index. "At least one" comes from creating the Room and its Host Participant in one transaction. The Host is never removed while the Room exists; deleting the Host's account deletes the Room or anonymizes the Host ("Expiry and account deletion").
 - **Guest data** is the `participants` row with `user_id` null, plus its Session Preference and Vote. It is deleted with the Room (5.1, BR-16). The Guest token is stored only as a SHA-256 hash.
 - **Personal data:** a Guest's display name only (7.5). The Client IP used for 2.9 exists only in memory.
 

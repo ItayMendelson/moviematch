@@ -1,6 +1,6 @@
 # Implementation Plan: Movie Night Rooms
 
-Preliminary task plan for the Design milestone (D-54). Waves and cross-spec dependencies are in `docs/TASK-PLAN.md`. Criteria are cited as `N.M` of this spec's `requirements.md`; properties as P1–P14 of `design.md` §6. Tasks marked `*` are optional.
+Preliminary task plan for the Design milestone (D-54). Waves and cross-spec dependencies are in `docs/TASK-PLAN.md`. Criteria are cited as `N.M` of this spec's `requirements.md`; properties as P1–P14 of `design.md` "Correctness Properties". Tasks marked `*` are optional.
 
 This spec builds on the shared foundation of `taste-profile-and-recommendations` tasks 1–4 (wave W0) and its sign-in (task 5.1). Kiro does not load other specs automatically, so the needed context is referenced here:
 #[[file:.kiro/specs/movie-night-rooms/design.md]]
@@ -65,7 +65,7 @@ This spec builds on the shared foundation of `taste-profile-and-recommendations`
   - _Requirements: 5.1–5.4_
 
 - [ ] 7. Implement `RoomMembershipService.handle_account_deleted`
-  - The three cases of `design.md` §5: delete the Room of a Host while open, anonymize the Host of a `closed` Room, remove a non-Host Participant with their preference and Vote
+  - The three cases of `design.md` "Expiry and account deletion": delete the Room of a Host while open, anonymize the Host of a `closed` Room, remove a non-Host Participant with their preference and Vote
   - Wave W3. Depends on: 1.1, `group-recommendations-and-voting` 1 (the `votes` table)
   - _Requirements: 5.5_
 

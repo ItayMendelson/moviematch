@@ -1,6 +1,6 @@
 # Implementation Plan: Taste Profile and Personal Recommendations
 
-Preliminary task plan for the Design milestone (D-54). Waves and cross-spec dependencies are in `docs/TASK-PLAN.md`. Criteria are cited as `N.M` of this spec's `requirements.md`; properties as P1–P11 of `design.md` §6. Tasks marked `*` are optional and can be postponed without blocking the required plan.
+Preliminary task plan for the Design milestone (D-54). Waves and cross-spec dependencies are in `docs/TASK-PLAN.md`. Criteria are cited as `N.M` of this spec's `requirements.md`; properties as P1–P11 of `design.md` "Correctness Properties". Tasks marked `*` are optional and can be postponed without blocking the required plan.
 
 This spec also owns the shared foundation (wave W0), because it is implemented first. The foundation follows steering, which Kiro does not load automatically for every task:
 #[[file:.kiro/steering/structure.md]]
