@@ -10,7 +10,7 @@ UML diagrams are PlantUML sources in `docs/diagrams/` (D-46). UI screens follow 
 
 ---
 
-## 1. Overview
+## Overview
 
 When every Participant has a valid Session Preference, the Host starts voting:
 - The system builds a candidate pool from the Movie Data Provider and ranks it with MovieMatch's own group formula (BR-9). It stores up to [5] Ranked Movies and moves the Room to `voting`.
@@ -24,7 +24,7 @@ Design goals:
 - **Absolute suitability**: Participant scores are used as computed, in [0, 1], with no per-Participant rescaling (D-24).
 - **Deterministic, explainable, pure ranking** that does not depend on a specific provider (2.7, 2.9).
 
-## 2. System Architecture
+## Architecture
 
 The runtime view is the UML Deployment diagram (`docs/diagrams/deployment.puml`) with `tech.md`; the shared modules are in `structure.md`. This spec's components depend on each other as follows:
 - **Routers** call `RoomGuard` (from `movie-night-rooms`), then `GroupRecommendationService` or `VotingService`.
@@ -39,9 +39,9 @@ Only `CandidatePoolBuilder` and `TasteProfileService` reach the provider, and on
 - **Votes:** each Ranked Movie card is a selectable card with its Vote count (4.10). The current Vote has the accent border, `aria-pressed="true"` and the tag "Your Vote" (7.6).
 - **Tie:** in `awaiting_host_choice` the Host sees only the Tied Ranked Movies with frozen counts; other Participants see "Waiting for the Host to choose" (5.2, 5.3).
 - **Host action:** "Start voting", "Close voting" or "Choose this movie" is the screen's one CTA.
-- **Mockups:** [Group Recommendation and Vote](../../../docs/ui/vote.png), [Tie choice](../../../docs/ui/tie-choice.png), [Selected Movie](../../../docs/ui/selected.png). The Room states are in `movie-night-rooms` design §2 (`room-states.puml`).
+- **Mockups:** [Group Recommendation and Vote](../../../docs/ui/vote.png), [Tie choice](../../../docs/ui/tie-choice.png), [Selected Movie](../../../docs/ui/selected.png). The Room states are in `movie-night-rooms` design "Architecture" (`room-states.puml`).
 
-## 3. Components and Interfaces
+## Components and Interfaces
 
 | Component | Responsibility | Criteria |
 | --- | --- | --- |
@@ -191,7 +191,7 @@ Writes are serialized, so of two simultaneous requests the one processed last is
 
 None of these call the provider (5.10, 6.1).
 
-## 4. Worked examples (all values verified)
+## Worked examples
 
 Genres: SF = Sci-Fi, Act = Action, Dra = Drama, Com = Comedy. Dana's Taste Profile is the one in `taste-profile-and-recommendations` §3.2: `a_SF = 0.85`, `a_Dra = 0.75`, `a_Act = 0.60`, `a_Com = 0.417`.
 
@@ -264,7 +264,7 @@ u(a) − u(b) = 0.7 · ΔSess + 0.3 · ΔT,   with ΔT > −1
 
 So `ΔSess > 3/7 ≈ 0.43` always gives `u(a) > u(b)`. For a Preferred Genre, `ΔSess` is 0 or 1. Taste therefore only orders candidates within "matches my genre" and within "does not match", never across.
 
-## 5. Data Models
+## Data Models
 
 These are preliminary relational tables. Room, Participant and Session Preference tables are in the `movie-night-rooms` design.
 
@@ -279,7 +279,7 @@ These are preliminary relational tables. Room, Participant and Session Preferenc
 
 Ranked Movie details come from the shared `movies` table, which was filled when the lists were fetched. Rooms expire after [24] hours, well within the cache limits (D-28).
 
-## 6. Correctness Properties
+## Correctness Properties
 
 All ranking properties are property-based tests with Hypothesis (D-37), as the note on Requirement 7 requires for 2.2–2.8, 2.10 and 2.11.
 
@@ -299,7 +299,7 @@ All ranking properties are property-based tests with Hypothesis (D-37), as the n
 14. **Closed wins.** For any change request on a `closed` Room, the answer is 409 `ROOM_CLOSED`. *Validates 5.9.*
 15. **No provider calls after the start.** With `FakeProvider` set to fail, voting, closing and selecting give the same responses as with it working. *Validates 5.10, 6.1.*
 
-## 7. Error Handling
+## Error Handling
 
 | Situation | Response | Criteria |
 | --- | --- | --- |
@@ -321,11 +321,11 @@ All ranking properties are property-based tests with Hypothesis (D-37), as the n
 | Any change to a `closed` Room | 409 `ROOM_CLOSED`, which takes precedence | 5.9 |
 | Ranked Movie without stored details | Movie ID, rank and "Movie details are temporarily unavailable" | 6.2 |
 
-## 8. Testing Strategy
+## Testing Strategy
 
 | Level | Scope | Notes |
 | --- | --- | --- |
-| Unit, property-based (Hypothesis) | `ranking.group`, `CandidatePoolBuilder` | Properties 1–11. The examples in §4 are fixed cases; their numbers are the expected values. |
+| Unit, property-based (Hypothesis) | `ranking.group`, `CandidatePoolBuilder` | Properties 1–11. The examples in "Worked examples" are fixed cases; their numbers are the expected values. |
 | Integration (FastAPI test client, temporary SQLite, `FakeProvider`) | Every criterion of Requirements 1, 3, 4, 5 and 6 | One named test per criterion. Properties 13–15. |
 | Stateful tests (Hypothesis) | Random sequences of vote, change, close, select and account deletion | Properties 12 and 14, and frozen counts |
 | Concurrency | Two parallel Vote requests from one Participant | 4.9 |
@@ -335,7 +335,7 @@ All ranking properties are property-based tests with Hypothesis (D-37), as the n
 | Security | One negative test per Host-only and Participant-only endpoint | 7.4 |
 | Accessibility | axe checks on voting screens, plus a manual keyboard pass | 7.5, 7.6 |
 
-## 9. Sequence diagrams and data flows
+## Sequence diagrams and data flows
 
 Each diagram is shown as its PNG export, followed by its editable PlantUML source.
 
@@ -353,7 +353,7 @@ Source: `docs/diagrams/seq-close-tie.puml`.
 
 #[[file:docs/diagrams/seq-close-tie.puml]]
 
-## 10. Architectural trade-offs
+## Architectural trade-offs
 
 | Decision | Chosen | Alternative | Why |
 | --- | --- | --- | --- |
@@ -365,25 +365,25 @@ Source: `docs/diagrams/seq-close-tie.puml`.
 | Recommendation lifetime | Computed once at start and stored | Recompute on every view | Votes need a stable target (4.4). Closing and outages need no provider (5.10, 6.1). |
 | Start concurrency | Warm the cache without a lock, then rank under the lock with one path and no retry loop (D-44) | All network calls inside the write lock; or a version check with retries | Usually keeps the lock short. Uses the preferences read under the lock. Simpler than retrying. |
 
-## 11. Requirements traceability
+## Requirements traceability
 
 | Requirement | Design elements | Properties | Main test levels |
 | --- | --- | --- | --- |
 | 1. Start voting | `GroupRecommendationService` §3.4, §9.1 | 11, 14 | integration, end-to-end |
-| 2. Ranking properties | `ranking.group` §3.3, `CandidatePoolBuilder` §3.2, examples §4 | 1–11 | unit (PBT) |
+| 2. Ranking properties | `ranking.group` §3.3, `CandidatePoolBuilder` §3.2, examples "Worked examples" | 1–11 | unit (PBT) |
 | 3. Show the Group Recommendation | Room view `voting` section §3.1, `ranked_movies` | 6 | integration, component |
 | 4. Vote | `VotingService` §3.5, `votes` | 12, 14 | integration, stateful, concurrency |
-| 5. Close and choose | `VotingService` §3.5, `rooms` columns §5, §9.2 | 13, 14, 15 | integration, stateful, end-to-end |
-| 6. Provider failures after start | Stored recommendation, `movies` details §5 | 15 | integration |
-| 7. Non-functional | §8 performance, security, accessibility | 10 | performance, security, accessibility |
+| 5. Close and choose | `VotingService` §3.5, `rooms` columns "Data Models", §9.2 | 13, 14, 15 | integration, stateful, end-to-end |
+| 6. Provider failures after start | Stored recommendation, `movies` details "Data Models" | 15 | integration |
+| 7. Non-functional | "Testing Strategy" performance, security, accessibility | 10 | performance, security, accessibility |
 
-## 12. Risks
+## Risks
 
 Likelihood and impact are the team's estimates (Low, Medium, High). Each risk names how the design reduces it and how the team will notice it.
 
 | Risk | Likelihood | Impact | Mitigation in this design | Early signal |
 | --- | --- | --- | --- | --- |
-| The group formula produces results the group feels are unfair | Medium | Medium | Mean plus minimum (D-23), session priority (§4.4), the worked examples in §4 as fixed tests, and bracketed weights that change only through `docs/DECISIONS.md` | Team Rooms during the beta; Properties 1, 8 and 9 |
+| The group formula produces results the group feels are unfair | Medium | Medium | Mean plus minimum (D-23), session priority (§4.4), the worked examples in "Worked examples" as fixed tests, and bracketed weights that change only through `docs/DECISIONS.md` | Team Rooms during the beta; Properties 1, 8 and 9 |
 | Starting voting is slow with [8] Participants because of provider calls | Medium | Medium | Lists fetched once and cached for [24] hours, before the write lock (D-44); the pool is capped at [100]; ranking is pure and in memory | Ranking benchmark for 7.1 and the start-voting timing in the end-to-end test |
 | A list fetched inside the write lock blocks other writers (D-44) | Low | Medium | Only when a preference changed after the cache was warmed; rule 10 limits the wait to [5] seconds per try with at most [2] retries | Logged count of fetches inside the lock |
 | Niche Session Preferences give an empty or very small candidate pool | Low | Medium | Fallback from recommendations to similar to genre lists (§3.2); fewer than [5] Ranked Movies allowed (2.8); 409 `NO_CANDIDATES` keeps the Room open | Integration tests for 1.6 and 2.8 |

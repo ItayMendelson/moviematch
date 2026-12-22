@@ -10,7 +10,7 @@ UML diagrams are PlantUML sources in `docs/diagrams/` (D-9, D-46). UI screens fo
 
 ---
 
-## 1. Overview
+## Overview
 
 This feature covers:
 - **Accounts:** a Registered User registers, signs in and out, and can delete the account.
@@ -23,7 +23,7 @@ Design goals:
 - **No dependency on a specific provider.** Ranking and services use MovieMatch types only. TMDB is the preferred Movie Data Provider (D-18), reached only through the adapter.
 - **Privacy by construction.** Ratings and Taste Profiles are readable only by their owner (BR-18), and logs carry opaque IDs only.
 
-## 2. System Architecture
+## Architecture
 
 ### 2.1 Runtime view (working assumption)
 
@@ -53,7 +53,7 @@ The UML Design Class diagram (kept in `structure.md`) shows the main backend cla
 
 ![MovieMatch UML Design Class diagram](../../../docs/diagrams/design-class.png)
 
-## 3. Components and Interfaces (this spec)
+## Components and Interfaces
 
 | Component | Layer | Responsibility | Criteria |
 | --- | --- | --- | --- |
@@ -175,7 +175,7 @@ The Comedy ranks first.
 - The UI offers four buttons operable with the keyboard, with `skip` labelled "Haven't watched" (5.2, 5.3, 11.5). On touch devices, swipe gestures are also accepted, one direction per value (5.9), using native pointer events with no gesture library.
 - **Screens.** The swipe card, poster placeholder, Rating buttons, progress display and recommendation grid use the layout, tokens and interaction states in `frontend-conventions.md` (D-52). The Rating buttons are selectable cards with text labels. "Get recommendations" is the screen's one CTA, and the contrast rules there satisfy 11.4 and 11.5. Mockups: [Onboarding](../../../docs/ui/onboarding.png) and [Picked for you](../../../docs/ui/recommendations.png); navigation is in `frontend-conventions.md`, Screens and navigation.
 
-## 4. Shared interfaces
+## Shared interfaces
 
 The provider adapter, `MovieCatalog` caching and Actor resolution are shared by all three specs and are specified in steering (§2.2). This spec uses them as follows:
 - `RatingService` and `TasteProfileService` reach Movie data only through `MovieCatalog` (6.8, 10.2).
@@ -183,7 +183,7 @@ The provider adapter, `MovieCatalog` caching and Actor resolution are shared by 
 - Sign-out and account deletion delete the Session rows, so the `mm_session` token stops working at once (2.2, 3.1).
 - Provider requests use the language `en-US` (11.7), and the provider token stays in the backend container (11.3).
 
-## 5. Data Models
+## Data Models
 
 These are relational tables (SQLAlchemy, SQLite), preliminary for implementation. The domain class diagram stays conceptual (`diagrams.md`).
 
@@ -206,7 +206,7 @@ These are relational tables (SQLAlchemy, SQLite), preliminary for implementation
 
 Personal data stored by this spec: display name, email, password hash, Ratings, Shown Movies. Shown Movies count as part of the user's rating activity for the schema check in 11.6, which the team should confirm (F-30). No IP address, birth date or location is stored. Rate-limit counters live only in memory.
 
-## 6. Correctness Properties
+## Correctness Properties
 
 Each property is a universally quantified statement, verified with an automated test. Properties marked **PBT** use property-based tests (Hypothesis, Proposed: D-37).
 
@@ -222,7 +222,7 @@ Each property is a universally quantified statement, verified with an automated 
 10. **No secrets or personal data in logs.** For any test run, log output contains no test email, password, Session token, Rating value or provider token. *Validates 9.4, 11.3.*
 11. **Deletion completeness.** After an account is deleted, no row references the user ID and the email can be registered again. *Validates 3.1, 3.2, 3.8.*
 
-## 7. Error Handling
+## Error Handling
 
 | Situation | Response | Criteria |
 | --- | --- | --- |
@@ -245,7 +245,7 @@ Each property is a universally quantified statement, verified with an automated 
 
 The frontend shows loading, empty and error states on every screen, with a retry button on 503 (5.8, `frontend-conventions.md`).
 
-## 8. Testing Strategy
+## Testing Strategy
 
 Tools are Proposed in `tech.md`. Hypothesis, `argon2-cffi`, `email-validator` and `@axe-core/playwright` are new Proposed dependencies (D-37).
 
@@ -262,7 +262,7 @@ Tools are Proposed in `tech.md`. Hypothesis, `argon2-cffi`, `email-validator` an
 
 AI-generated tests are reviewed as described in `testing-approach.md`. Fixtures are synthetic, never copied TMDB data (D-39).
 
-## 9. Sequence diagrams and data flows
+## Sequence diagrams and data flows
 
 Only the cross-spec flow gets a sequence diagram. The other two flows are short enough as numbered steps.
 
@@ -290,7 +290,7 @@ Source: `docs/diagrams/seq-account-deletion.puml`.
 
 All Room effects and the user's own deletion run in one `BEGIN IMMEDIATE` transaction. Either everything is removed or nothing is (3.1, 3.4, 3.5, 3.7).
 
-## 10. Architectural trade-offs
+## Architectural trade-offs
 
 | Decision | Chosen | Alternative | Why |
 | --- | --- | --- | --- |
@@ -304,11 +304,11 @@ All Room effects and the user's own deletion run in one `BEGIN IMMEDIATE` transa
 | Poster images | Loaded by the browser from the provider's image server, disclosed in the privacy notice (D-50) | Proxied and cached by the backend | No image storage and no extra cache rules. The provider sees visitors' IP addresses, which the notice discloses. |
 | Adult content | `include_adult=false` sent explicitly, plus dropping items marked adult (D-40) | Rely on TMDB's defaults | The rule stays visible in MovieMatch code and tests instead of depending on a provider default that may change. |
 
-## 11. Requirements traceability
+## Requirements traceability
 
 | Requirement | Design elements | Properties | Main test levels |
 | --- | --- | --- | --- |
-| 1. Register an account | `AuthService`, `users`, §3.1, §7 | 11 | integration |
+| 1. Register an account | `AuthService`, `users`, §3.1, "Error Handling" | 11 | integration |
 | 2. Sign in and sign out | `AuthService`, `sessions`, `core/auth` (`security-privacy.md`), `core/rate_limit` | — | integration |
 | 3. Delete an account | `AccountService`, §9.3, `RoomMembershipService` (`movie-night-rooms` design) | 11 | integration |
 | 4. Privacy notice | `PrivacyNoticeService`, `users.notice_acknowledged_at` | — | integration, component |
@@ -317,19 +317,19 @@ All Room effects and the user's own deletion run in one `BEGIN IMMEDIATE` transa
 | 7. Taste Profile initialization | `TasteProfileService`, `ranking.taste` §3.2 | 1–4 | unit (PBT), integration |
 | 8. Personal Recommendations | `PersonalRecommendationService`, `ranking.personal` §3.3, §9.2 | 1, 2, 6, 7, 8 | unit (PBT), integration, end-to-end |
 | 9. Privacy | `core/auth`, ownership checks §3.1 | 9, 10 | integration |
-| 10. Provider failures | `MovieCatalog` and adapter (`movie-data-api.md`), §7 | — | adapter, integration |
-| 11. Non-functional | §2, §8 (performance, accessibility, security, language, themes in `frontend-conventions.md`) | 8, 10 | performance, accessibility, integration, component |
-| 12. Rating history | `RatingService`, §3.1 (history endpoint, empty-state text), §7 | 5 | integration, component |
+| 10. Provider failures | `MovieCatalog` and adapter (`movie-data-api.md`), "Error Handling" | — | adapter, integration |
+| 11. Non-functional | "Architecture", "Testing Strategy" (performance, accessibility, security, language, themes in `frontend-conventions.md`) | 8, 10 | performance, accessibility, integration, component |
+| 12. Rating history | `RatingService`, §3.1 (history endpoint, empty-state text), "Error Handling" | 5 | integration, component |
 
-## 12. Risks
+## Risks
 
 Likelihood and impact are the team's estimates (Low, Medium, High). Each risk names how the design reduces it and how the team will notice it.
 
 | Risk | Likelihood | Impact | Mitigation in this design | Early signal |
 | --- | --- | --- | --- | --- |
 | TMDB's answer to the licensing questions rules out MovieMatch's use (F-22) | Medium | High | Only the adapter knows TMDB (`movie-data-api.md`). Services and ranking use MovieMatch types, so another provider needs only a new adapter. `FakeProvider` keeps tests and the demo working (D-39). | TMDB's written reply, recorded in F-22 |
-| The provider is slow, rate-limited or down during the live demo | Medium | High | 24-hour list cache and stored Movie details (`movie-data-api.md`, Caching); rule 10 timeouts; 503 with a retry button instead of empty results (§7); offline demo with `FakeProvider` | Adapter tests for 429 and timeouts; a rehearsal against the real provider |
+| The provider is slow, rate-limited or down during the live demo | Medium | High | 24-hour list cache and stored Movie details (`movie-data-api.md`, Caching); rule 10 timeouts; 503 with a retry button instead of empty results ("Error Handling"); offline demo with `FakeProvider` | Adapter tests for 429 and timeouts; a rehearsal against the real provider |
 | The genre-affinity model gives weak recommendations for users with few or one-sided Ratings | Medium | Medium | Similarity support from the provider (40%), the popular-list fallback (Example B), and bracketed weights that change only through `docs/DECISIONS.md` | Team members rate real Movies during the beta and compare the list with their expectations |
-| Account security flaws (password storage, Session theft, brute force) | Low | High | argon2id hashes, hashed Session tokens in `httpOnly` cookies, sign-in rate limit, one message for all credential errors (`security-privacy.md`, §7) | Negative integration tests and Property 10 (no secrets in logs) |
+| Account security flaws (password storage, Session theft, brute force) | Low | High | argon2id hashes, hashed Session tokens in `httpOnly` cookies, sign-in rate limit, one message for all credential errors (`security-privacy.md`, "Error Handling") | Negative integration tests and Property 10 (no secrets in logs) |
 | The team has little experience with React and TypeScript (`tech.md`) | Medium | Medium | One small component set and one styling approach (`frontend-conventions.md`); screens kept to the four core journeys; component tests for the rating controls | Frontend tasks taking longer than planned in the task list |
 | The MPL-2.0 test dependencies are not approved (D-37) | Low | Low | Both are test-only and not distributed. Without Hypothesis, the properties become example-based tests. | Team decision on D-37 |
