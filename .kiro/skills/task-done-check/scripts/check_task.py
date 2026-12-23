@@ -42,7 +42,12 @@ REFS_LINE = re.compile(r"_Requirements: ([^_]+)_")
 CITATION = re.compile(
     "(" + "|".join(SPECS.values()) + r")\s+(\d+\.\d+(?:\s*(?:,|and|to|-|–)\s*\d+\.\d+)*)"
 )
-TS_TITLE = re.compile(r"\b(?:it|test)(?:\.\w+)?\(\s*(['\"`])(.*?)\1", re.S)
+# it('title'), test.describe('title') and it.each(table)('title')
+TS_TITLE = re.compile(
+    r"\b(?:it|test|describe)(?:\.\w+)*?(?:\.(?:each|for)\b.*?[)`])?\s*\(\s*(['\"`])((?:\\.|(?!\1).)*)\1", re.S
+)
+# Values that it.each fills in: %s, $name, ${name}
+TITLE_PLACEHOLDER = re.compile(r"%[a-zA-Z#$]|\$\{[^}]*\}|\$[\w.#]+")
 
 Criterion = tuple[int, int]
 
@@ -153,12 +158,13 @@ def python_tests(root: Path) -> list[Test]:
 
 
 def frontend_tests(root: Path) -> list[Test]:
-    """Vitest and Playwright tests that cite a criterion in their title."""
+    """Vitest and Playwright tests, or describe blocks, that cite a criterion in their title."""
     tests = []
     for path in sorted((root / "frontend").rglob("*.[ts]*")):
         if "node_modules" in path.parts or not re.search(r"\.(test|spec)\.tsx?$", path.name):
             continue
-        for _, title in TS_TITLE.findall(path.read_text(encoding="utf-8")):
+        for _, raw_title in TS_TITLE.findall(path.read_text(encoding="utf-8")):
+            title = re.sub(r"\\(.)", r"\1", raw_title)
             if cited := citations_in(title):
                 tests.append(Test(f"{path.relative_to(root).as_posix()}::{title}", path, cited))
     return tests
@@ -209,12 +215,24 @@ def run_pytest(root: Path, tests: list[Test], command: list[str]) -> str | None:
     return None
 
 
+def reports_on(case: ET.Element, test: Test) -> bool:
+    """True if a JUnit case is this frontend test, or is inside this describe block.
+
+    Case names look like "block > title" (Vitest) or "block › title" (Playwright).
+    """
+    file = case.get("classname", "")
+    if re.search(r"\.tsx?$", file) and not f"/{test.path.as_posix()}".endswith(f"/{file}"):
+        return False
+    title = test.label.split("::", 1)[1]
+    pattern = ".+?".join(map(re.escape, TITLE_PLACEHOLDER.split(title)))
+    return bool(re.search(rf"(?:^| [>›] ){pattern}(?:$| [>›] )", case.get("name", "")))
+
+
 def read_reports(tests: list[Test], reports: list[Path]) -> None:
     """Take frontend results from JUnit files that Vitest or Playwright wrote."""
     cases = [pair for report in reports for pair in junit_results(report)]
     for test in tests:
-        title = test.label.split("::", 1)[1]
-        test.result = combine([result for case, result in cases if title in case.get("name", "")])
+        test.result = combine([result for case, result in cases if reports_on(case, test)])
 
 
 def default_pytest(root: Path) -> list[str]:
@@ -336,14 +354,22 @@ def fill_traceability(root: Path, write: bool) -> tuple[bool, list[str]]:
     return True, ["".join(diff), "Nothing written. Run again with --write after approval."]
 
 
+def code_version(root: Path) -> str:
+    """The commit the run was made on, and whether there were uncommitted changes on top of it."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True).stdout.strip()
+
+    commit = git("rev-parse", "--short", "HEAD") or "unknown"
+    changes = git("status", "--porcelain", "--", ".", ":(exclude)docs/SKILL-EVIDENCE.md")
+    return f"commit {commit}" + (" with uncommitted changes" if changes else "")
+
+
 def log_evidence(root: Path, command_line: str, lines: list[str]) -> None:
     """Append this run to the evidence log that the Skill milestone asks for."""
     path = root / "docs" / "SKILL-EVIDENCE.md"
     if not path.exists():
         path.write_text("# Evidence of use: task-done-check\n", encoding="utf-8")
-    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root,
-                            capture_output=True, text=True).stdout.strip() or "unknown"
-    entry = [f"\n## {datetime.now():%Y-%m-%d %H:%M}, commit {commit}",
+    entry = [f"\n## {datetime.now():%Y-%m-%d %H:%M}, {code_version(root)}",
              f"`check_task.py {command_line}`", "", "```", *lines, "```", ""]
     with path.open("a", encoding="utf-8") as log:
         log.write("\n".join(entry))

@@ -19,9 +19,9 @@ acceptance criteria. This skill checks that with a script instead of by memory.
 All commands run through the script, with `--log` so that each run is kept as evidence:
 
 ```bash
-python .kiro/skills/task-done-check/scripts/check_task.py --log task taste 6.1
-python .kiro/skills/task-done-check/scripts/check_task.py --log specs
-python .kiro/skills/task-done-check/scripts/check_task.py trace
+uv run python .kiro/skills/task-done-check/scripts/check_task.py --log task taste 6.1
+uv run python .kiro/skills/task-done-check/scripts/check_task.py --log specs
+uv run python .kiro/skills/task-done-check/scripts/check_task.py trace
 ```
 
 `<spec>` is `taste`, `rooms` or `group` (or the full folder name).
@@ -31,7 +31,8 @@ For frontend tests, first write a JUnit report with Vitest or Playwright and pas
 ## How a test counts
 
 A test counts for a criterion only when it cites the spec folder and criterion, as in
-`testing-approach.md`: in the docstring (Python) or the test title (TypeScript).
+`testing-approach.md`: in the docstring (Python), or in the title of the test or its
+`describe` block (TypeScript).
 
 ```python
 def test_req_3_2_rejects_third_inspiration_movie():
@@ -91,5 +92,5 @@ The script depends on three formats: criterion lines in `requirements.md`, check
 the script and run its tests:
 
 ```bash
-python -m pytest .kiro/skills/task-done-check/scripts
+uv run --with pytest python -m pytest .kiro/skills/task-done-check/scripts
 ```

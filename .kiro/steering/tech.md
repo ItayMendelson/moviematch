@@ -72,7 +72,7 @@ This is the only list of open technical decisions. Open product decisions are li
 - Movie Data Provider: TMDB is preferred (D-18) but not final until the licensing questions in `docs/DECISIONS.md` F-22 are answered by TMDB. The endpoints and cache durations are set in the designs (D-28, conditional on the same answer).
 - Hosting: a local-only demo or a hosted server, and where.
 - The exact container configuration (Dockerfiles and compose file), created with the first implementation task.
-- MCP server and Skill: GitHub MCP is proposed (D-45); the Skill is planned (`workflow.md`).
+- MCP server and Skill: GitHub MCP is proposed (D-45); the `task-done-check` Skill is proposed (D-56, `workflow.md`).
 - CI.
 - Project license.
 - Collaboration tools: task tracker (GitHub Issues and Projects proposed, D-51) and team chat (see `workflow.md`).
