@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "task-done-check",
+      "description": "After a spec task, check its acceptance criteria against passing tests.",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task just finished. Use the task-done-check skill for that spec and task ID, with --log. Show the script output as it is. Then compare each requirement with its test, as the skill describes. On FAIL or DOES NOT COVER, list the criteria and do not call the task done. Do not edit tests only to satisfy the check."
+      }
+    }
+  ]
+}
