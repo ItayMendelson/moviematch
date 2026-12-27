@@ -210,7 +210,7 @@ def run_pytest(root: Path, tests: list[Test], command: list[str]) -> str | None:
         test.result = combine([
             result for case, result in cases
             if case.get("name", "").split("[")[0] == function
-            and test.path.resolve().as_posix().endswith(case.get("file", "?"))
+            and test.path.resolve().as_posix().endswith(case.get("file", "?").replace("\\", "/"))
         ])
     return None
 
