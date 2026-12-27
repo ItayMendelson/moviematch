@@ -61,7 +61,7 @@ The feature designs add one UML Design Class diagram and PlantUML sequence diagr
 | Source | Content | Used in |
 | --- | --- | --- |
 | `docs/diagrams/design-class.puml` | Main backend classes, operations and dependencies, grouped by layer. `MovieDataProvider` carries the `<<interface>>` stereotype, and operations that change nothing are marked `{query}`, as in the class-diagram lecture. | `structure.md`, Backend modules (shared by all three designs) |
-| `docs/diagrams/room-states.puml` | UML state machine of the Room lifecycle (`collecting`, `voting`, `awaiting_host_choice`, `closed`, expiry) | `movie-night-rooms/design.md` §2, used by `group-recommendations-and-voting/design.md` |
+| `docs/diagrams/room-states.puml` | UML state machine of the Room lifecycle (`collecting`, `voting`, `awaiting_host_choice`, `closed`, expiry) | `movie-night-rooms/design.md` "Architecture", used by `group-recommendations-and-voting/design.md` |
 | `docs/diagrams/seq-account-deletion.puml` | Account deletion across specs | `taste-profile-and-recommendations/design.md` §9.3 |
 | `docs/diagrams/seq-join-room.puml` | Create a Room, a Guest joins, polling | `movie-night-rooms/design.md` §9.1 |
 | `docs/diagrams/seq-submit-inspiration.puml` | Submit Inspiration Movies, including a provider outage | `movie-night-rooms/design.md` §9.2 |

@@ -1,4 +1,6 @@
-# Requirements: Movie Night Rooms
+# Requirements Document
+
+Feature: Movie Night Rooms
 
 Spec folder: `movie-night-rooms`. Cite criteria as `movie-night-rooms N.M`.
 
@@ -35,12 +37,15 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 
 ---
 
-## Requirement 1: Create a Room (Must)
-**User story:** As a Registered User, I want to create a Room, so that my group can plan a movie night.
+## Requirements
+
+### Requirement 1: Create a Room (Must)
+**User Story:** As a Registered User, I want to create a Room, so that my group can plan a movie night.
 
 **Use case:** Create Movie Night Room
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 1.1 [E] WHEN a signed-in Registered User creates a Room THE system SHALL create a Room in state `collecting`, make the user its only Host and a Participant, and return the Room Code.
 - 1.2 [U] THE system SHALL generate every Room Code from a cryptographically secure random source.
 - 1.3 [U] THE system SHALL give each Room exactly one Host (BR-20).
@@ -50,12 +55,13 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 - 1.7 [U] THE system SHALL give every Room Code exactly [6] characters (BR-12).
 - 1.8 [U] THE system SHALL give every Room Code a value not used by any active Room (BR-12).
 
-## Requirement 2: Join a Room (Must)
-**User story:** As a Registered User or Guest, I want to join with a Room Code, so that my input counts in the group's choice.
+### Requirement 2: Join a Room (Must)
+**User Story:** As a Registered User or Guest, I want to join with a Room Code, so that my input counts in the group's choice.
 
 **Use case:** Join Room with Room Code
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 2.1 [E] WHEN a signed-in Registered User submits a matching Room Code for a Room in state `collecting` with fewer than [8] Participants THE system SHALL add the user as a Participant.
 - 2.2 [E] WHEN a visitor with no account submits a matching Room Code and a display name of 1 to 40 characters for such a Room THE system SHALL add them as a Guest Participant and issue a Guest token.
 - 2.3 [E] WHEN a Guest joins THE system SHALL tell the Guest that guest participation is temporary and that their data is deleted with the Room.
@@ -70,12 +76,13 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 - 2.12 [U] THE system SHALL compare Room Codes by Matching.
 - 2.13 [W] IF a Guest's display name equals, ignoring case, another Participant's display name in the Room THEN THE system SHALL reject the join with status 409 and code `NAME_TAKEN`.
 
-## Requirement 3: Give a Session Preference (Must)
-**User story:** As a Participant, I want to say what I feel like watching now, so that the group result reflects it.
+### Requirement 3: Give a Session Preference (Must)
+**User Story:** As a Participant, I want to say what I feel like watching now, so that the group result reflects it.
 
 **Use case:** Submit Session Preference
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 3.1 [E] WHEN a Participant submits one or two distinct Inspiration Movies THE system SHALL accept the Session Preference (BR-6).
 - 3.2 [W] IF a Participant submits three or more Inspiration Movies THEN THE system SHALL reject it with status 400 and code `INVALID_SESSION_PREFERENCE`.
 - 3.3 [W] IF a Participant completes submission with neither an Inspiration Movie nor a Preferred Genre THEN THE system SHALL reject it with status 400 and code `INVALID_SESSION_PREFERENCE`.
@@ -91,12 +98,13 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 - 3.13 [W] IF a Movie has no poster THEN THE system SHALL show a text placeholder with the title.
 - 3.14 [U] THE system SHALL give a Guest the same Session Preference options as a Registered User (BR-6, BR-7).
 
-## Requirement 4: Room view and privacy between Participants (Must)
-**User story:** As a Participant, I want to see who joined and what they chose, so that the group stays in sync.
+### Requirement 4: Room view and privacy between Participants (Must)
+**User Story:** As a Participant, I want to see who joined and what they chose, so that the group stays in sync.
 
 **Use case:** Join Room with Room Code, Submit Session Preference
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 4.1 [S] WHILE a user is a Participant of a Room THE system SHALL show them the Room Code, the Host, each Participant's display name, whether each has submitted a Session Preference, and each submitted Session Preference (BR-18).
 - 4.2 [U] THE system SHALL NOT show any Participant's Ratings or Taste Profile to another Participant (BR-18).
 - 4.3 [E] WHEN a Participant joins or changes a Session Preference THE system SHALL make the change visible to all Participants within [5] seconds, measured as in 7.2.
@@ -106,36 +114,41 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 - 4.7 [W] IF a Guest tries to rate a Movie THEN THE system SHALL reject it as defined in `taste-profile-and-recommendations 6.6` (BR-10).
 - 4.8 [W] IF a Guest token is used on an account feature other than rating (see 4.7) THEN THE system SHALL respond with status 403 and code `GUEST_NOT_ALLOWED`.
 
-## Requirement 5: Room lifetime and deletion (Should)
-**User story:** As a Participant, I want the Room's data to disappear after the night, so that my information is not kept.
+### Requirement 5: Room lifetime and deletion (Should)
+**User Story:** As a Participant, I want the Room's data to disappear after the night, so that my information is not kept.
 
 **Use case:** Create Movie Night Room, Join Room with Room Code
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 5.1 [E] WHEN a Room has had no Activity for [24] hours THE system SHALL delete the Room, its Participants, Guest data, Session Preferences and Votes, and SHALL stop accepting its Room Code (BR-16).
 - 5.2 [U] THE system SHALL count Activity as defined in the glossary and SHALL NOT count read-only views.
 - 5.3 [S] WHILE a Room is in state `closed` THE system SHALL allow reading and SHALL reject every change with the response defined in `group-recommendations-and-voting 5.9`.
 - 5.4 [W] IF a Room Code of an expired Room is used THEN THE system SHALL respond as defined in 2.5.
 - 5.5 [E] WHEN a Registered User's account is deleted THE system SHALL apply `taste-profile-and-recommendations 3.4`, `3.5` and `3.7` to every Room that user joined.
 
-## Requirement 6: Movie Data Provider failures (Should)
-**User story:** As a Participant, I want the Room to keep working when movie data is unavailable, so that the group is not blocked by an outside service.
+### Requirement 6: Movie Data Provider failures (Should)
+**User Story:** As a Participant, I want the Room to keep working when movie data is unavailable, so that the group is not blocked by an outside service.
 
 **Use case:** Submit Session Preference
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 6.1 [W] IF the Movie Data Provider is still failing after the limits in `movie-data-api.md` (integration rule 10), is rate limited (HTTP 429) or returns an unreadable response while a Participant searches Movies or loads the genre list THEN THE system SHALL respond with status 503 and code `PROVIDER_UNAVAILABLE` and SHALL NOT return an empty list as a result.
 - 6.2 [X] WHILE the Movie Data Provider is unavailable WHEN a user creates, joins or views a Room THE system SHALL complete the request successfully with the same response as when the Movie Data Provider is available.
 - 6.3 [X] WHILE the Movie Data Provider is unavailable WHEN a Participant submits a Preferred Genre THE system SHALL accept it if it is on the last successfully loaded Allowed genre list.
 - 6.4 [U] THE system SHALL apply the provider timeout and retry limits in `movie-data-api.md` (integration rule 10) to every call to the Movie Data Provider.
 - 6.5 [W] WHILE the Movie Data Provider is unavailable, IF a Participant submits Inspiration Movies, THEN THE system SHALL respond with status 503 and code `PROVIDER_UNAVAILABLE` and keep the Participant's earlier Session Preference.
 
-## Requirement 7: Non-functional requirements (Should)
-**User story:** As a Participant, I want Rooms to be fast, safe and usable by everyone, so that the group can decide without friction.
+### Requirement 7: Non-functional requirements (Should)
+**User Story:** As a Participant, I want Rooms to be fast, safe and usable by everyone, so that the group can decide without friction.
 
 **Use case:** Create Movie Night Room, Join Room with Room Code, Submit Session Preference
 
-**Acceptance criteria** (all performance measurements use the reference environment in `testing-approach.md`; every criterion of this spec maps to at least one automated test, as required there)
+#### Acceptance Criteria
+
+(all performance measurements use the reference environment in `testing-approach.md`; every criterion of this spec maps to at least one automated test, as required there)
+
 - 7.1 Performance. [U] THE system SHALL respond to 95% of Room requests in under 300 ms, with [20] concurrent users sending requests for 60 seconds across Rooms of [8] Participants.
 - 7.2 Timeliness. [U] THE system SHALL make a Room change visible to every other Participant within [5] seconds for at least 95 of 100 observed changes, with [20] concurrent polling clients.
 - 7.3 Security. [U] THE system SHALL enforce every Room permission on the server. For every Host-only and Participant-only endpoint, an automated negative test SHALL show that an unauthorized request is rejected.

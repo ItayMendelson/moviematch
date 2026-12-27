@@ -10,7 +10,7 @@ UML diagrams are PlantUML sources in `docs/diagrams/` (D-46). UI screens follow 
 
 ---
 
-## 1. Overview
+## Overview
 
 When every Participant has a valid Session Preference, the Host starts voting:
 - The system builds a candidate pool from the Movie Data Provider and ranks it with MovieMatch's own group formula (BR-9). It stores up to [5] Ranked Movies and moves the Room to `voting`.
@@ -24,7 +24,7 @@ Design goals:
 - **Absolute suitability**: Participant scores are used as computed, in [0, 1], with no per-Participant rescaling (D-24).
 - **Deterministic, explainable, pure ranking** that does not depend on a specific provider (2.7, 2.9).
 
-## 2. System Architecture
+## Architecture
 
 The runtime view is the UML Deployment diagram (`docs/diagrams/deployment.puml`) with `tech.md`; the shared modules are in `structure.md`. This spec's components depend on each other as follows:
 - **Routers** call `RoomGuard` (from `movie-night-rooms`), then `GroupRecommendationService` or `VotingService`.
@@ -39,9 +39,9 @@ Only `CandidatePoolBuilder` and `TasteProfileService` reach the provider, and on
 - **Votes:** each Ranked Movie card is a selectable card with its Vote count (4.10). The current Vote has the accent border, `aria-pressed="true"` and the tag "Your Vote" (7.6).
 - **Tie:** in `awaiting_host_choice` the Host sees only the Tied Ranked Movies with frozen counts; other Participants see "Waiting for the Host to choose" (5.2, 5.3).
 - **Host action:** "Start voting", "Close voting" or "Choose this movie" is the screen's one CTA.
-- **Mockups:** [Group Recommendation and Vote](../../../docs/ui/vote.png), [Tie choice](../../../docs/ui/tie-choice.png), [Selected Movie](../../../docs/ui/selected.png). The Room states are in `movie-night-rooms` design §2 (`room-states.puml`).
+- **Mockups:** [Group Recommendation and Vote](../../../docs/ui/vote.png), [Tie choice](../../../docs/ui/tie-choice.png), [Selected Movie](../../../docs/ui/selected.png). The Room states are in `movie-night-rooms` design "Architecture" (`room-states.puml`).
 
-## 3. Components and Interfaces
+## Components and Interfaces
 
 | Component | Responsibility | Criteria |
 | --- | --- | --- |
@@ -191,7 +191,7 @@ Writes are serialized, so of two simultaneous requests the one processed last is
 
 None of these call the provider (5.10, 6.1).
 
-## 4. Worked examples (all values verified)
+## Worked examples
 
 Genres: SF = Sci-Fi, Act = Action, Dra = Drama, Com = Comedy. Dana's Taste Profile is the one in `taste-profile-and-recommendations` §3.2: `a_SF = 0.85`, `a_Dra = 0.75`, `a_Act = 0.60`, `a_Com = 0.417`.
 
@@ -264,7 +264,7 @@ u(a) − u(b) = 0.7 · ΔSess + 0.3 · ΔT,   with ΔT > −1
 
 So `ΔSess > 3/7 ≈ 0.43` always gives `u(a) > u(b)`. For a Preferred Genre, `ΔSess` is 0 or 1. Taste therefore only orders candidates within "matches my genre" and within "does not match", never across.
 
-## 5. Data Models
+## Data Models
 
 These are preliminary relational tables. Room, Participant and Session Preference tables are in the `movie-night-rooms` design.
 
@@ -279,27 +279,101 @@ These are preliminary relational tables. Room, Participant and Session Preferenc
 
 Ranked Movie details come from the shared `movies` table, which was filled when the lists were fetched. Rooms expire after [24] hours, well within the cache limits (D-28).
 
-## 6. Correctness Properties
+## Correctness Properties
 
 All ranking properties are property-based tests with Hypothesis (D-37), as the note on Requirement 7 requires for 2.2–2.8, 2.10 and 2.11.
 
-1. **Every Participant counts (PBT).** For any inputs, Participant p and candidate c, raising `u_p(c)` by δ > 0 with everything else fixed raises `G(c)` by at least 0.8·δ/n. *Validates 2.2, 2.4, BR-7.*
-2. **Taste only when initialized (PBT).** For any Participant without an initialized Taste Profile, `u_p = Sess_p`. For one with an initialized profile, `u_p = 0.7·Sess_p + 0.3·T_p`. *Validates 2.3, 2.4.*
-3. **A Guest's Preferred Genre has effect (PBT).** For any Room in which a Guest has Preferred Genre g, and any other genre h: replacing g by h changes `G(c)` by at least 0.8/n for every candidate c that has exactly one of g and h. *Validates 2.5; see the interpretation in F-23.*
-4. **Skip invariance (PBT).** For any inputs, adding, removing or changing `skip` Ratings of any Participant changes no `G(c)` and no ranking. *Validates 2.6, BR-3.*
-5. **Determinism (PBT).** For any inputs, shuffling the order of candidates and Participants gives identical Ranked Movies, scores and order. Equal rounded scores are ordered by ascending Movie ID. *Validates 2.7.*
-6. **Shape (PBT).** For any inputs, at most [5] Ranked Movies, ranks 1..k without gaps, and no Movie twice. *Validates 2.8, 2.10, 2.11.*
-7. **Bounds (PBT).** For any inputs, every `Sess`, `u` and `G` lies in [0, 1]. *Validates D-21–D-23.*
-8. **Session priority (PBT).** For any initialized Participant and candidates a and b with `Sess(a) − Sess(b) > 3/7`, `u(a) > u(b)`. *Validates D-22.*
-9. **Fairness (PBT).** For any two candidates with equal mean Participant score, the one with the higher minimum has the higher `G`. *Validates D-23.*
-10. **Purity.** `ranking.group` imports nothing from `providers/`, `models/` or the network, clock or random modules (static check). *Validates 2.1, 2.9.*
-11. **Pool (PBT).** For any provider lists, the pool is the same on every run, contains no Inspiration Movie of the Room, has at most [100] Movies, and each Participant with enough Movies in its queue contributes at least ⌊100/n⌋. *Validates R-6, D-26, 7.1.*
-12. **One Vote (stateful PBT).** For any interleaving of Vote requests, every Participant has at most one Vote, equal to the last one processed. *Validates 4.1, 4.2, 4.3, 4.9.*
-13. **Close outcome (PBT).** For any Vote counts at close, a unique maximum gives `closed` with that Movie. Otherwise the result is `awaiting_host_choice`, with `tied_movie_ids` exactly the Movies at the maximum, and all Ranked Movies when there are no Votes. *Validates 5.1, 5.2.*
-14. **Closed wins.** For any change request on a `closed` Room, the answer is 409 `ROOM_CLOSED`. *Validates 5.9.*
-15. **No provider calls after the start.** With `FakeProvider` set to fail, voting, closing and selecting give the same responses as with it working. *Validates 5.10, 6.1.*
+### Property 1: Every Participant counts (PBT)
 
-## 7. Error Handling
+For any inputs, Participant p and candidate c, raising `u_p(c)` by δ > 0 with everything else fixed raises `G(c)` by at least 0.8·δ/n.
+
+**Validates: Requirements 2.2, 2.4** (also BR-7)
+
+### Property 2: Taste only when initialized (PBT)
+
+For any Participant without an initialized Taste Profile, `u_p = Sess_p`. For one with an initialized profile, `u_p = 0.7·Sess_p + 0.3·T_p`.
+
+**Validates: Requirements 2.3, 2.4**
+
+### Property 3: A Guest's Preferred Genre has effect (PBT)
+
+For any Room in which a Guest has Preferred Genre g, and any other genre h: replacing g by h changes `G(c)` by at least 0.8/n for every candidate c that has exactly one of g and h.
+
+**Validates: Requirements 2.5**; see the interpretation in F-23.
+
+### Property 4: Skip invariance (PBT)
+
+For any inputs, adding, removing or changing `skip` Ratings of any Participant changes no `G(c)` and no ranking.
+
+**Validates: Requirements 2.6** (also BR-3)
+
+### Property 5: Determinism (PBT)
+
+For any inputs, shuffling the order of candidates and Participants gives identical Ranked Movies, scores and order. Equal rounded scores are ordered by ascending Movie ID.
+
+**Validates: Requirements 2.7**
+
+### Property 6: Shape (PBT)
+
+For any inputs, at most [5] Ranked Movies, ranks 1..k without gaps, and no Movie twice.
+
+**Validates: Requirements 2.8, 2.10, 2.11**
+
+### Property 7: Bounds (PBT)
+
+For any inputs, every `Sess`, `u` and `G` lies in [0, 1].
+
+**Validates: Requirements 2.1** (also D-21–D-23)
+
+### Property 8: Session priority (PBT)
+
+For any initialized Participant and candidates a and b with `Sess(a) − Sess(b) > 3/7`, `u(a) > u(b)`.
+
+**Validates: Requirements 2.3** (also D-22)
+
+### Property 9: Fairness (PBT)
+
+For any two candidates with equal mean Participant score, the one with the higher minimum has the higher `G`.
+
+**Validates: Requirements 2.2** (also D-23)
+
+### Property 10: Purity
+
+`ranking.group` imports nothing from `providers/`, `models/` or the network, clock or random modules (static check).
+
+**Validates: Requirements 2.1, 2.9**
+
+### Property 11: Pool (PBT)
+
+For any provider lists, the pool is the same on every run, contains no Inspiration Movie of the Room, has at most [100] Movies, and each Participant with enough Movies in its queue contributes at least ⌊100/n⌋.
+
+**Validates: Requirements 7.1** (also R-6, D-26)
+
+### Property 12: One Vote (stateful PBT)
+
+For any interleaving of Vote requests, every Participant has at most one Vote, equal to the last one processed.
+
+**Validates: Requirements 4.1, 4.2, 4.3, 4.9**
+
+### Property 13: Close outcome (PBT)
+
+For any Vote counts at close, a unique maximum gives `closed` with that Movie. Otherwise the result is `awaiting_host_choice`, with `tied_movie_ids` exactly the Movies at the maximum, and all Ranked Movies when there are no Votes.
+
+**Validates: Requirements 5.1, 5.2**
+
+### Property 14: Closed wins
+
+For any change request on a `closed` Room, the answer is 409 `ROOM_CLOSED`.
+
+**Validates: Requirements 5.9**
+
+### Property 15: No provider calls after the start
+
+With `FakeProvider` set to fail, voting, closing and selecting give the same responses as with it working.
+
+**Validates: Requirements 5.10, 6.1**
+
+## Error Handling
 
 | Situation | Response | Criteria |
 | --- | --- | --- |
@@ -321,11 +395,11 @@ All ranking properties are property-based tests with Hypothesis (D-37), as the n
 | Any change to a `closed` Room | 409 `ROOM_CLOSED`, which takes precedence | 5.9 |
 | Ranked Movie without stored details | Movie ID, rank and "Movie details are temporarily unavailable" | 6.2 |
 
-## 8. Testing Strategy
+## Testing Strategy
 
 | Level | Scope | Notes |
 | --- | --- | --- |
-| Unit, property-based (Hypothesis) | `ranking.group`, `CandidatePoolBuilder` | Properties 1–11. The examples in §4 are fixed cases; their numbers are the expected values. |
+| Unit, property-based (Hypothesis) | `ranking.group`, `CandidatePoolBuilder` | Properties 1–11. The examples in "Worked examples" are fixed cases; their numbers are the expected values. |
 | Integration (FastAPI test client, temporary SQLite, `FakeProvider`) | Every criterion of Requirements 1, 3, 4, 5 and 6 | One named test per criterion. Properties 13–15. |
 | Stateful tests (Hypothesis) | Random sequences of vote, change, close, select and account deletion | Properties 12 and 14, and frozen counts |
 | Concurrency | Two parallel Vote requests from one Participant | 4.9 |
@@ -335,7 +409,7 @@ All ranking properties are property-based tests with Hypothesis (D-37), as the n
 | Security | One negative test per Host-only and Participant-only endpoint | 7.4 |
 | Accessibility | axe checks on voting screens, plus a manual keyboard pass | 7.5, 7.6 |
 
-## 9. Sequence diagrams and data flows
+## Sequence diagrams and data flows
 
 Each diagram is shown as its PNG export, followed by its editable PlantUML source.
 
@@ -353,7 +427,7 @@ Source: `docs/diagrams/seq-close-tie.puml`.
 
 #[[file:docs/diagrams/seq-close-tie.puml]]
 
-## 10. Architectural trade-offs
+## Architectural trade-offs
 
 | Decision | Chosen | Alternative | Why |
 | --- | --- | --- | --- |
@@ -365,25 +439,25 @@ Source: `docs/diagrams/seq-close-tie.puml`.
 | Recommendation lifetime | Computed once at start and stored | Recompute on every view | Votes need a stable target (4.4). Closing and outages need no provider (5.10, 6.1). |
 | Start concurrency | Warm the cache without a lock, then rank under the lock with one path and no retry loop (D-44) | All network calls inside the write lock; or a version check with retries | Usually keeps the lock short. Uses the preferences read under the lock. Simpler than retrying. |
 
-## 11. Requirements traceability
+## Requirements traceability
 
 | Requirement | Design elements | Properties | Main test levels |
 | --- | --- | --- | --- |
 | 1. Start voting | `GroupRecommendationService` §3.4, §9.1 | 11, 14 | integration, end-to-end |
-| 2. Ranking properties | `ranking.group` §3.3, `CandidatePoolBuilder` §3.2, examples §4 | 1–11 | unit (PBT) |
+| 2. Ranking properties | `ranking.group` §3.3, `CandidatePoolBuilder` §3.2, examples "Worked examples" | 1–11 | unit (PBT) |
 | 3. Show the Group Recommendation | Room view `voting` section §3.1, `ranked_movies` | 6 | integration, component |
 | 4. Vote | `VotingService` §3.5, `votes` | 12, 14 | integration, stateful, concurrency |
-| 5. Close and choose | `VotingService` §3.5, `rooms` columns §5, §9.2 | 13, 14, 15 | integration, stateful, end-to-end |
-| 6. Provider failures after start | Stored recommendation, `movies` details §5 | 15 | integration |
-| 7. Non-functional | §8 performance, security, accessibility | 10 | performance, security, accessibility |
+| 5. Close and choose | `VotingService` §3.5, `rooms` columns "Data Models", §9.2 | 13, 14, 15 | integration, stateful, end-to-end |
+| 6. Provider failures after start | Stored recommendation, `movies` details "Data Models" | 15 | integration |
+| 7. Non-functional | "Testing Strategy" performance, security, accessibility | 10 | performance, security, accessibility |
 
-## 12. Risks
+## Risks
 
 Likelihood and impact are the team's estimates (Low, Medium, High). Each risk names how the design reduces it and how the team will notice it.
 
 | Risk | Likelihood | Impact | Mitigation in this design | Early signal |
 | --- | --- | --- | --- | --- |
-| The group formula produces results the group feels are unfair | Medium | Medium | Mean plus minimum (D-23), session priority (§4.4), the worked examples in §4 as fixed tests, and bracketed weights that change only through `docs/DECISIONS.md` | Team Rooms during the beta; Properties 1, 8 and 9 |
+| The group formula produces results the group feels are unfair | Medium | Medium | Mean plus minimum (D-23), session priority (§4.4), the worked examples in "Worked examples" as fixed tests, and bracketed weights that change only through `docs/DECISIONS.md` | Team Rooms during the beta; Properties 1, 8 and 9 |
 | Starting voting is slow with [8] Participants because of provider calls | Medium | Medium | Lists fetched once and cached for [24] hours, before the write lock (D-44); the pool is capped at [100]; ranking is pure and in memory | Ranking benchmark for 7.1 and the start-voting timing in the end-to-end test |
 | A list fetched inside the write lock blocks other writers (D-44) | Low | Medium | Only when a preference changed after the cache was warmed; rule 10 limits the wait to [5] seconds per try with at most [2] retries | Logged count of fetches inside the lock |
 | Niche Session Preferences give an empty or very small candidate pool | Low | Medium | Fallback from recommendations to similar to genre lists (§3.2); fewer than [5] Ranked Movies allowed (2.8); 409 `NO_CANDIDATES` keeps the Room open | Integration tests for 1.6 and 2.8 |
