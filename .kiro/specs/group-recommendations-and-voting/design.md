@@ -329,7 +329,7 @@ For any inputs, every `Sess`, `u` and `G` lies in [0, 1].
 
 For any initialized Participant and candidates a and b with `Sess(a) − Sess(b) > 3/7`, `u(a) > u(b)`.
 
-**Validates: Requirements 2.3** (also D-22)
+**Validates: Requirements 2.2, 2.3** (also D-22)
 
 ### Property 9: Fairness (PBT)
 
