@@ -17,7 +17,7 @@ Every feature goes: requirements (EARS, with acceptance criteria) -> design -> t
 - Ask for human approval before dependency changes, schema migrations, deletions, and anything touching secrets.
 
 ## Git and collaboration
-- `main` is always runnable. Work on short-lived feature branches named `feature/<spec-name>-<short-desc>`; merge via pull request with at least one teammate review.
+- `main` is always runnable. Work on short-lived feature branches named `feature/<spec-name>-<short-desc>`; merge via pull request. A teammate's approval is optional (D-57), but the author checks the full diff before merging, including everything the AI wrote.
 - Commit messages: imperative, concise, reference the requirement or task ID.
 - Track tasks, bugs, and milestones in a shared tracker. Proposed: GitHub Issues and a GitHub Project on the team repository, because the GitHub MCP server below can then use them (D-51). Until the team decides, the tracker stays Open. Team communication and shared documents live in one chat workspace (Slack, Discord, or WhatsApp; Open).
 - Issues and pull requests cite requirement IDs (`<spec folder> N.M`) and decision IDs (`D-n`), so that tasks, defects and code stay traceable to the specs.
@@ -34,5 +34,5 @@ Every feature goes: requirements (EARS, with acceptance criteria) -> design -> t
 - **Hooks**: on file save, run lint/type-check for the changed language; optionally a hook that checks new requirements have matching tests.
 
 ## Definition of done (per task)
-- **Implementation task:** code merged via a reviewed PR, lint and type checks clean, tests for its acceptance criteria passing and the `task-done-check` Skill run on it without `FAIL` and with no criterion marked `DOES NOT COVER` (criteria it reports as deferred stay open for the later task), docs and diagrams updated if affected, no secrets committed.
-- **Documentation-only task** (steering, specs, diagrams, README): merged via a reviewed PR, internal file references resolve, consistent with the other steering files, no secrets or personal data. Application tests are not required while no application code exists.
+- **Implementation task:** code merged via a PR whose author checked the full diff, lint and type checks clean, tests for its acceptance criteria passing and the `task-done-check` Skill run on it without `FAIL` and with no criterion marked `DOES NOT COVER` (criteria it reports as deferred stay open for the later task), docs and diagrams updated if affected, no secrets committed.
+- **Documentation-only task** (steering, specs, diagrams, README): merged via a PR whose author checked the full diff, internal file references resolve, consistent with the other steering files, no secrets or personal data. Application tests are not required while no application code exists.
