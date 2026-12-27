@@ -12,6 +12,7 @@ moviematch/
 │   ├── steering/        # persistent context (this folder)
 │   ├── specs/<feature>/ # requirements.md, design.md, tasks.md per feature
 │   ├── hooks/           # workflow automation
+│   ├── skills/<skill>/  # SKILL.md with its scripts/ and references/
 │   └── settings/        # mcp.json (no secrets)
 ├── backend/
 │   ├── app/

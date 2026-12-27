@@ -249,3 +249,4 @@ Thumbs.db
 !.kiro/hooks/**
 !docs/
 !docs/**
+.kiro/skills/**/__pycache__/
