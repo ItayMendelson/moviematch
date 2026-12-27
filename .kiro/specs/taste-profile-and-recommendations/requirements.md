@@ -1,4 +1,6 @@
-# Requirements: Taste Profile and Personal Recommendations
+# Requirements Document
+
+Feature: Taste Profile and Personal Recommendations
 
 Spec folder: `taste-profile-and-recommendations`. Cite criteria as `taste-profile-and-recommendations N.M`.
 
@@ -37,12 +39,15 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 
 ---
 
-## Requirement 1: Register an account (Must)
-**User story:** As a new visitor, I want to create an account, so that my Ratings are saved across visits.
+## Requirements
+
+### Requirement 1: Register an account (Must)
+**User Story:** As a new visitor, I want to create an account, so that my Ratings are saved across visits.
 
 **Use case:** none. Account handling is left out of the use case diagram on purpose (`diagrams.md`).
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 1.1 [E] WHEN a visitor submits a display name, an email address and a password that all pass validation THE system SHALL create a Registered User and sign them in.
 - 1.2 [U] THE system SHALL accept a display name of 1 to 40 characters.
 - 1.3 [U] THE system SHALL store only a salted hash of the password, created with argon2id or bcrypt, and SHALL NOT store or log the plain password (security-privacy.md).
@@ -53,12 +58,13 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - 1.8 [U] THE system SHALL accept an email address only if it is syntactically valid.
 - 1.9 [U] THE system SHALL accept a password only if it has at least [8] characters.
 
-## Requirement 2: Sign in and sign out (Must)
-**User story:** As a Registered User, I want to sign in and out, so that only I can use my account.
+### Requirement 2: Sign in and sign out (Must)
+**User Story:** As a Registered User, I want to sign in and out, so that only I can use my account.
 
 **Use case:** none. Account handling is left out of the use case diagram on purpose (`diagrams.md`).
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 2.1 [E] WHEN a Registered User submits a correct email and password THE system SHALL start a Session and set it in a cookie with `httpOnly` and `SameSite=Lax`.
 - 2.2 [E] WHEN a signed-in user signs out THE system SHALL end the Session so the cookie no longer grants access.
 - 2.3 [W] IF the email is unknown or the password is wrong THEN THE system SHALL respond with status 401 and code `INVALID_CREDENTIALS`, using the same message for both cases.
@@ -67,12 +73,13 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - 2.6 [U] THE system SHALL end every Session at sign-out or [7] days after it started, whichever comes first.
 - 2.7 [W] IF a request carries a Session that started more than [7] days ago THEN THE system SHALL respond with status 401 and code `NOT_SIGNED_IN`.
 
-## Requirement 3: Delete an account (Should)
-**User story:** As a Registered User, I want to delete my account, so that my data is removed.
+### Requirement 3: Delete an account (Should)
+**User Story:** As a Registered User, I want to delete my account, so that my data is removed.
 
 **Use case:** none. Account handling is left out of the use case diagram on purpose (`diagrams.md`).
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 3.1 [E] WHEN a signed-in user confirms account deletion THE system SHALL delete the user's profile, Taste Profile and all Ratings and end all of their Sessions.
 - 3.2 [W] IF a sign-in uses the email of a deleted account THEN THE system SHALL respond with status 401 and code `INVALID_CREDENTIALS`.
 - 3.3 [W] IF deletion is requested without a deletion confirmation THEN THE system SHALL NOT delete anything and SHALL respond with status 400 and code `CONFIRMATION_REQUIRED`.
@@ -82,22 +89,24 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - 3.7 [E] WHEN the deleted account is the Host of a Room in state `closed` THE system SHALL keep the Room, its Selected Movie and Group Recommendation until it expires (`movie-night-rooms` 5.1), and SHALL show the Host as "Deleted user".
 - 3.8 [E] WHEN a visitor registers with the email of a deleted account THE system SHALL create a new Registered User as defined in 1.1.
 
-## Requirement 4: Show a privacy notice before the first Rating (Should)
-**User story:** As a Registered User, I want to know how my Ratings are used, so that I can decide to continue.
+### Requirement 4: Show a privacy notice before the first Rating (Should)
+**User Story:** As a Registered User, I want to know how my Ratings are used, so that I can decide to continue.
 
 **Use case:** Rate Movies
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 4.1 [S] WHILE a Registered User has not acknowledged the privacy notice THE system SHALL show the notice before accepting that user's first Rating.
 - 4.2 [W] IF a Rating is submitted before the notice is acknowledged THEN THE system SHALL reject it with status 409 and code `NOTICE_NOT_ACKNOWLEDGED`.
 - 4.3 [U] THE system SHALL state in the notice that Ratings are private to the user, are deleted with the account, and are never shown to other Participants.
 
-## Requirement 5: Onboarding (Must)
-**User story:** As a Registered User, I want to rate a first set of Movies by swiping, so that the system learns my taste quickly.
+### Requirement 5: Onboarding (Must)
+**User Story:** As a Registered User, I want to rate a first set of Movies by swiping, so that the system learns my taste quickly.
 
 **Use case:** Rate Movies
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 5.1 [E] WHEN a Registered User whose Taste Profile is not initialized opens the app after sign-in THE system SHALL start Onboarding, or resume it, showing Movies one at a time with title, year, poster and genres, continuing from the Movies not yet shown to that user, in Onboarding rounds of [20] Movies.
 - 5.2 [U] THE system SHALL offer, for every Movie shown for rating, the four options `love`, `like`, `dislike` and `skip`, and SHALL label `skip` "Haven't watched".
 - 5.3 [U] THE system SHALL allow every rating option to be chosen with an on-screen button that is operable with the keyboard.
@@ -108,12 +117,13 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - 5.8 [W] IF the Movie Data Provider cannot supply Onboarding Movies THEN THE system SHALL respond with status 503 and code `PROVIDER_UNAVAILABLE` and show a retry option (see Requirement 10).
 - 5.9 [O] WHERE the device supports touch input, THE system SHALL accept swipe gestures for rating, one direction for each of `love`, `like`, `dislike` and `skip`.
 
-## Requirement 6: Rate a Movie, now and later (Must)
-**User story:** As a Registered User, I want to rate Movies at any time and change my mind, so that my recommendations stay current.
+### Requirement 6: Rate a Movie, now and later (Must)
+**User Story:** As a Registered User, I want to rate Movies at any time and change my mind, so that my recommendations stay current.
 
 **Use case:** Rate Movies
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 6.1 [E] WHEN a signed-in Registered User submits a Rating of `love`, `like`, `dislike` or `skip` for a Movie THE system SHALL store it for that user and Movie.
 - 6.2 [E] WHEN a Registered User submits a Rating for a Movie already rated by them THE system SHALL replace the earlier value and keep exactly one Rating for that pair.
 - 6.3 [U] THE system SHALL treat `skip` as "no opinion" (BR-3): a `skip` SHALL NOT lower any Movie's score, SHALL NOT count as a `dislike` and SHALL NOT count toward initialization.
@@ -123,24 +133,26 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - 6.7 [W] IF the Rating request is sent without a Session THEN THE system SHALL respond with status 401 and code `NOT_SIGNED_IN`.
 - 6.8 [W] IF the Movie ID is unknown to the Movie Data Provider THEN THE system SHALL reject the Rating with status 404 and code `MOVIE_NOT_FOUND` and SHALL NOT store it.
 
-## Requirement 7: Taste Profile initialization (Must)
-**User story:** As a Registered User, I want the system to tell me when it knows enough about my taste, so that I know when recommendations will appear.
+### Requirement 7: Taste Profile initialization (Must)
+**User Story:** As a Registered User, I want the system to tell me when it knows enough about my taste, so that I know when recommendations will appear.
 
 **Use case:** Rate Movies, Get Personal Recommendations
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 7.1 [U] THE system SHALL derive a user's Taste Profile only from that user's Ratings other than `skip` (BR-3, BR-4).
 - 7.2 [E] WHEN a user's count of Ratings other than `skip` reaches [10] (BR-11) THE system SHALL mark the Taste Profile as initialized.
 - 7.3 [X] WHILE a Taste Profile is initialized WHEN the user adds, changes or replaces a Rating THE system SHALL update the profile so that the next Personal Recommendation request reflects it.
 - 7.4 [E] WHEN a user changes a Rating so that fewer than [10] Ratings other than `skip` remain THE system SHALL mark the Taste Profile as not initialized.
 - 7.5 [U] THE system SHALL treat a Taste Profile that is not initialized as absent when other features use it (BR-7).
 
-## Requirement 8: Personal Recommendations (Must)
-**User story:** As a Registered User, I want recommendations based on my Ratings, so that I find a movie faster.
+### Requirement 8: Personal Recommendations (Must)
+**User Story:** As a Registered User, I want recommendations based on my Ratings, so that I find a movie faster.
 
 **Use case:** Get Personal Recommendations
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 8.1 [E] WHEN a Registered User with an initialized Taste Profile requests Personal Recommendations THE system SHALL return up to [10] Eligible Movies ordered by score, highest first.
 - 8.2 [U] THE system SHALL NOT include in Personal Recommendations any Movie the user rated `love`, `like` or `dislike`. BR-17 requires this for `dislike`; D-14 extends it to `love` and `like`.
 - 8.3 [U] THE system SHALL return, for the same Ratings and the same candidate Movies, the same recommendations in the same order.
@@ -151,35 +163,40 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - 8.8 [W] IF the Movie Data Provider times out, is rate limited or returns an error THEN THE system SHALL respond with status 503 and code `PROVIDER_UNAVAILABLE` and SHALL NOT return an empty list as if it were a result.
 - 8.9 [U] THE system SHALL treat a Movie the user rated `skip` as an Eligible Movie, and the `skip` SHALL NOT exclude it or lower its score (BR-3).
 
-## Requirement 9: Ratings and Taste Profile are private (Must)
-**User story:** As a Registered User, I want my Ratings to stay private, so that nobody learns my taste without my consent.
+### Requirement 9: Ratings and Taste Profile are private (Must)
+**User Story:** As a Registered User, I want my Ratings to stay private, so that nobody learns my taste without my consent.
 
 **Use case:** Rate Movies, Get Personal Recommendations
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 9.1 [U] THE system SHALL return a user's Ratings and Taste Profile only to that user (BR-18).
 - 9.2 [W] IF a user requests another user's Ratings or Taste Profile THEN THE system SHALL respond with status 403 and code `FORBIDDEN`.
 - 9.3 [W] IF a Guest requests any Rating or Taste Profile THEN THE system SHALL respond with status 403 and code `GUEST_NOT_ALLOWED`.
 - 9.4 [U] THE system SHALL write no Rating, password, Session token or email address to logs, which use opaque IDs only. An automated test SHALL find zero occurrences of the test user's email, password and Rating values in log output.
 - 9.5 [W] IF an unsigned request asks for any Rating or Taste Profile THEN THE system SHALL respond with status 401 and code `NOT_SIGNED_IN`.
 
-## Requirement 10: Movie Data Provider failures (Should)
-**User story:** As a user, I want a clear message when movie data is unavailable, so that I know to try again and what still works.
+### Requirement 10: Movie Data Provider failures (Should)
+**User Story:** As a user, I want a clear message when movie data is unavailable, so that I know to try again and what still works.
 
 **Use case:** Rate Movies, Get Personal Recommendations
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 10.1 [U] THE system SHALL apply the provider timeout and retry limits in `movie-data-api.md` (integration rule 10) to every call to the Movie Data Provider.
 - 10.2 [W] IF a Movie Data Provider call is still failing after the limits in 10.1, receives HTTP 429, or returns an unreadable response THEN THE system SHALL respond with status 503 and code `PROVIDER_UNAVAILABLE` and the message "Movie data is temporarily unavailable. Please try again."
 - 10.3 [X] WHILE the Movie Data Provider is unavailable WHEN a user registers, signs in, signs out or deletes an account THE system SHALL complete the request successfully with the same response as when the Movie Data Provider is available.
 - 10.4 [W] IF the Movie Data Provider returns a Movie without a required field THEN THE system SHALL skip that Movie and SHALL NOT fail the whole response.
 
-## Requirement 11: Non-functional requirements (Should)
-**User story:** As a Registered User, I want the app to be fast, secure and usable by everyone, so that rating feels effortless.
+### Requirement 11: Non-functional requirements (Should)
+**User Story:** As a Registered User, I want the app to be fast, secure and usable by everyone, so that rating feels effortless.
 
 **Use case:** Rate Movies, Get Personal Recommendations
 
-**Acceptance criteria** (all performance measurements use the reference environment in `testing-approach.md`; every criterion of this spec maps to at least one automated test, as required there)
+#### Acceptance Criteria
+
+(all performance measurements use the reference environment in `testing-approach.md`; every criterion of this spec maps to at least one automated test, as required there)
+
 - 11.1 Performance. [U] THE system SHALL respond to 95% of Rating and Personal Recommendation requests in under 300 ms, with [20] concurrent users sending requests for 60 seconds and 10,000 stored Ratings.
 - 11.2 Security. [U] THE system SHALL set every Session cookie with `httpOnly` and `SameSite=Lax`, and SHALL accept cross-origin requests only from the configured frontend origin.
 - 11.3 Security. [U] THE system SHALL send the Movie Data Provider API key only from the backend. An automated test SHALL find the key value in no response body or header sent to the browser.
@@ -189,12 +206,13 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - 11.7 Language. [U] THE system SHALL show all user interface text in English only (D-11).
 - 11.8 Usability. [U] THE system SHALL offer a dark theme and a light theme on every screen, SHALL start in the theme of the device's color-scheme setting until the user chooses one, and SHALL keep the user's choice on that device (D-55).
 
-## Requirement 12: Rating history (Could)
-**User story:** As a Registered User, I want to see my past Ratings and change one, so that my Taste Profile stays accurate.
+### Requirement 12: Rating history (Could)
+**User Story:** As a Registered User, I want to see my past Ratings and change one, so that my Taste Profile stays accurate.
 
 **Use case:** Rate Movies
 
-**Acceptance criteria**
+#### Acceptance Criteria
+
 - 12.1 [E] WHEN a signed-in Registered User opens the Rating history THE system SHALL list that user's Ratings, newest first, [20] per page, with title, year and Rating value.
 - 12.2 [E] WHEN the user chooses a new value for a listed Movie THE system SHALL replace the earlier Rating as defined in 6.2.
 - 12.3 [W] IF the user has no Ratings THEN THE system SHALL show an empty list with the message "You have not rated any Movies yet."
