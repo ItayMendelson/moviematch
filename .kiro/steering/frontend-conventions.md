@@ -119,7 +119,7 @@ Only these tokens change. Seat red, on-CTA white, Blush, Exit green fills, the h
 | **Onboarding progress** | A film strip of [10] cells, filled with `--color-accent`, plus the text "6 of 10 Ratings". `role="img"` with the same text as its accessible name. | `taste-profile-and-recommendations` 5.4 |
 | **Room Code letter board** | Six `--color-letterboard` tiles in Big Shoulders 900 on a `#0D0F13` board. Decorative (`aria-hidden`); the code is also given as text and in the "Copy Room Code" button. | `movie-night-rooms` 4.1 |
 | **Participant status chips** | Text first: "Preference submitted", "Waiting", "Voted", "Host", "Guest". Success chips are filled `--color-success` with a check icon. | `movie-night-rooms` 4.1, 4.2 |
-| **Ranked Movie card** | Rank in Big Shoulders, poster, title, year and genres, "Match score NN" and the Vote count as text. The current Vote has a 2 px `--color-accent` border, `aria-pressed="true"` and the tag "Your Vote". | `group-recommendations-and-voting` 3.1, 4.10, 7.6 |
+| **Ranked Movie card** | Rank in Big Shoulders, poster, title, year and genres, "Match score NN" and the Vote count as text, as two values with a gap between them and no separator character. The current Vote has a 2 px `--color-accent` border, `aria-pressed="true"` and the tag "Your Vote". | `group-recommendations-and-voting` 3.1, 4.10, 7.6 |
 | **Selected Movie ticket** | A `--color-letterboard` ticket with the poster, title, Vote count and Room Code. | `group-recommendations-and-voting` 5.8 |
 | **State card** | One card for error, empty and loading states, with one next step (for example "Try again" on 503). | `taste-profile-and-recommendations` 5.8, 8.8 |
 

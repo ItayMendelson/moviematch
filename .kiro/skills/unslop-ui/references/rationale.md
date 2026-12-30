@@ -5,7 +5,7 @@ recommendations, Rooms, preferences and voting. Each one needs the same steps: r
 look at the result, fix what is wrong.
 
 **Why a skill and not only steering.** Steering says what our UI looks like, and Kiro loads it
-whenever a frontend file is open. This skill is a procedure with a clear end, needed only when a screen
+for `.ts`, `.tsx` and `.css` files in `frontend/`. This skill is a procedure with a clear end, needed only when a screen
 is built or reviewed. Colors, fonts and sizes stay in `frontend-conventions.md`, so there is one place
 to change them.
 

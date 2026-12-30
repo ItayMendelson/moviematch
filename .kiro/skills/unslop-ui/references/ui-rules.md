@@ -70,7 +70,8 @@ These rules say how to use them well.
 
 - Never open a dialog from a dialog.
 - If a row opens something, the full row is clickable and shows it on hover.
-- One loading state per page, shaped like the content that replaces it.
+- One loading state per page: the State card, or a spinner inside a button, as steering defines. It keeps
+  the space of the content that replaces it, so nothing jumps.
 - Polling is invisible. A refresh never shows the loading state again, moves the scroll position,
   steals focus or reorders what someone is about to tap.
 - No toast when the result is already visible. "Copy Room Code" changes its own label to "Copied".
