@@ -25,15 +25,20 @@ CPB -> MC : recommendations, similar, genre lists (cached 24 h)
 alt provider unavailable
   MC --> CPB : ProviderUnavailable
   GRS --> H : 503 PROVIDER_UNAVAILABLE (Room stays collecting)
-else lists cached
+else lists fetched
   GRS -> DB : BEGIN IMMEDIATE; re-read Room and preferences; re-run checks
-  GRS -> CPB : build pool from cache (fetch a missing list inside the lock)
-  GRS -> RK : rank_group(pool, participants)
-  alt empty pool
-    GRS --> H : 409 NO_CANDIDATES (Room stays collecting)
-  else ranked
-    GRS -> DB : store Ranked Movies; state = voting; version + 1; COMMIT
-    GRS --> H : 200 {voting}
+  alt a needed list is missing
+    GRS -> DB : ROLLBACK; repeat from the fetch (at most 3 attempts)
+    GRS --> H : after the 3rd attempt: 503 PROVIDER_UNAVAILABLE (Room stays collecting)
+  else all lists cached
+    GRS -> CPB : build pool from cache (no provider call)
+    GRS -> RK : rank_group(pool, participants)
+    alt empty pool
+      GRS --> H : 409 NO_CANDIDATES (Room stays collecting)
+    else ranked
+      GRS -> DB : store Ranked Movies; state = voting; version + 1; COMMIT
+      GRS --> H : 200 {voting}
+    end
   end
 end
 @enduml

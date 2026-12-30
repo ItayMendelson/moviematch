@@ -1,6 +1,6 @@
 # Design: Movie Night Rooms
 
-Spec folder: `movie-night-rooms`. Baseline: `requirements.md` on `main` at commit `b91de7d`. Criteria are cited as `movie-night-rooms N.M`, or `N.M` inside this file.
+Spec folder: `movie-night-rooms`. Baseline: `requirements.md` on `main` at commit `b91de7d`, with the accepted changes RC-1 to RC-10 (`docs/REQUIREMENT-CHANGE-PROPOSALS.md`). Criteria are cited as `movie-night-rooms N.M`, or `N.M` inside this file.
 
 Status labels follow `product.md` (Confirmed, Proposed, Open). Decision IDs (D-n) refer to `docs/DECISIONS.md`. Values in [brackets] are tunable.
 
@@ -36,7 +36,7 @@ Only `SessionPreferenceService` (Movie verification), and the shared search and 
 **UI.** The Room screens use the visual identity in `frontend-conventions.md` (D-52):
 - **Room Code display:** the letter board, six tiles in Big Shoulders, with the code also as text and a "Copy Room Code" button. Joining is by Room Code only; there is no share link.
 - **Participant list:** status shown as text labels ("Preference submitted").
-- **Inspiration Movie search:** results in a poster grid with placeholders when a poster is missing (3.13).
+- **Inspiration Movie search:** results in a poster grid with placeholders when a poster is missing (3.13). The search goes through `MovieCatalog`, and the adapter drops Movies marked as adult (3.15, D-40).
 - **One CTA per screen:** "Join Room", "Start voting" (Host) or "Submit Session Preference".
 - **Mockups:** [Join a Room](../../../docs/ui/join.png), [Room view](../../../docs/ui/room.png), [Session Preference](../../../docs/ui/preference.png); navigation in `frontend-conventions.md`, Screens and navigation.
 - **Room lifecycle:** the UML state machine below shows the Room states that the Room, voting and expiry rules move between.
@@ -57,7 +57,7 @@ Source: `docs/diagrams/room-states.puml`.
 | `ActivityTracker` | On every Activity, updates `rooms.last_activity_at` and increments `rooms.version`. Read-only views do neither. | 4.3, 5.1, 5.2 |
 | `RoomMembershipService` | `handle_account_deleted(user_id)`, called by `AccountService` | 5.5 (with `taste-profile-and-recommendations` 3.4, 3.5, 3.7) |
 
-### 3.1 Room Codes (Proposed, D-41)
+### 3.1 Room Codes (D-41)
 
 - **Alphabet:** Crockford Base32 symbols `0123456789ABCDEFGHJKMNPQRSTVWXYZ` (32 symbols, no I, L, O or U).
 - **Generation:** 6 characters, each chosen with Python's `secrets.choice`. That gives 32⁶ = 2³⁰ codes, which is exactly 30 bits (7.4).
@@ -98,7 +98,7 @@ The schema accepts a list of any length and both keys together, so that the serv
 
 `voting` is defined in `group-recommendations-and-voting/design.md` (Group Recommendation, Vote counts, Selected Movie, tied Ranked Movies). The response never includes Ratings, Taste Profiles or Taste Profile status (4.2, BR-18). Inspiration Movies are returned with title, year and poster URL from `movies`, with a placeholder flag when there is no poster (3.13).
 
-**Polling (Proposed, D-36).** The client calls `GET /api/rooms/{code}` every [2] seconds while the Room screen is open. It re-renders when `version` changes. A change is therefore visible within about [2] seconds plus request time, which is under the [5] seconds in 4.3 and 7.2.
+**Polling (D-36).** The client calls `GET /api/rooms/{code}` every [2] seconds while the Room screen is open. It re-renders when `version` changes. A change is therefore visible within about [2] seconds plus request time, which is under the [5] seconds in 4.3 and 7.2.
 
 ### 3.3 Join flow
 
@@ -130,7 +130,7 @@ Steps 6 and 7 are both state codes. When both apply, the design returns `ROOM_NO
    - both Movies and a genre (3.5);
    - the same Movie twice (3.7);
    - a genre not on the Allowed genre list (3.6). The list is the stored `genres` table, so the last successfully loaded list is used during an outage (6.3). If no list has ever been loaded, the answer is 503 `PROVIDER_UNAVAILABLE`.
-6. Inspiration Movies are **verified with a provider call on every submission** (Proposed, D-42), through `MovieCatalog.get_movie` with the cache bypassed. The adapter's timeout and retry limits (`movie-data-api.md` rule 10) apply to this call as to every provider call (6.4):
+6. Inspiration Movies are **verified with a provider call on every submission** (D-42), through `MovieCatalog.get_movie` with the cache bypassed. The adapter's timeout and retry limits (`movie-data-api.md` rule 10) apply to this call as to every provider call (6.4):
    - an unknown ID gives 404 `MOVIE_NOT_FOUND` (3.8);
    - a provider failure gives 503 `PROVIDER_UNAVAILABLE`, and the earlier Session Preference stays unchanged (6.5).
 7. In one transaction: replace the earlier Session Preference (3.9), upsert the Movies into `movies` so Room views need no provider (6.2), and record the Activity.
@@ -279,7 +279,7 @@ For any test run, log output contains no test Guest name or token.
 | Create, join or view during an outage | Not affected; no provider call on these paths | 6.2 |
 | Inspiration Movies during an outage | 503 `PROVIDER_UNAVAILABLE`; earlier Session Preference kept | 6.5 |
 
-**Genre list caching (interpretation, F-27).** `GET /api/genres` serves the stored list while it is fresh ([24] hours) without calling the provider. When it is stale or missing, the endpoint calls the provider, and a failure gives 503 (6.1). Submissions still accept genres from the last loaded list (6.3).
+**Genre list caching (6.1, 6.3).** `GET /api/genres` serves the stored list while it is fresh ([24] hours) without calling the provider. When it is stale or missing, the endpoint calls the provider, and a failure gives 503 (6.1). Submissions still accept genres from the last loaded list (6.3).
 
 ## Testing Strategy
 
@@ -290,7 +290,7 @@ For any test run, log output contains no test Guest name or token.
 | State-sequence tests (Hypothesis stateful testing) | Random sequences of create, join, submit, delete account, expire | Properties 4, 5, 13 |
 | Frontend component (Vitest) | Join form, Guest notice, Session Preference picker (choosing one option clears the other, 2-Movie limit shown), Room view states | 2.3, 2.10, 3.13, `frontend-conventions.md` |
 | End-to-end (Playwright, `FakeProvider`) | Journey 2: create Room, share code, Guest joins in a second browser context, both submit preferences, both see each other within [5] s | 1–4 |
-| Timeliness and performance | `httpx` script: [20] polling clients for 60 s, 100 observed changes, Rooms of [8] Participants, in the reference environment (D-17 Proposed) | 7.1, 7.2 |
+| Timeliness and performance | `httpx` script: [20] polling clients for 60 s, 100 observed changes, Rooms of [8] Participants, in the reference environment (D-17) | 7.1, 7.2 |
 | Security | One negative test per Host-only and Participant-only endpoint | 7.3 |
 | Accessibility | axe checks on every Room screen, plus a manual keyboard pass | 7.6 |
 | Logs | Log capture, with assertions on the Guest name and token | 7.5 |

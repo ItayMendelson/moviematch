@@ -2,7 +2,7 @@
 
 ## Overview
 
-Preliminary task plan for the Design milestone (D-54). Waves and cross-spec dependencies are in `docs/TASK-PLAN.md`. Criteria are cited as `N.M` of this spec's `requirements.md`; properties as P1–P15 of `design.md` "Correctness Properties". Tasks marked `*` are optional.
+Task plan of this spec (D-54). Waves and cross-spec dependencies are in `docs/TASK-PLAN.md`. Criteria are cited as `N.M` of this spec's `requirements.md`; properties as P1–P15 of `design.md` "Correctness Properties". Tasks marked `*` are optional.
 
 This spec builds on `movie-night-rooms` (Rooms, `RoomGuard`, Session Preferences) and on `TasteProfileService` from `taste-profile-and-recommendations`. Kiro does not load other specs automatically, so the needed context is referenced here:
 #[[file:.kiro/specs/movie-night-rooms/design.md]]
@@ -30,22 +30,22 @@ This spec builds on `movie-night-rooms` (Rooms, `RoomGuard`, Session Preferences
 - [ ] 3. Implement `CandidatePoolBuilder`
   - Per-Participant queues, round-robin in Participant-ID order, capped at [100], the Room's Inspiration Movies excluded (D-25, D-26); lists through `MovieCatalog`; property test P11
   - Wave W3. Depends on: `taste-profile-and-recommendations` 3.2, `movie-night-rooms` 4.1
-  - _Requirements: 1.6, 1.7, 2.2, 7.1_
+  - _Requirements: 1.6, 1.7, 2.2, 2.12, 2.13, 7.1_
 
 - [ ] 4. Implement starting voting
-  - [ ] 4.1 Implement `GroupRecommendationService.start_voting` with the two-phase start of `design.md` §3.4 (warm the cache, then rank under `BEGIN IMMEDIATE`), storing the Ranked Movies and moving the Room to `voting` (sequence `seq-start-voting.puml`)
+  - [ ] 4.1 Implement `GroupRecommendationService.start_voting` with the two-phase start of `design.md` §3.4 (warm the cache, then rank under `BEGIN IMMEDIATE`; no provider call while the lock is held), storing the Ranked Movies and moving the Room to `voting` (sequence `seq-start-voting.puml`)
     - Wave W3. Depends on: 1, 2.1, 3, `taste-profile-and-recommendations` 8.1
-    - _Requirements: 1.1–1.9, 2.1_
+    - _Requirements: 1.1–1.10, 2.1_
   - [ ] 4.2 Add the `voting` section to the Room view: rank, Match score, title, year, poster, Vote counts, who voted, the caller's Vote
     - Wave W3. Depends on: 4.1, `movie-night-rooms` 5.1
-    - _Requirements: 3.1–3.5, 4.10, 6.2_
+    - _Requirements: 3.1–3.6, 4.10, 6.2_
   - [ ] 4.3 Write integration tests per criterion of Requirement 1, including the 503 path that leaves the Room in `collecting`
     - Wave W3. Depends on: 4.1
     - _Requirements: 1_
 
 - [ ] 5. Implement voting, closing and the tie choice
   - [ ] 5.1 Implement `VotingService.vote` (one changeable Vote, `DUPLICATE_VOTE`, last request wins) and its endpoint
-    - Wave W3. Depends on: 1, `movie-night-rooms` 2
+    - Wave W3. Depends on: 4.1 (a Vote needs a stored Group Recommendation), `movie-night-rooms` 2
     - _Requirements: 4.1–4.9, 4.11, 4.12_
   - [ ] 5.2 Implement `close` and `select` (unique winner closes; a tie moves to `awaiting_host_choice` with frozen counts; the Host chooses), with no provider call (sequence `seq-close-tie.puml`)
     - Wave W3. Depends on: 5.1
@@ -55,9 +55,9 @@ This spec builds on `movie-night-rooms` (Rooms, `RoomGuard`, Session Preferences
     - _Requirements: 4, 5, 6.1_
 
 - [ ] 6. Build the voting screens
-  - Group Recommendation and Vote, Tie choice (Host) and waiting message (others), Selected Movie ticket, following the Room state by polling (mockups `docs/ui/vote.png`, `tie-choice.png`, `selected.png`); "Your Vote" as text and `aria-pressed`
+  - The Host's "Start voting" button in the Room view, with the messages for missing preferences and too few Participants; Group Recommendation and Vote, Tie choice (Host) and waiting message (others), Selected Movie ticket, following the Room state by polling (mockups `docs/ui/vote.png`, `tie-choice.png`, `selected.png`); "Your Vote" as text and `aria-pressed`
   - Wave W3. Depends on: 4.2, 5.2, `movie-night-rooms` 5.2
-  - _Requirements: 1.8, 3.1, 3.3, 3.4, 4.10, 5.8, 7.5, 7.6_
+  - _Requirements: 1.1, 1.3, 1.4, 1.8, 3.1, 3.3, 3.4, 3.6, 4.10, 5.8, 7.5, 7.6_
 
 - [ ] 7. Verify the non-functional requirements
   - [ ] 7.1 End-to-end Journey 3 in Playwright: two browsers vote, the Host closes, a tie is resolved, every Participant sees the Selected Movie within [5] s
@@ -85,10 +85,11 @@ The graph below covers only the tasks of this spec. It follows the waves (W0 to 
     { "id": 0, "tasks": ["2.1"] },
     { "id": 1, "tasks": ["2.2", "2.3"] },
     { "id": 2, "tasks": ["1", "3"] },
-    { "id": 3, "tasks": ["4.1", "5.1"] },
-    { "id": 4, "tasks": ["4.2", "4.3", "5.2"] },
-    { "id": 5, "tasks": ["5.3", "6"] },
-    { "id": 6, "tasks": ["7.1", "7.2", "7.3", "7.4"] }
+    { "id": 3, "tasks": ["4.1"] },
+    { "id": 4, "tasks": ["4.2", "4.3", "5.1"] },
+    { "id": 5, "tasks": ["5.2"] },
+    { "id": 6, "tasks": ["5.3", "6"] },
+    { "id": 7, "tasks": ["7.1", "7.2", "7.3", "7.4"] }
   ]
 }
 ```

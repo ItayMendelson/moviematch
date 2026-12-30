@@ -16,15 +16,15 @@ Tests prove that requirements are met. The course credits tests that trace to ac
 
 ## Test levels
 
-| Level | What it covers | Tool (Proposed) |
+| Level | What it covers | Tool |
 | --- | --- | --- |
 | Unit | Ranking functions, business rules, validation. Pure functions with no network or database. | pytest, with Hypothesis for property-based tests (D-37) |
 | Integration | Backend API endpoints with a temporary test database and a mocked Movie Data Provider | pytest + FastAPI test client |
 | Frontend component | Key UI behavior: rating buttons, the voting panel, error states | Vitest + Testing Library |
-| End-to-end | One or two main user journeys in a real browser | Playwright (Proposed, if time allows) |
+| End-to-end | One or two main user journeys in a real browser | Playwright |
 | Accessibility | WCAG 2.1 AA checks on every screen, a manual keyboard pass, and a unit test that recomputes the token contrast table in `frontend-conventions.md` | `@axe-core/playwright` (D-37) |
 
-Tools are proposed together with the stack in `tech.md`, and they change if the stack changes.
+The tools are part of the stack in `tech.md`.
 
 ## What must be tested
 
@@ -48,6 +48,7 @@ Tools are proposed together with the stack in `tech.md`, and they change if the 
 ## Mocking the Movie Data Provider
 
 - **Automated tests never call the real Movie Data Provider.** Real calls make tests slow, flaky, rate-limited and dependent on an API key.
+- **A person checks the real provider by hand.** Before each milestone a team member runs the app once with the real Movie Data Provider. Its output is never pasted into Kiro, prompts, issues or the repository (D-30, `movie-data-api.md` rule 12).
 - Mock at the Movie Data Provider adapter boundary (see `movie-data-api.md`). Unit and integration tests receive MovieMatch `Movie` objects or recorded sample responses.
 - Fixtures are small, hand-made **synthetic** samples in the Movie Data Provider's response shape, with invented titles and IDs, stored under `tests/fixtures/`. Never copy real provider responses, data or images into the repository, because the AI agent reads these files (D-39, `movie-data-api.md` rule 12).
 - Test the adapter's own handling of timeouts, HTTP 429, missing fields and malformed responses with mocked HTTP responses.
@@ -67,7 +68,7 @@ Tools are proposed together with the stack in `tech.md`, and they change if the 
 
 - **Every acceptance criterion in every spec maps to at least one automated test**, named with the spec folder and the criterion number. Specs refer to this rule and do not repeat it.
 ## Performance reference environment
-All performance criteria in the specs are measured in one environment, with the Movie Data Provider mocked: the Docker Compose setup (Proposed, see `tech.md`) on a machine with 4 CPU cores and 8 GB RAM. Each criterion states its own load (for example [20] concurrent users for 60 seconds), the percentile and the number of runs.
+All performance criteria in the specs are measured in one environment, with the Movie Data Provider mocked: the Docker Compose setup (see `tech.md`) on a machine with 4 CPU cores and 8 GB RAM. Each criterion states its own load (for example [20] concurrent users for 60 seconds), the percentile and the number of runs.
 ## Reviewing AI-generated tests
 
 - A team member reviews every AI-generated test before merging.
@@ -76,9 +77,9 @@ All performance criteria in the specs are measured in one environment, with the 
 - Reject tests that only check that the code runs, or that mock the very function under test.
 
 ## Running and reporting
-- **Code changes:** once the relevant implementation and tooling exist, run the code tests, linting and type-checking before each commit: `ruff`, `mypy` and `pytest` (backend), `eslint` and `vitest` (frontend), all Proposed. Tests must pass before a merge to `main`. CI, if added, runs the same commands.
+- **Code changes:** once the relevant implementation and tooling exist, run the code tests, linting and type-checking before each commit: `ruff`, `mypy` and `pytest` (backend), `eslint` and `vitest` (frontend). Tests must pass before a merge to `main`. CI, if added, runs the same commands.
 - **Documentation-only changes** (for example during the Steering milestone) do not require running application tests that do not exist yet. They still need human review (see `workflow.md`).
 - Tests are deterministic: no wall-clock time or randomness without injection.
 - Report real results only. Never claim a test or review that was not run.
 - Each side runs with one documented command, which goes in the README once the stack is set up.
-- Record the test results for the Beta and Final milestones. Track found defects and their fixes in the team's task tool. That tool is still Open; see `workflow.md`.
+- Record the test results for the Beta and Final milestones. Track found defects and their fixes in GitHub Issues (D-51, `workflow.md`).

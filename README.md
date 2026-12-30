@@ -20,14 +20,17 @@ The full scope is in [docs/project-proposal.md](docs/project-proposal.md).
 Out of scope: streaming services, social networking features, custom machine-learning model training.
 
 ## Current status
-**Design milestone.** The repository contains the Kiro steering documents, the requirements, design and preliminary task plan of three feature specs in `.kiro/specs/`, UML diagrams, the UI design and project documentation. No application code has been written yet.
+**Implementation towards the beta (4 Jan 2027).** The repository contains the Kiro steering documents, the requirements, design and task plan of three feature specs in `.kiro/specs/`, two Kiro Skills, UML diagrams, the UI design and project documentation. No application code has been written yet.
 
 ## Technologies
-| Status | Technologies |
+| Part | Technologies |
 | --- | --- |
-| Confirmed | Python (backend and ranking logic), Docker |
-| Proposed, not approved | React + TypeScript (frontend), FastAPI (backend), SQLite, short polling, Docker Compose |
-| Preferred, subject to licensing clarification | TMDB as the Movie Data Provider (see `docs/DECISIONS.md` D-18 and F-22) |
+| Backend and ranking | Python, FastAPI, SQLAlchemy, SQLite |
+| Frontend | React, TypeScript, Vite |
+| Running | Docker, Docker Compose, nginx |
+| Movie data | TMDB (`docs/DECISIONS.md` D-18, D-61) |
+
+This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
 
 Details: [.kiro/steering/tech.md](.kiro/steering/tech.md).
 
@@ -35,7 +38,7 @@ Details: [.kiro/steering/tech.md](.kiro/steering/tech.md).
 - Steering: [product](.kiro/steering/product.md), [tech](.kiro/steering/tech.md), [structure](.kiro/steering/structure.md), [workflow](.kiro/steering/workflow.md), [security and privacy](.kiro/steering/security-privacy.md), [movie data API](.kiro/steering/movie-data-api.md), [testing](.kiro/steering/testing-approach.md), [diagrams](.kiro/steering/diagrams.md), [Python conventions](.kiro/steering/python-conventions.md), [frontend conventions](.kiro/steering/frontend-conventions.md)
 - UML diagrams: [Use Case](docs/diagrams/use-case.png), [Deployment](docs/diagrams/deployment.png), [Domain Class](docs/diagrams/domain-class.png), [Design Class](docs/diagrams/design-class.png), [Room states](docs/diagrams/room-states.png), plus the sequence diagrams of the feature designs. The PlantUML sources (`.puml`) are in the same folder.
 - [UI design: visual identity and screen mockups](docs/ui/README.md)
-- [Preliminary task plan](docs/TASK-PLAN.md) and the `tasks.md` of each spec
+- [Task plan](docs/TASK-PLAN.md) and the `tasks.md` of each spec
 - [Requirements traceability](docs/TRACEABILITY.md)
 - [Decision log](docs/DECISIONS.md)
 - [Third-party components and licenses](docs/THIRD_PARTY.md)
@@ -43,6 +46,12 @@ Details: [.kiro/steering/tech.md](.kiro/steering/tech.md).
 
 ## Prerequisites, installation and running
 **Pending implementation.** The installation, configuration and run instructions will be added once the application and its Docker setup exist.
+
+## Known issues
+None recorded yet: there is no application code. Issues found during the beta are listed here and tracked in GitHub Issues (D-51).
+
+## Remaining work
+Every task in the [task plan](docs/TASK-PLAN.md) is open. This section is updated at the end of each wave.
 
 ## Team
 Team members: to be added by the team.

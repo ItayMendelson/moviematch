@@ -1,6 +1,6 @@
 # Design: Taste Profile and Personal Recommendations
 
-Spec folder: `taste-profile-and-recommendations`. Baseline: `requirements.md` on `main` at commit `b91de7d`. Criteria are cited as `taste-profile-and-recommendations N.M`, or `N.M` inside this file.
+Spec folder: `taste-profile-and-recommendations`. Baseline: `requirements.md` on `main` at commit `b91de7d`, with the accepted changes RC-1 to RC-10 (`docs/REQUIREMENT-CHANGE-PROPOSALS.md`). Criteria are cited as `taste-profile-and-recommendations N.M`, or `N.M` inside this file.
 
 Status labels follow `product.md`: **Confirmed** (approved by the team), **Proposed** (a working default that needs approval), **Open** (undecided). Decision IDs (D-n) refer to `docs/DECISIONS.md`. Values in [brackets] are tunable and change only through `docs/DECISIONS.md`.
 
@@ -27,15 +27,15 @@ Design goals:
 
 ### 2.1 Runtime view (working assumption)
 
-Docker is Confirmed (D-2). The rest follows the Proposed stack in `tech.md` (D-8). The runtime layout is the UML Deployment diagram:
+Docker and the rest of the stack are Confirmed (D-2, D-8, `tech.md`). The runtime layout is the UML Deployment diagram:
 
 ![MovieMatch UML Deployment diagram](../../../docs/diagrams/deployment.png)
 
 Source: `docs/diagrams/deployment.puml`.
 
-- **Same origin (Proposed, D-32).** The frontend container (nginx) serves the UI and forwards `/api/*` to the backend over the internal Docker network. The browser therefore talks to one origin. Cookies work without cross-site settings, and CORS allows only the configured frontend origin (11.2).
-- **One backend worker (Proposed, D-38).** In-memory rate-limit counters and the cleanup loop assume a single process. That is sufficient for the [20] concurrent users in the specs.
-- **Posters (Proposed, D-50).** The browser loads poster images directly from the provider's image server, which `movie-data-api.md` rule 4 allows if the provider's terms permit it. MovieMatch stores no images. The privacy notice and the About screen say that poster images come from the provider, which therefore sees the visitor's IP address (`security-privacy.md`).
+- **Same origin (D-32).** The frontend container (nginx) serves the UI and forwards `/api/*` to the backend over the internal Docker network. The browser therefore talks to one origin. Cookies work without cross-site settings, and CORS allows only the configured frontend origin (11.2).
+- **One backend worker (D-38).** In-memory rate-limit counters and the cleanup loop assume a single process. That is sufficient for the [20] concurrent users in the specs.
+- **Posters (D-50).** The browser loads poster images directly from the provider's image server, which `movie-data-api.md` rule 4 allows if the provider's terms permit it. MovieMatch stores no images. The privacy notice and the About screen say that poster images come from the provider, which therefore sees the visitor's IP address (`security-privacy.md`).
 
 ### 2.2 Shared foundation (in steering)
 
@@ -89,6 +89,7 @@ The UML Design Class diagram (kept in `structure.md`) shows the main backend cla
 - Paths that contain `{user_id}` return 403 `FORBIDDEN` when `user_id` is not the signed-in user (9.2). For Guests, they return 403 `GUEST_CANNOT_RATE` (6.6) or `GUEST_NOT_ALLOWED` (9.3, 12.6).
 - A Rating value outside the four allowed values is accepted by the request schema as a string and rejected by `RatingService` with 400 `INVALID_RATING` (6.5), not `INVALID_INPUT`.
 - Registration and deletion texts (1.4, 4.3), and the empty Rating history message "You have not rated any Movies yet." (12.3), are fixed UI text in the frontend constants module (`frontend-conventions.md`).
+- **Privacy notice text (4.3, 4.4).** The notice says that Ratings are private to the user, are deleted with the account and are never shown to other Participants, and that poster images are loaded from the Movie Data Provider, which receives the user's IP address (D-50). The privacy-notice screen and its test use this text.
 - **Provider attribution (8.5).** The TMDB notice and approved logo are on the About screen, linked from the footer of every screen, including the recommendations screen (`movie-data-api.md` rule 8, RC-7).
 
 ### 3.2 Taste Profile (Confirmed: D-19, R-1)
@@ -138,9 +139,9 @@ Ten non-skip Ratings exist, so the profile is initialized. The `skip` on #11 lea
 1. For each seed s: the provider's recommendation list for s. If it is empty, the provider's similar list. The list used is `L(s)`.
 2. For the user's top [2] genres with `a_g > 0.5` (highest `a_g` first, ties by ascending genre ID): the provider's genre list for that genre.
 3. **No positive seeds and no genre above 0.5:** use page 1 of the provider's popular list instead. This is the only fallback source.
-4. Merge duplicates. Keep only Eligible Movies: remove every Movie the user rated `love`, `like` or `dislike` (8.2, D-14 Proposed). Keep Movies rated `skip` (8.9). Remove Movies without an ID or title (10.4).
+4. Merge duplicates. Keep only Eligible Movies: remove every Movie the user rated `love`, `like` or `dislike` (8.2, D-14). Keep Movies rated `skip` (8.9). Remove Movies without an ID or title (10.4).
 
-Adult titles are excluded explicitly by the adapter (`movie-data-api.md` rule 11), as a proposed default awaiting team approval (D-40). No other content filters are added (D-27).
+Adult titles are excluded explicitly by the adapter (`movie-data-api.md` rule 11; 5.10, 8.10, D-40). No other content filters are added (D-27).
 
 **Score.**
 
@@ -204,11 +205,11 @@ These are relational tables (SQLAlchemy, SQLite), preliminary for implementation
 | `genres` | `id` int, `name`, `fetched_at` | PK `id` |
 | `provider_cache` | `key` (method and parameters), `movie_ids` JSON in provider order, `fetched_at` | PK `key` |
 
-Personal data stored by this spec: display name, email, password hash, Ratings, Shown Movies. Shown Movies count as part of the user's rating activity for the schema check in 11.6, which the team should confirm (F-30). No IP address, birth date or location is stored. Rate-limit counters live only in memory.
+Personal data stored by this spec: display name, email, password hash, Ratings, Shown Movies. The schema check in 11.6 allows exactly these and Room activity. No IP address, birth date or location is stored. Rate-limit counters live only in memory.
 
 ## Correctness Properties
 
-Each property is a universally quantified statement, verified with an automated test. Properties marked **PBT** use property-based tests (Hypothesis, Proposed: D-37).
+Each property is a universally quantified statement, verified with an automated test. Properties marked **PBT** use property-based tests (Hypothesis, D-37).
 
 ### Property 1: Skip invariance (PBT)
 
@@ -301,7 +302,7 @@ The frontend shows loading, empty and error states on every screen, with a retry
 
 ## Testing Strategy
 
-Tools are Proposed in `tech.md`. Hypothesis, `argon2-cffi`, `email-validator` and `@axe-core/playwright` are new Proposed dependencies (D-37).
+Tools are in `tech.md`. Hypothesis, `argon2-cffi`, `email-validator` and `@axe-core/playwright` were added in D-37.
 
 | Level | Scope in this spec | How |
 | --- | --- | --- |
@@ -311,7 +312,7 @@ Tools are Proposed in `tech.md`. Hypothesis, `argon2-cffi`, `email-validator` an
 | Frontend component (Vitest + Testing Library) | Rating buttons and labels, swipe handler, progress display, notice, error states | 5.2–5.4, 5.6, 5.9, 11.5 |
 | End-to-end (Playwright, `FakeProvider`) | Journey 1: register → notice → Onboarding → Personal Recommendations | 5, 6, 8 |
 | Accessibility | axe checks in Playwright on every screen of this spec in both themes, plus a manual keyboard pass. A unit test recomputes both contrast tables in `frontend-conventions.md` from the token values, so a token change cannot silently break AA. | 11.4, 11.5, 11.8 |
-| Performance | An asynchronous `httpx` script: [20] concurrent users for 60 s, 10,000 stored Ratings, provider mocked, in the reference environment (D-17 Proposed) | 11.1 |
+| Performance | An asynchronous `httpx` script: [20] concurrent users for 60 s, 10,000 stored Ratings, provider mocked, in the reference environment (D-17) | 11.1 |
 | Privacy and security | Log capture (Property 10); a test that the provider token appears in no response (11.3); a schema check (11.6) | 9.4, 11.3, 11.6 |
 
 AI-generated tests are reviewed as described in `testing-approach.md`. Fixtures are synthetic, never copied TMDB data (D-39).
@@ -381,9 +382,8 @@ Likelihood and impact are the team's estimates (Low, Medium, High). Each risk na
 
 | Risk | Likelihood | Impact | Mitigation in this design | Early signal |
 | --- | --- | --- | --- | --- |
-| TMDB's answer to the licensing questions rules out MovieMatch's use (F-22) | Medium | High | Only the adapter knows TMDB (`movie-data-api.md`). Services and ranking use MovieMatch types, so another provider needs only a new adapter. `FakeProvider` keeps tests and the demo working (D-39). | TMDB's written reply, recorded in F-22 |
+| TMDB objects to MovieMatch's use of its data (the team proceeds without a written answer, D-61) | Low | High | Only the adapter knows TMDB (`movie-data-api.md`). Services and ranking use MovieMatch types, so another provider needs only a new adapter. `FakeProvider` keeps tests and the demo working (D-39). | A message from TMDB, or a blocked API token |
 | The provider is slow, rate-limited or down during the live demo | Medium | High | 24-hour list cache and stored Movie details (`movie-data-api.md`, Caching); rule 10 timeouts; 503 with a retry button instead of empty results ("Error Handling"); offline demo with `FakeProvider` | Adapter tests for 429 and timeouts; a rehearsal against the real provider |
 | The genre-affinity model gives weak recommendations for users with few or one-sided Ratings | Medium | Medium | Similarity support from the provider (40%), the popular-list fallback (Example B), and bracketed weights that change only through `docs/DECISIONS.md` | Team members rate real Movies during the beta and compare the list with their expectations |
 | Account security flaws (password storage, Session theft, brute force) | Low | High | argon2id hashes, hashed Session tokens in `httpOnly` cookies, sign-in rate limit, one message for all credential errors (`security-privacy.md`, "Error Handling") | Negative integration tests and Property 10 (no secrets in logs) |
 | The team has little experience with React and TypeScript (`tech.md`) | Medium | Medium | One small component set and one styling approach (`frontend-conventions.md`); screens kept to the four core journeys; component tests for the rating controls | Frontend tasks taking longer than planned in the task list |
-| The MPL-2.0 test dependencies are not approved (D-37) | Low | Low | Both are test-only and not distributed. Without Hypothesis, the properties become example-based tests. | Team decision on D-37 |
