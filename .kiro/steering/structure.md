@@ -12,7 +12,7 @@ moviematch/
 │   ├── steering/        # persistent context (this folder)
 │   ├── specs/<feature>/ # requirements.md, design.md, tasks.md per feature
 │   ├── hooks/           # workflow automation
-│   ├── skills/<skill>/  # SKILL.md with its scripts/ and references/
+│   ├── skills/<skill>/  # SKILL.md with its scripts/, references/ and assets/
 │   └── settings/        # mcp.json (no secrets)
 ├── backend/
 │   ├── app/
@@ -29,7 +29,7 @@ moviematch/
 │   └── tests/
 ├── docs/                # proposal, course requirements, THIRD_PARTY.md, DECISIONS.md, TRACEABILITY.md, TASK-PLAN.md
 │   ├── diagrams/        # PlantUML sources (.puml) and PNG exports: use-case, deployment, domain-class, design-class, room-states, seq-*
-│   └── ui/              # design system and screen mockups (PNG exports of the design canvas)
+│   └── ui/              # design system and screen mockups (PNG exports of the design canvas); reviews/<screen>/ holds the unslop-ui reviews
 ├── .env.example         # planned, created with the first code
 ├── compose file         # planned (Docker Compose, Proposed), created with the first implementation task
 └── README.md

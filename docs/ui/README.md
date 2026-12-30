@@ -2,7 +2,7 @@
 
 The team chose this visual identity on 18 Dec 2026 (D-52). It replaces the navy and orange direction in D-47. The tokens, contrast check and component rules are in [`frontend-conventions.md`](../../.kiro/steering/frontend-conventions.md), which is the source of truth. Navigation between screens is described in `frontend-conventions.md`, "Screens and navigation".
 
-The images are PNG exports (2x) of the team's design canvas. The mockups are prototypes, not pixel specifications: the poster blocks are placeholders for real poster art from the Movie Data Provider, and the Movies, names and numbers are made-up examples.
+The images are PNG exports (2x) of the team's design canvas. The mockups are prototypes, not pixel specifications: the poster blocks are placeholders for real poster art from the Movie Data Provider, and the Movies, names and numbers are made-up examples. `vote.png` and `tie-choice.png` show a middot between the Match score and the Vote count; build it as a gap, as `frontend-conventions.md` says.
 
 ## Design system
 ![Design system: palette, type, Rating buttons and components](design-system.png)
