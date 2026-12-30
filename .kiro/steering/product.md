@@ -40,7 +40,7 @@ Use exactly these terms in specs, code, UI text and tests.
 | Guest | A person who joins one Room without a permanent account | anonymous user |
 | Participant | A Registered User or Guest who has joined a specific Room | player, attendee |
 | Host | The Participant who created the Room | admin, owner |
-| Movie Data Provider | The external service that supplies movie metadata and recommendation or similarity data. Not chosen yet (see `movie-data-api.md`). | provider, movie API, data source |
+| Movie Data Provider | The external service that supplies movie metadata and recommendation or similarity data. TMDB is used (D-18, `movie-data-api.md`). | provider, movie API, data source |
 | Movie | A title from the Movie Data Provider, referenced by the Movie Data Provider's ID | film, item |
 | Rating | A Registered User's reaction to one Movie: `love`, `like`, `dislike` or `skip` | review, score |
 | Skip | The neutral Rating. The UI may label it "Haven't watched". | not interested |
@@ -81,15 +81,13 @@ Confirmed:
 - BR-18: Session Preferences (Inspiration Movies and Preferred Genres) are visible to the Room on purpose. Ratings and Taste Profiles are private to their owner.
 - BR-19: Only Participants of a Room can see or act in it.
 - BR-20: Each Room has exactly one Host, the Participant who created it.
-
-Proposed (needs team approval and a requirement, see `docs/REQUIREMENT-CHANGE-PROPOSALS.md`):
 - BR-21: Adult titles are excluded from Onboarding, search, Personal Recommendations and Group Recommendations (D-40).
 
 Not approved: genre exclusion (for example "no horror") is not part of MovieMatch. Do not specify, design or build it.
 
 ## Open product decisions (resolve in Requirements or Design)
 This is the only list of open product decisions. Open technical decisions are listed only in `tech.md`. Other files link here instead of repeating them.
-- Whether adult titles are excluded (Proposed BR-21, D-40).
+None at the moment.
 
 Decided in Design and no longer open: the rating weights (love +2, like +1, dislike −2, skip ignored), the personal and group formulas, 70% Session Preference and 30% Taste Profile, and the group fairness rule of 80% mean plus 20% minimum. See `docs/DECISIONS.md` D-19 to D-25 and the feature designs. A Room's own Inspiration Movies are never recommended to that Room (D-26). Movies disliked by a Participant are not removed from a Room's candidates (D-27).
 

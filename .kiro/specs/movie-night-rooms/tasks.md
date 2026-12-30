@@ -2,7 +2,7 @@
 
 ## Overview
 
-Preliminary task plan for the Design milestone (D-54). Waves and cross-spec dependencies are in `docs/TASK-PLAN.md`. Criteria are cited as `N.M` of this spec's `requirements.md`; properties as P1–P14 of `design.md` "Correctness Properties". Tasks marked `*` are optional.
+Task plan of this spec (D-54). Waves and cross-spec dependencies are in `docs/TASK-PLAN.md`. Criteria are cited as `N.M` of this spec's `requirements.md`; properties as P1–P14 of `design.md` "Correctness Properties". Tasks marked `*` are optional.
 
 This spec builds on the shared foundation of `taste-profile-and-recommendations` tasks 1–4 (wave W0) and its sign-in (task 5.1). Kiro does not load other specs automatically, so the needed context is referenced here:
 #[[file:.kiro/specs/movie-night-rooms/design.md]]
@@ -23,31 +23,31 @@ This spec builds on the shared foundation of `taste-profile-and-recommendations`
     - _Requirements: 1.2, 1.7, 1.8, 2.5, 2.12_
 
 - [ ] 2. Implement `RoomGuard` and `ActivityTracker`
-  - `RoomGuard` applies precedence steps 4–8 of `structure.md` for every Room endpoint; `ActivityTracker` updates `last_activity_at` and `version` on Activity only
+  - `RoomGuard` applies precedence steps 4–8 of `structure.md` for every Room endpoint; `ActivityTracker` updates `last_activity_at` and `version` on Activity only. Add the Guest token lookup to `core/auth`, completing the Actor resolution of `taste-profile-and-recommendations` 2.2
   - Wave W2. Depends on: 1.1, `taste-profile-and-recommendations` 2.2
   - _Requirements: 4.4–4.6, 4.8, 5.2, 5.3, 7.3_
 
 - [ ] 3. Implement creating and joining Rooms
   - [ ] 3.1 Implement `RoomService.create_room` (Registered Users only, creator becomes Host)
-    - Wave W2. Depends on: 1.2, 2
+    - Wave W2. Depends on: 1.2, 2, `taste-profile-and-recommendations` 5.1
     - _Requirements: 1.1, 1.3–1.6_
   - [ ] 3.2 Implement joining for Registered Users and Guests with `GuestIdentityService` (hashed Guest token, `mm_guest_<CODE>` cookie), idempotent re-join, capacity, name checks and the join rate limit
     - Wave W2. Depends on: 3.1, `taste-profile-and-recommendations` 2.3
     - _Requirements: 2.1–2.13, 7.5_
-  - [ ] 3.3 Build the "Join a Room" screen with the Guest notice (mockup `docs/ui/join.png`)
-    - Wave W2. Depends on: 3.2, `taste-profile-and-recommendations` 4
-    - _Requirements: 2.2, 2.3, 2.8, 2.10_
+  - [ ] 3.3 Build the "Join a Room" screen with the Guest notice (mockup `docs/ui/join.png`) and the "Create a Room" action for Registered Users, which opens the new Room (a placeholder page until 5.2)
+    - Wave W2. Depends on: 3.2, `taste-profile-and-recommendations` 4 and 5.3
+    - _Requirements: 1.1, 2.2, 2.3, 2.8, 2.10_
   - [ ] 3.4 Write integration tests per criterion of Requirements 1 and 2, and tests P4–P6
     - Wave W2. Depends on: 3.1, 3.2
     - _Requirements: 1, 2_
 
 - [ ] 4. Implement Session Preferences
   - [ ] 4.1 Implement `SessionPreferenceService`: one or two Inspiration Movies or one Preferred Genre, replacement while `collecting`, Movie verification on every submission (D-42), 503 keeps the earlier preference
-    - Wave W2. Depends on: 2, `taste-profile-and-recommendations` 3.2
+    - Wave W2. Depends on: 3.2 (Host and Guest Participants), `taste-profile-and-recommendations` 3.2
     - _Requirements: 3.1–3.11, 3.14, 6.1, 6.3–6.5_
   - [ ] 4.2 Build the Session Preference screen: title search, genre list, switching clears the other option, the 2-Movie limit (mockup `docs/ui/preference.png`)
     - Wave W2. Depends on: 4.1
-    - _Requirements: 3.12, 3.13, 6.1_
+    - _Requirements: 3.12, 3.13, 3.15, 6.1_
   - [ ] 4.3 Write integration tests per criterion of Requirement 3, and property-based tests P7–P9
     - Wave W2. Depends on: 4.1
     - _Requirements: 3_
@@ -98,13 +98,14 @@ The graph below covers only the tasks of this spec. It follows the waves (W0 to 
   "waves": [
     { "id": 0, "tasks": ["1.1"] },
     { "id": 1, "tasks": ["1.2", "2"] },
-    { "id": 2, "tasks": ["1.3", "3.1", "4.1", "6"] },
-    { "id": 3, "tasks": ["3.2", "4.2", "4.3"] },
-    { "id": 4, "tasks": ["3.3", "3.4", "5.1"] },
-    { "id": 5, "tasks": ["5.2", "5.3"] },
-    { "id": 6, "tasks": ["7"] },
-    { "id": 7, "tasks": ["8.1", "8.2", "8.4"] },
-    { "id": 8, "tasks": ["8.3"] }
+    { "id": 2, "tasks": ["1.3", "3.1", "6"] },
+    { "id": 3, "tasks": ["3.2"] },
+    { "id": 4, "tasks": ["3.3", "3.4", "4.1"] },
+    { "id": 5, "tasks": ["4.2", "4.3", "5.1"] },
+    { "id": 6, "tasks": ["5.2", "5.3"] },
+    { "id": 7, "tasks": ["7"] },
+    { "id": 8, "tasks": ["8.1", "8.2", "8.4"] },
+    { "id": 9, "tasks": ["8.3"] }
   ]
 }
 ```

@@ -4,13 +4,13 @@ fileMatchPattern: "frontend/**/*.{ts,tsx,css}"
 ---
 # Frontend and UI/UX Conventions
 
-Status: Proposed (depends on the React + TypeScript stack in `tech.md`), except the visual identity, which the team approved ("Red seats, dark room", D-52).
+Status: Confirmed (React + TypeScript, D-8; visual identity "Red seats, dark room", D-52).
 
 ## Code conventions
 - TypeScript `strict` mode. ESLint and Prettier must pass.
 - All backend calls go through `src/api/`. Components never call `fetch` directly.
 - Use glossary terms from `product.md` in UI text. Keep UI text in one constants/i18n module.
-- Use one small set of reusable components and one styling approach: CSS custom properties for the design tokens below, plus CSS Modules per component (D-49, Proposed). Vite supports both without extra dependencies.
+- Use one small set of reusable components and one styling approach: CSS custom properties for the design tokens below, plus CSS Modules per component (D-49). Vite supports both without extra dependencies.
 
 ## Behavior conventions
 - Mobile-first: swipe rating, Room join and voting work on a phone-sized screen. Every screen also works on a desktop browser.
@@ -22,7 +22,7 @@ Status: Proposed (depends on the React + TypeScript stack in `tech.md`), except 
 - Show the Movie Data Provider attribution on the About screen, linked from the footer (see `movie-data-api.md`).
 
 ## Accessibility thresholds
-Target: WCAG 2.1 level AA (Proposed). The specs refer to these thresholds:
+Target: WCAG 2.1 level AA. The specs refer to these thresholds:
 - Text contrast at least 4.5:1 (3:1 for large text and for control borders and icons).
 - Every action is operable with the keyboard, with a visible focus indicator.
 - Color is never the only signal: each Rating option, status and current Vote also has a text label.

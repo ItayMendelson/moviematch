@@ -22,9 +22,9 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 | Eligible Movie | A candidate Movie the user has not rated `love`, `like` or `dislike`. |
 
 ## Status labels and conventions
-- Values in [brackets] are tunable numbers: the rule is decided, the number may still change in Design. Change one only through `docs/DECISIONS.md`. D-10 to D-13 there are Confirmed; D-14 to D-17 are Proposed.
+- Values in [brackets] are tunable numbers: the rule is decided, the number may still change in Design. Change one only through `docs/DECISIONS.md`. D-10 to D-17 there are Confirmed.
 - Each criterion carries an EARS pattern tag and form: `[U]` THE system SHALL; `[S]` WHILE <state> THE system SHALL; `[E]` WHEN <trigger> THE system SHALL; `[O]` WHERE <feature> THE system SHALL; `[X]` WHILE <state> WHEN <trigger> THE system SHALL; `[W]` IF <condition> THEN THE system SHALL (also WHILE <state>, IF <condition> THEN THE system SHALL).
-- "The system" means the MovieMatch backend and web UI together. Errors use the shape from `structure.md`.
+- "The system" means the MovieMatch backend and web UI together. Errors use the shape and the order of checks (Error precedence, D-35) from `structure.md`.
 - Cross-feature rules live in steering and are referenced, not repeated: provider timeouts and retries (`movie-data-api.md`), accessibility thresholds (`frontend-conventions.md`), test mapping and the performance reference environment (`testing-approach.md`).
 
 ## Boundaries and assumptions
@@ -33,8 +33,8 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - Priority rule (MoSCoW): **Must** = needed to complete a core user journey in `product.md` (here journey 1: sign in, rate, see Personal Recommendations), or to enforce a Confirmed privacy or access rule (BR-10, BR-18, BR-19). **Should** = required by steering or a business rule, or needed for robustness, but not on the journey path. **Could** = useful and dropped first.
 - A: Onboarding candidates and recommendation candidates come from the Movie Data Provider through the adapter. How is a Design decision.
 - A: A Registered User has at most one Rating per Movie. A new Rating replaces the old one.
-- A (Proposed, D-14): Personal Recommendations exclude Movies rated `love`, `like` or `dislike`, and do not exclude Movies rated `skip` (BR-3, BR-17).
-- A (Proposed, D-15): deleting an account removes the user from Rooms they joined, deletes Rooms they host unless closed, and keeps closed Rooms until expiry. Host transfer is out of scope.
+- A (Confirmed, D-14): Personal Recommendations exclude Movies rated `love`, `like` or `dislike`, and do not exclude Movies rated `skip` (BR-3, BR-17).
+- A (Confirmed, D-15): deleting an account removes the user from Rooms they joined, deletes Rooms they host unless closed, and keeps closed Rooms until expiry. Host transfer is out of scope.
 - A: the UI language rule for all three specs is criterion 11.7.
 
 ---
@@ -99,6 +99,7 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - 4.1 [S] WHILE a Registered User has not acknowledged the privacy notice THE system SHALL show the notice before accepting that user's first Rating.
 - 4.2 [W] IF a Rating is submitted before the notice is acknowledged THEN THE system SHALL reject it with status 409 and code `NOTICE_NOT_ACKNOWLEDGED`.
 - 4.3 [U] THE system SHALL state in the notice that Ratings are private to the user, are deleted with the account, and are never shown to other Participants.
+- 4.4 [U] THE system SHALL state in the notice that poster images are loaded from the Movie Data Provider, which receives the user's IP address (D-50).
 
 ### Requirement 5: Onboarding (Must)
 **User Story:** As a Registered User, I want to rate a first set of Movies by swiping, so that the system learns my taste quickly.
@@ -116,6 +117,7 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - 5.7 [E] WHEN an Onboarding round has been fully shown and fewer than [10] Ratings other than `skip` exist THE system SHALL load further Movies not yet shown to this user.
 - 5.8 [W] IF the Movie Data Provider cannot supply Onboarding Movies THEN THE system SHALL respond with status 503 and code `PROVIDER_UNAVAILABLE` and show a retry option (see Requirement 10).
 - 5.9 [O] WHERE the device supports touch input, THE system SHALL accept swipe gestures for rating, one direction for each of `love`, `like`, `dislike` and `skip`.
+- 5.10 [U] THE system SHALL NOT show in Onboarding a Movie marked as adult by the Movie Data Provider (BR-21).
 
 ### Requirement 6: Rate a Movie, now and later (Must)
 **User Story:** As a Registered User, I want to rate Movies at any time and change my mind, so that my recommendations stay current.
@@ -157,11 +159,12 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - 8.2 [U] THE system SHALL NOT include in Personal Recommendations any Movie the user rated `love`, `like` or `dislike`. BR-17 requires this for `dislike`; D-14 extends it to `love` and `like`.
 - 8.3 [U] THE system SHALL return, for the same Ratings and the same candidate Movies, the same recommendations in the same order.
 - 8.4 [E] WHEN Personal Recommendations are shown THE system SHALL show for each Movie the title, year, poster and genres.
-- 8.5 [U] THE system SHALL show the attribution notice that the chosen Movie Data Provider requires, on the recommendations screen or the About screen (movie-data-api.md).
+- 8.5 [U] THE system SHALL show the attribution notice that the chosen Movie Data Provider requires, on the About screen, linked from every screen (movie-data-api.md).
 - 8.6 [W] IF the user's Taste Profile is not initialized THEN THE system SHALL respond with status 409 and code `PROFILE_NOT_INITIALIZED` and show how many more Ratings are needed.
 - 8.7 [W] IF fewer than [10] Eligible Movies exist THEN THE system SHALL return the Movies available and SHALL NOT fail.
 - 8.8 [W] IF the Movie Data Provider times out, is rate limited or returns an error THEN THE system SHALL respond with status 503 and code `PROVIDER_UNAVAILABLE` and SHALL NOT return an empty list as if it were a result.
 - 8.9 [U] THE system SHALL treat a Movie the user rated `skip` as an Eligible Movie, and the `skip` SHALL NOT exclude it or lower its score (BR-3).
+- 8.10 [U] THE system SHALL NOT include in Personal Recommendations a Movie marked as adult by the Movie Data Provider (BR-21).
 
 ### Requirement 9: Ratings and Taste Profile are private (Must)
 **User Story:** As a Registered User, I want my Ratings to stay private, so that nobody learns my taste without my consent.
@@ -202,7 +205,7 @@ Shared terms (Registered User, Guest, Rating, Skip, Taste Profile, Onboarding, P
 - 11.3 Security. [U] THE system SHALL send the Movie Data Provider API key only from the backend. An automated test SHALL find the key value in no response body or header sent to the browser.
 - 11.4 Accessibility. [U] THE system SHALL meet the accessibility thresholds in `frontend-conventions.md` (WCAG 2.1 level AA) on every screen of this spec.
 - 11.5 Accessibility. [U] THE system SHALL give each of the four Rating options a text label, so that color is not the only difference (WCAG 2.1 success criterion 1.4.1).
-- 11.6 Privacy. [U] THE system SHALL store no personal data other than display name, email, password hash, Ratings and Room activity. A check of the database schema SHALL confirm it.
+- 11.6 Privacy. [U] THE system SHALL store no personal data other than display name, email, password hash, Ratings, Shown Movies and Room activity. A check of the database schema SHALL confirm it.
 - 11.7 Language. [U] THE system SHALL show all user interface text in English only (D-11).
 - 11.8 Usability. [U] THE system SHALL offer a dark theme and a light theme on every screen, SHALL start in the theme of the device's color-scheme setting until the user chooses one, and SHALL keep the user's choice on that device (D-55).
 
@@ -242,6 +245,7 @@ Use case names are those in `docs/diagrams/use-case.puml`. The full map, with co
 | BR-16, BR-20 | 3.4, 3.5, 3.7 |
 | BR-17 | 8.2 |
 | BR-18 | 4.3, 9 |
+| BR-21 | 5.10, 8.10 |
 
 ## Open items for Design
 Scoring formula and weights for Love, Like and Dislike; how Onboarding candidates are chosen and how "shown" is stored; cache duration and storage of Movie details within the Movie Data Provider's terms.

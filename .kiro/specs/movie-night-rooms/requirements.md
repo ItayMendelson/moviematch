@@ -20,9 +20,9 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 | Matching | A submitted Room Code matches a Room Code case-insensitively after leading and trailing spaces are removed. |
 
 ## Status labels and conventions
-- Values in [brackets] are tunable numbers: the rule is decided, the number may still change in Design. Change one only through `docs/DECISIONS.md`. D-10 to D-13 there are Confirmed; D-14 to D-17 are Proposed.
+- Values in [brackets] are tunable numbers: the rule is decided, the number may still change in Design. Change one only through `docs/DECISIONS.md`. D-10 to D-17 there are Confirmed.
 - Pattern tags and forms: `[U]` THE system SHALL; `[S]` WHILE <state> THE system SHALL; `[E]` WHEN <trigger> THE system SHALL; `[O]` WHERE <feature> THE system SHALL; `[X]` WHILE <state> WHEN <trigger> THE system SHALL; `[W]` IF <condition> THEN THE system SHALL (also WHILE <state>, IF <condition> THEN THE system SHALL).
-- Error shape and status codes follow `structure.md`.
+- Error shape and status codes follow `structure.md`, and so does the order in which errors are checked (Error precedence, D-35).
 - **State-code rule:** any change to a Room in state `closed` gets the response defined once in `group-recommendations-and-voting` 5.9. That rule wins over every other state code. Criteria here that name another state code cover only the states `voting` and `awaiting_host_choice`.
 - Cross-feature rules live in steering and are referenced: provider timeouts and retries (`movie-data-api.md`), accessibility thresholds (`frontend-conventions.md`), test mapping and the performance reference environment (`testing-approach.md`). UI language is English only (`taste-profile-and-recommendations` 11.7).
 
@@ -97,6 +97,7 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 - 3.12 [E] WHEN a Participant searches for an Inspiration Movie by title THE system SHALL return matching Movies from the Movie Data Provider with title, year and poster.
 - 3.13 [W] IF a Movie has no poster THEN THE system SHALL show a text placeholder with the title.
 - 3.14 [U] THE system SHALL give a Guest the same Session Preference options as a Registered User (BR-6, BR-7).
+- 3.15 [U] THE system SHALL NOT return in the title search a Movie marked as adult by the Movie Data Provider (BR-21).
 
 ### Requirement 4: Room view and privacy between Participants (Must)
 **User Story:** As a Participant, I want to see who joined and what they chose, so that the group stays in sync.
@@ -134,7 +135,7 @@ Shared terms (Room, Room Code, Host, Participant, Guest, Inspiration Movie, Pref
 
 #### Acceptance Criteria
 
-- 6.1 [W] IF the Movie Data Provider is still failing after the limits in `movie-data-api.md` (integration rule 10), is rate limited (HTTP 429) or returns an unreadable response while a Participant searches Movies or loads the genre list THEN THE system SHALL respond with status 503 and code `PROVIDER_UNAVAILABLE` and SHALL NOT return an empty list as a result.
+- 6.1 [W] IF the Movie Data Provider is still failing after the limits in `movie-data-api.md` (integration rule 10), is rate limited (HTTP 429) or returns an unreadable response while a Participant searches Movies, or while the genre list has to be loaded from it, THEN THE system SHALL respond with status 503 and code `PROVIDER_UNAVAILABLE` and SHALL NOT return an empty list as a result.
 - 6.2 [X] WHILE the Movie Data Provider is unavailable WHEN a user creates, joins or views a Room THE system SHALL complete the request successfully with the same response as when the Movie Data Provider is available.
 - 6.3 [X] WHILE the Movie Data Provider is unavailable WHEN a Participant submits a Preferred Genre THE system SHALL accept it if it is on the last successfully loaded Allowed genre list.
 - 6.4 [U] THE system SHALL apply the provider timeout and retry limits in `movie-data-api.md` (integration rule 10) to every call to the Movie Data Provider.
@@ -177,6 +178,7 @@ Use case names are those in `docs/diagrams/use-case.puml`. The full map, with co
 | BR-18 | 4.1, 4.2 |
 | BR-19 | 4.4, 4.6, 7.3 |
 | BR-20 | 1.3, 1.4, 7.3 |
+| BR-21 | 3.15 |
 
 ## Open items for Design
 Genre list endpoint; Room Code alphabet; Guest token format and cookie handling across the two containers; polling interval; how Movie details are stored with a Session Preference.

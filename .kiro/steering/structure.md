@@ -3,7 +3,7 @@ inclusion: always
 ---
 # Project Structure and Conventions
 
-The layout is **Proposed** and assumes the stack in `tech.md`. Update this file in the same change that renames or moves a folder.
+The layout is Confirmed and follows the stack in `tech.md`. Update this file in the same change that renames or moves a folder.
 
 ## Repository layout
 ```
@@ -31,7 +31,7 @@ moviematch/
 │   ├── diagrams/        # PlantUML sources (.puml) and PNG exports: use-case, deployment, domain-class, design-class, room-states, seq-*
 │   └── ui/              # design system and screen mockups (PNG exports of the design canvas); reviews/<screen>/ holds the unslop-ui reviews
 ├── .env.example         # planned, created with the first code
-├── compose file         # planned (Docker Compose, Proposed), created with the first implementation task
+├── compose file         # planned (Docker Compose), created with the first implementation task
 └── README.md
 ```
 
@@ -44,7 +44,7 @@ Dependencies point one way: `api -> services -> ranking / models / providers`.
 - Ranking receives plain data and returns scores. No network, database or Movie Data Provider access.
 - The adapter in `providers/` is the only code that talks to the Movie Data Provider. Everything else uses MovieMatch's own types.
 
-## Backend modules (Proposed, D-31)
+## Backend modules (D-31)
 Shared by all three feature specs. Each feature's `design.md` adds its own services and refers here. In "Used by", taste = `taste-profile-and-recommendations`, rooms = `movie-night-rooms`, group = `group-recommendations-and-voting`.
 
 | Module | Responsibility | Used by |
@@ -82,13 +82,13 @@ Source: `docs/diagrams/design-class.puml`.
 - Rating values are exactly `love`, `like`, `dislike`, `skip`.
 - Requirement numbers restart in every spec. Outside its own spec, cite a criterion together with the spec folder name (for example `movie-night-rooms 4.2`), in code comments, test names, `tasks.md` and the traceability summary.
 
-## API conventions (Proposed)
+## API conventions
 - JSON over HTTP, all routes under `/api`. Endpoints and schemas are defined in each feature's `design.md`.
-- An action that is not create, read, update or delete may use a kebab-case action path under its resource, for example `POST /api/rooms/{room_code}/voting-start` (D-43, Proposed).
+- An action that is not create, read, update or delete may use a kebab-case action path under its resource, for example `POST /api/rooms/{room_code}/voting-start` (D-43).
 - Status codes: 400 invalid input, 401 not signed in, 403 not allowed, 404 not found, 409 conflicting state (for example voting in a closed Room), 429 too many attempts, 503 Movie Data Provider unavailable.
 - One error shape everywhere: `{"error": {"code": "ROOM_CLOSED", "message": "Voting has ended for this room."}}`.
 
-### Error precedence (Proposed, D-35)
+### Error precedence (D-35)
 A request is checked in this order, and the first failing check decides the response. The specs define the codes; this order decides which one wins when several apply. `ROOM_CLOSED` beats every other state code (`group-recommendations-and-voting` 5.9).
 
 | Step | Check | Example codes |

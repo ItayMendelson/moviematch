@@ -24,7 +24,7 @@ Each diagram has an editable PlantUML source next to its PNG export in `docs/dia
 - **Guest** joins a Room without an account, so a Guest cannot Rate Movies or Get Personal Recommendations (BR-1, BR-10).
 - There is no Host actor. The User who creates a Room becomes its Host (BR-20). Only a User can create a Room, so a Guest cannot (D-11). The Host starts and closes voting (BR-15).
 - A Session Preference is one or two Inspiration Movies, or a Preferred Genre (BR-6). The two cannot be combined (D-11).
-- **Movie Data Provider** is passive: MovieMatch calls it for movie data and recommendation data. Which provider is used is Open (see `tech.md`).
+- **Movie Data Provider** is passive: MovieMatch calls it for movie data and recommendation data. The provider is TMDB (D-18).
 - Arrows to the Movie Data Provider: Rate Movies and Get Personal Recommendations load Movies; Submit Session Preference searches Inspiration Movies and loads the genre list (`movie-night-rooms` 3.8, 3.12, 6.1); Vote on Group Recommendation fetches Candidate Movies when the Host starts voting (`group-recommendations-and-voting` 1.1, 1.7). Casting Votes and closing voting do not call it (`group-recommendations-and-voting` 5.10, 6.1).
 - Each Requirement in the feature specs names its use case, and `docs/TRACEABILITY.md` maps use cases to Requirements.
 - Registering, signing in and deleting an account are left out on purpose. They are routine, and the account rules are in `security-privacy.md`.
@@ -34,12 +34,12 @@ Each diagram has an editable PlantUML source next to its PNG export in `docs/dia
 
 #[[file:docs/diagrams/deployment.puml]]
 
-- Docker is Confirmed. The two containers, Docker Compose, React, FastAPI, SQLite on a Docker volume, short polling and the hosting location are **Proposed** (see `tech.md`).
-- The browser reaches MovieMatch only through the frontend container: nginx serves the UI and forwards `/api` to the backend, so the app has one origin (D-32, **Proposed**).
-- The backend runs one worker process (D-38, **Proposed**).
+- Everything shown is Confirmed (D-2, D-8), except the hosting location, which is Open (see `tech.md`).
+- The browser reaches MovieMatch only through the frontend container: nginx serves the UI and forwards `/api` to the backend, so the app has one origin (D-32).
+- The backend runs one worker process (D-38).
 - SQLite is a file on persistent storage, not a separate execution environment.
-- Only the backend container calls the Movie Data Provider's API, and its credentials stay there (see `security-privacy.md`). The browser loads poster images directly from the provider's image server (D-50, **Proposed**).
-- The Movie Data Provider is TMDB, preferred and subject to licensing clarification (D-18, F-22).
+- Only the backend container calls the Movie Data Provider's API, and its credentials stay there (see `security-privacy.md`). The browser loads poster images directly from the provider's image server (D-50).
+- The Movie Data Provider is TMDB (D-18).
 
 ## UML Domain Class diagram
 ![MovieMatch UML Domain Class diagram](../../docs/diagrams/domain-class.png)

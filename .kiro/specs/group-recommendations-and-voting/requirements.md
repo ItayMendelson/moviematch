@@ -19,9 +19,9 @@ Shared terms (Group Recommendation, Ranked Movie, Vote, Selected Movie, Host, Pa
 | Tied Ranked Movies | The Ranked Movies that share the highest Vote count when voting closes. When no Votes were cast, all Ranked Movies are tied. |
 
 ## Status labels and conventions
-- Values in [brackets] are tunable numbers: the rule is decided, the number may still change in Design. Change one only through `docs/DECISIONS.md`. D-10 to D-13 there are Confirmed; D-14 to D-17 are Proposed.
+- Values in [brackets] are tunable numbers: the rule is decided, the number may still change in Design. Change one only through `docs/DECISIONS.md`. D-10 to D-17 there are Confirmed.
 - Pattern tags and forms: `[U]` THE system SHALL; `[S]` WHILE <state> THE system SHALL; `[E]` WHEN <trigger> THE system SHALL; `[O]` WHERE <feature> THE system SHALL; `[X]` WHILE <state> WHEN <trigger> THE system SHALL; `[W]` IF <condition> THEN THE system SHALL (also WHILE <state>, IF <condition> THEN THE system SHALL).
-- Error shape and status codes follow `structure.md`.
+- Error shape and status codes follow `structure.md`, and so does the order in which errors are checked (Error precedence, D-35).
 - **State-code rule:** The response in 5.9 for a `closed` Room wins over every other state code. The other state codes in this spec and in `movie-night-rooms` cover only the non-closed states.
 - Cross-feature rules live in steering and are referenced: provider timeouts and retries (`movie-data-api.md`), accessibility thresholds (`frontend-conventions.md`), test mapping and the performance reference environment (`testing-approach.md`). UI language is English only (`taste-profile-and-recommendations` 11.7).
 
@@ -55,6 +55,7 @@ Shared terms (Group Recommendation, Ranked Movie, Vote, Selected Movie, Host, Pa
 - 1.7 [W] IF the Movie Data Provider is still failing after the limits in `movie-data-api.md` (integration rule 10), is rate limited (HTTP 429) or returns an unreadable response while candidates are fetched THEN THE system SHALL respond with status 503 and code `PROVIDER_UNAVAILABLE`, keep the Room in `collecting` and allow the Host to retry.
 - 1.8 [E] WHEN voting starts THE system SHALL make the new state and the Group Recommendation visible to every Participant within [5] seconds, measured as in 7.3.
 - 1.9 [W] IF a user who is not a Participant asks to start voting THEN THE system SHALL respond with status 403 and code `NOT_A_PARTICIPANT` (BR-19).
+- 1.10 [E] WHEN voting starts THE system SHALL compute the Group Recommendation from the Session Preferences stored at that moment.
 
 ### Requirement 2: Ranking properties (Must)
 **User Story:** As a Participant, I want the group list to reflect everyone's input, so that no one is ignored.
@@ -67,13 +68,15 @@ Shared terms (Group Recommendation, Ranked Movie, Vote, Selected Movie, Host, Pa
 - 2.2 [U] THE system SHALL include in the computation every Participant's Session Preference, Inspiration Movies and Preferred Genres alike (BR-7).
 - 2.3 [U] THE system SHALL include the Taste Profile of every Registered User Participant whose profile is initialized (BR-7).
 - 2.4 [U] THE system SHALL let a Participant without an initialized Taste Profile, including every Guest, affect the result through the Session Preference alone.
-- 2.5 [U] THE system SHALL let a Guest's Preferred Genre change the Score of at least one Candidate Movie compared with the same Room without it, whenever Candidate Movies of different genres exist.
+- 2.5 [U] THE system SHALL let a Guest's Preferred Genre change the Score compared with the same Room in which that Guest's Preferred Genre is a different genre, for every Candidate Movie that has exactly one of the two genres.
 - 2.6 [U] THE system SHALL NOT let a Rating of `skip` change any Movie's Score (BR-3).
 - 2.7 [U] THE system SHALL return identical Ranked Movies, Scores and order for identical inputs. Equal Scores SHALL be ordered by ascending Movie ID.
 - 2.8 [U] THE system SHALL return no more than [5] Ranked Movies.
 - 2.9 [U] THE scoring functions SHALL be pure: they SHALL NOT access the network, the database or the clock (tech.md principle 4).
 - 2.10 [U] THE system SHALL number the Ranked Movies with consecutive ranks starting at 1.
 - 2.11 [U] THE system SHALL include each Movie at most once in a Group Recommendation.
+- 2.12 [U] THE system SHALL NOT include among the Candidate Movies a Movie marked as adult by the Movie Data Provider (BR-21).
+- 2.13 [U] THE system SHALL NOT include any of the Room's Inspiration Movies among its Candidate Movies (D-26).
 
 ### Requirement 3: Show the Group Recommendation (Must)
 **User Story:** As a Participant, I want to see the ranked movies with their details, so that I can choose with confidence.
@@ -85,8 +88,9 @@ Shared terms (Group Recommendation, Ranked Movie, Vote, Selected Movie, Host, Pa
 - 3.1 [S] WHILE the Room is in `voting`, `awaiting_host_choice` or `closed` THE system SHALL show every Participant each Ranked Movie with rank, Score, title, year and poster.
 - 3.2 [U] THE system SHALL NOT show a Participant's Ratings or Taste Profile in the Group Recommendation (BR-18); only aggregated results appear.
 - 3.3 [W] IF a Movie has no poster THEN THE system SHALL show a text placeholder with the title.
-- 3.4 [U] THE system SHALL show the attribution notice that the chosen Movie Data Provider requires, on this screen or the About screen.
+- 3.4 [U] THE system SHALL show the attribution notice that the chosen Movie Data Provider requires on the About screen, linked from every screen.
 - 3.5 [W] IF a user who is not a Participant requests the Group Recommendation THEN THE system SHALL respond with status 403 and code `NOT_A_PARTICIPANT` (BR-19).
+- 3.6 [U] THE system SHALL label the Score as a "Match score" from 0 to 100 and SHALL NOT present it as a probability (D-29).
 
 ### Requirement 4: Vote (Must)
 **User Story:** As a Participant, I want to vote for one Ranked Movie, so that the group decision is fair.
@@ -174,6 +178,7 @@ Use case names are those in `docs/diagrams/use-case.puml`. The full map, with co
 | BR-18, BR-19 | 3.2, 3.5, 4.7 |
 | BR-19 | 1.9, 7.4 |
 | BR-20 | 1.2, 5.4, 7.4 |
+| BR-21 | 2.12 |
 
 ## Open items for Design
 Scoring formula and relative weight of Taste Profile vs Session Preference; how a Preferred Genre becomes Candidate Movies; where Ranked Movie details are stored within the Movie Data Provider's terms.

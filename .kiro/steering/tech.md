@@ -4,14 +4,11 @@ inclusion: always
 # Technology
 
 ## Decision status
-- **Confirmed:** Python for the backend and all recommendation and ranking logic. Docker for running the application.
-- **Proposed (not approved):** React + TypeScript + Vite frontend, FastAPI backend, Pydantic v2, SQLAlchemy 2.x, SQLite, short polling for Room updates, Docker Compose and the container layout below, `uv` for Python packaging, Alembic for database migrations, `httpx` for outbound calls, `pytest`, `ruff` and `mypy` for the backend, ESLint, Prettier, Vitest with Testing Library and Playwright for the frontend. Added in Design (D-37, D-49): nginx in the frontend container, Hypothesis for property-based tests, `argon2-cffi` for password hashing, `email-validator` for email syntax, `@axe-core/playwright` for accessibility checks, and CSS Modules with CSS custom properties for styling. Licenses are in `docs/THIRD_PARTY.md`.
+- **Confirmed (D-1, D-2, D-8, D-37, D-49, D-59):** Python for the backend and all recommendation and ranking logic, Docker for running the application, React + TypeScript + Vite frontend, FastAPI backend, Pydantic v2, SQLAlchemy 2.x, SQLite, short polling for Room updates, Docker Compose and the container layout below, `uv` for Python packaging, Alembic for database migrations, `httpx` for outbound calls, `pytest`, `ruff` and `mypy` for the backend, ESLint, Prettier, Vitest with Testing Library and Playwright for the frontend. Also: nginx in the frontend container, Hypothesis for property-based tests, `argon2-cffi` for password hashing, `email-validator` for email syntax, `@axe-core/playwright` for accessibility checks, and CSS Modules with CSS custom properties for styling. Licenses are in `docs/THIRD_PARTY.md`.
 - **Shared backend design (D-31):** modules and error precedence are in `structure.md`, the Movie Data Provider adapter and caching in `movie-data-api.md`, and Sessions, Guest tokens and Actor resolution in `security-privacy.md`. The feature designs refer to them.
 - **Open:** see "Open technical decisions" at the end of this file. It is the only list of open technical decisions.
 
-Treat Proposed items as working assumptions. Do not present them as final in specs or documentation. If a task depends on one, say so in the design.
-
-## Proposed stack, explained
+## Stack, explained
 The team knows Python well and has limited experience with the other tools. Each tool is free, widely documented and used at its basic level.
 
 | Technology | What it is | Why it fits MovieMatch |
@@ -26,16 +23,16 @@ The team knows Python well and has limited experience with the other tools. Each
 | Short polling | Browser asks for Room state every few seconds | Much simpler than WebSockets; a few seconds of delay is fine for voting |
 
 ## Container and deployment architecture
-Docker is Confirmed. Everything else in this section is Proposed. The diagram is the [UML Deployment diagram](../../docs/diagrams/deployment.png).
+This section is Confirmed, except the hosting location (Open). The diagram is the [UML Deployment diagram](../../docs/diagrams/deployment.png).
 - **Frontend container:** nginx serves the built web UI and forwards `/api` to the backend, so the browser sees one origin (D-32).
 - **Backend container:** runs the Python application with one worker process (D-38). It is the only component that calls the Movie Data Provider's API. The browser loads poster images from the provider's image server directly (D-50).
 - **Docker Compose:** coordinates the two containers on one application host, either a developer machine or a single hosted server. The hosting location is Open.
-- **Persistent Docker volume:** holds the SQLite database file (if SQLite is approved), so data survives container restarts and rebuilds.
+- **Persistent Docker volume:** holds the SQLite database file, so data survives container restarts and rebuilds.
 - **Credentials:** the Movie Data Provider's API keys and secrets are passed to the backend container at runtime from `.env`. They are never built into an image, never sent to the frontend, and never committed (see `security-privacy.md`).
 - No Kubernetes, no microservices and no extra infrastructure containers unless a requirement demands them.
 - Docker configuration files (`Dockerfile`, compose file) are not created yet. They are added with the first implementation task.
 
-Alternatives considered: Django with server-rendered pages (one runtime, but the swipe UI still needs custom JavaScript), full-stack Next.js (one language, but ranking would leave Python), WebSockets (lower latency, more complexity). All remain options until the stack is approved.
+Alternatives considered: Django with server-rendered pages (one runtime, but the swipe UI still needs custom JavaScript), full-stack Next.js (one language, but ranking would leave Python), WebSockets (lower latency, more complexity). The team chose the stack above on 30 Dec 2026 (D-8).
 
 ## Architecture principles
 1. **Simplicity first.** Use the smallest solution that meets the spec. No microservices, queues, caching servers, WebSockets or cloud database unless a requirement demands it. A new framework, service or dependency needs a written reason in the relevant design doc.
@@ -46,7 +43,7 @@ Alternatives considered: Django with server-rendered pages (one runtime, but the
 6. **Fail visibly.** Movie Data Provider errors, timeouts and rate limits map to defined API errors, never to silent empty results. Use timeouts and bounded retries on outbound calls.
 7. **Stateless API process.** Room state lives in the database, so the API can restart without losing Rooms.
 8. **Configuration through environment variables.** `.env.example` is committed with placeholders, `.env` never is.
-9. **Reproducible setup.** A reviewer must be able to install and run the app from the README with no undisclosed manual steps. The intended path is Docker. Docker Compose is the proposed way to start everything.
+9. **Reproducible setup.** A reviewer must be able to install and run the app from the README with no undisclosed manual steps. The intended path is Docker. Docker Compose starts everything.
 
 ## Dependency policy
 - Add a dependency only when it removes real work. Record a one-line justification in the pull request. Prefer the standard library and built-in framework features.
@@ -58,7 +55,7 @@ Alternatives considered: Django with server-rendered pages (one runtime, but the
 - Code, identifiers, comments and commit messages are in English.
 - Language-specific rules are in `python-conventions.md` and `frontend-conventions.md`.
 
-## Performance targets (Proposed, refine in requirements)
+## Performance targets
 - Typical API response (excluding Movie Data Provider calls) under 300 ms on a developer laptop.
 - Group Recommendation for a full Room computed in under 1 s.
 - Room state changes reach other Participants within [5 s]. The short polling interval is chosen in Design so that this target holds.
@@ -68,12 +65,10 @@ Alternatives considered: Django with server-rendered pages (one runtime, but the
 - Hooks are used where they automate a useful check.
 
 ## Open technical decisions
-This is the only list of open technical decisions. Open product decisions are listed only in `product.md`. Items marked Proposed above are not Open: they wait for team approval.
-- Movie Data Provider: TMDB is preferred (D-18) but not final until the licensing questions in `docs/DECISIONS.md` F-22 are answered by TMDB. The endpoints and cache durations are set in the designs (D-28, conditional on the same answer).
-- Hosting: a local-only demo or a hosted server, and where.
+This is the only list of open technical decisions. Open product decisions are listed only in `product.md`.
+- Hosting: where the app runs. The course requires a link that everyone can use on 12 Jan 2027, so a local-only demo is not enough.
 - The exact container configuration (Dockerfiles and compose file), created with the first implementation task.
-- MCP server: GitHub MCP is proposed (D-45).
 - CI.
 - Project license.
-- Collaboration tools: task tracker (GitHub Issues and Projects proposed, D-51) and team chat (see `workflow.md`).
+- Team chat (see `workflow.md`). The task tracker is decided (D-51).
 - Redistribution permission for `docs/course-requirements.md` (instructor confirmation needed).
