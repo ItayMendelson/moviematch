@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-e", "GITHUB_PERSONAL_ACCESS_TOKEN",
+        "-e", "GITHUB_TOOLSETS",
+        "-e", "GITHUB_LOCKDOWN_MODE",
+        "ghcr.io/github/github-mcp-server:v2.4.2"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${MOVIEMATCH_GITHUB_TOKEN}",
+        "GITHUB_TOOLSETS": "issues,pull_requests",
+        "GITHUB_LOCKDOWN_MODE": "1"
+      },
+      "autoApprove": []
+    }
+  }
+}
