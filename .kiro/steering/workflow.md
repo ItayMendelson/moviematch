@@ -5,7 +5,7 @@ inclusion: always
 # Team Workflow and AI Usage
 
 ## Current status
-Implementation towards the Beta milestone (4 Jan 2027, D-60). The three feature specs in `.kiro/specs/` (D-10) have `requirements.md`, `design.md` and `tasks.md`, traced in `docs/TRACEABILITY.md`; the waves are in `docs/TASK-PLAN.md` (D-54). The UI design is in `frontend-conventions.md` and `docs/ui/` (D-52). No application code, Docker files or MCP configuration exist yet. The `task-done-check` Skill with its hook and the `unslop-ui` Skill are in `.kiro/`.
+Implementation towards the Beta milestone (4 Jan 2027, D-60). The three feature specs in `.kiro/specs/` (D-10) have `requirements.md`, `design.md` and `tasks.md`, traced in `docs/TRACEABILITY.md`; the waves are in `docs/TASK-PLAN.md` (D-54). The UI design is in `frontend-conventions.md` and `docs/ui/` (D-52). No application code or Docker files exist yet. The GitHub MCP server is configured in `.kiro/settings/mcp.json` (D-45), and the 32 tracking issues exist (#15 to #46). The `task-done-check` Skill with its hook and the `unslop-ui` Skill are in `.kiro/`.
 
 ## Spec-driven flow
 Every feature goes: requirements (EARS, with acceptance criteria) -> design -> tasks -> implementation -> verification. Do not implement behavior that has no requirement. Specs live in `.kiro/specs/<feature>/`.
