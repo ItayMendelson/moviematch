@@ -42,9 +42,25 @@ class RoomAccess:
     participant: Participant
 
 
+ROOM_NOT_FOUND_MESSAGE = "Room not found."
+
+
 def room_not_found() -> AppError:
     """The one answer for a malformed, unknown or expired code (2.5, 5.4)."""
-    return AppError(404, "ROOM_NOT_FOUND", "Room not found.")
+    return AppError(404, "ROOM_NOT_FOUND", ROOM_NOT_FOUND_MESSAGE)
+
+
+class RoomExpiredError(AppError):
+    """The 404 for an expired Room, with the Room's id for the check on access (D-68).
+
+    The client sees exactly the answer of `room_not_found()`. The id only tells the exception
+    handler in `app/api/expired_rooms.py` which Room to delete, in its own transaction, after the
+    request's transaction has ended. The guard itself still only reads.
+    """
+
+    def __init__(self, room_id: int) -> None:
+        super().__init__(404, "ROOM_NOT_FOUND", ROOM_NOT_FOUND_MESSAGE)
+        self.room_id = room_id
 
 
 class RoomGuard:
@@ -59,8 +75,10 @@ class RoomGuard:
         room = db.scalar(
             select(Room).where(Room.code == code).execution_options(populate_existing=True)
         )
-        if room is None or is_expired(room.last_activity_at, self._clock.now()):
+        if room is None:
             raise room_not_found()
+        if is_expired(room.last_activity_at, self._clock.now()):
+            raise RoomExpiredError(room.id)  # deleted afterwards, in a separate transaction
         return room
 
     def check(
