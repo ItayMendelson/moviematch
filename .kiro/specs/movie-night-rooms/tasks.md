@@ -28,10 +28,10 @@ This spec builds on the shared foundation of `taste-profile-and-recommendations`
   - _Requirements: 4.4–4.6, 4.8, 5.2, 5.3, 7.3_
 
 - [ ] 3. Implement creating and joining Rooms
-  - [ ] 3.1 Implement `RoomService.create_room` (Registered Users only, creator becomes Host)
+  - [x] 3.1 Implement `RoomService.create_room` (Registered Users only, creator becomes Host)
     - Wave W2. Depends on: 1.2, 2, `taste-profile-and-recommendations` 5.1
     - _Requirements: 1.1, 1.3–1.6_
-  - [ ] 3.2 Implement joining for Registered Users and Guests with `GuestIdentityService` (hashed Guest token, `mm_guest_<CODE>` cookie), idempotent re-join, capacity, name checks and the join rate limit
+  - [x] 3.2 Implement joining for Registered Users and Guests with `GuestIdentityService` (hashed Guest token, `mm_guest_<CODE>` cookie), idempotent re-join, capacity, name checks and the join rate limit
     - Wave W2. Depends on: 3.1, `taste-profile-and-recommendations` 2.3
     - _Requirements: 2.1–2.13, 7.5_
   - [ ] 3.3 Build the "Join a Room" screen with the Guest notice (mockup `docs/ui/join.png`) and the "Create a Room" action for Registered Users, which opens the new Room (a placeholder page until 5.2)

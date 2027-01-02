@@ -20,9 +20,9 @@ H -> API : POST /api/rooms (Session cookie)
 API -> DB : insert Room (collecting) and Host Participant, one transaction
 API --> H : 201 {code, participant_id}
 G -> API : POST /api/rooms/{code}/participants {"display_name"}
-API -> API : rate limit, Matching of the code
-API -> DB : state, capacity and name checks; insert Guest; record Activity
-API --> G : 201 {participant_id, guest notice} + Guest cookie for this Room
+API -> API : join rate limit (429 comes first, even before the body is read)
+API -> DB : one transaction: Matching of the code, existing participation,\nstate, capacity and name checks; insert Guest; record Activity
+API --> G : 201 {code, participant_id, display_name, guest_notice}\n+ Guest cookie for this Room (a repeated join gets 200 and no cookie)
 loop every 2 s while the Room screen is open
   H -> API : GET /api/rooms/{code}
   API --> H : 200 {version, participants}

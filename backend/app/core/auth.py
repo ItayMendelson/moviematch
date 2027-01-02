@@ -28,10 +28,11 @@ SESSION_COOKIE = "mm_session"
 GUEST_COOKIE_PREFIX = "mm_guest_"
 TOKEN_BYTES = 32  # 256 bits
 
-GuestCode = Literal["GUEST_NOT_ALLOWED", "GUEST_CANNOT_RATE"]
+GuestCode = Literal["GUEST_NOT_ALLOWED", "GUEST_CANNOT_RATE", "GUEST_CANNOT_CREATE_ROOM"]
 _GUEST_MESSAGES: dict[GuestCode, str] = {
     "GUEST_NOT_ALLOWED": "Guests cannot use account features.",
     "GUEST_CANNOT_RATE": "Guests cannot rate Movies.",
+    "GUEST_CANNOT_CREATE_ROOM": "Guests cannot create a Room.",
 }
 
 
@@ -172,6 +173,22 @@ def set_session_cookie(response: Response, token: str, *, days: int, secure: boo
         token,
         max_age=days * 24 * 60 * 60,
         path="/",
+        httponly=True,
+        samesite="lax",
+        secure=secure,
+    )
+
+
+def set_guest_cookie(
+    response: Response, room_code: str, token: str, *, max_age_seconds: int, secure: bool
+) -> None:
+    """The only place that sets `mm_guest_<CODE>` (`security-privacy.md`, D-33, D-87).
+    `room_code` is the normalized code. `Path=/api`, so that account endpoints see the Guest."""
+    response.set_cookie(
+        f"{GUEST_COOKIE_PREFIX}{room_code}",
+        token,
+        max_age=max_age_seconds,
+        path="/api",
         httponly=True,
         samesite="lax",
         secure=secure,
