@@ -81,6 +81,9 @@ good, and it does not replace the screenshots.
 For each new screen, save to `docs/ui/reviews/<screen>/`: `first.png`, `final.png` (same width and
 theme) and `review.md` from the template. Keep `first.png` even when it is ugly, because it shows what
 the loop changed. Never recreate it afterwards. Record only checks that were really run.
+Keep nothing else except at most one extra image that shows the other theme and size. Save the working
+screenshots outside the repository, for example in `/tmp`. When `review.md` records a result that was
+seen on a screenshot which is not kept, it says "checked on a screenshot, not kept".
 
 ## Rules
 
