@@ -1,4 +1,5 @@
-"""Alembic migrations 0001 (users and sessions, task 2.1) and 0002 (movie catalog, task 3.2)."""
+"""Alembic migrations 0001 (users and sessions, task 2.1), 0002 (movie catalog, task 3.2) and
+0003 (Room tables, `movie-night-rooms` task 1.1)."""
 
 from alembic import command
 from alembic.autogenerate import compare_metadata
@@ -24,6 +25,20 @@ ALLOWED_COLUMNS = {
     "movies": {"id", "title", "year", "poster_path", "genre_ids", "fetched_at"},
     "genres": {"id", "name", "fetched_at"},
     "provider_cache": {"key", "movie_ids", "fetched_at"},
+    # Room tables (`movie-night-rooms` task 1.1). A Guest has a display name and the hash of a
+    # token, nothing else (BR-16, `security-privacy.md`). Session Preferences are shown to the Room.
+    "rooms": {"id", "code", "state", "version", "created_at", "last_activity_at"},
+    "participants": {
+        "id",
+        "room_id",
+        "user_id",
+        "display_name",
+        "guest_token_hash",
+        "is_host",
+        "joined_at",
+    },
+    "session_preferences": {"participant_id", "preferred_genre_id", "submitted_at"},
+    "inspiration_movies": {"participant_id", "position", "movie_id"},
 }
 
 

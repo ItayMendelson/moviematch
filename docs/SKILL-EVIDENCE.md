@@ -642,6 +642,38 @@ I read each citing test and ran 12 temporary mutations of `group.py` (restored a
 - Three tests for D-90 to D-92 (invalid Session Preference, no or duplicate Participants, no candidates) cite no criterion, so the script does not count them.
 These verdicts are the agent's judgment and need a team member's review in the pull request.
 
+## 2027-01-02 18:07, commit 4e0ea97 with uncommitted changes
+`check_task.py task rooms 1`
+
+```
+movie-night-rooms task 1: PARTIAL
+5 passed, 0 failed, 0 missing, 2 deferred
+  passed   1.2  backend/tests/integration/test_room_codes.py::test_req_1_2_the_generator_draws_every_character_with_secrets_choice
+           requirement: [U] THE system SHALL generate every Room Code from a cryptographically secure random source.
+  deferred 1.3  still open in task 3.1, 3.4
+           requirement: [U] THE system SHALL give each Room exactly one Host (BR-20).
+  passed   1.7  backend/tests/integration/test_room_codes.py::test_req_1_7_every_generated_code_has_6_characters_from_the_alphabet
+           requirement: [U] THE system SHALL give every Room Code exactly [6] characters (BR-12).
+  passed   1.8  backend/tests/integration/test_room_codes.py::test_req_1_8_a_code_already_used_by_a_room_is_drawn_again
+           requirement: [U] THE system SHALL give every Room Code a value not used by any active Room (BR-12).
+  passed   2.12  backend/tests/integration/test_room_codes.py::test_req_2_12_matching_ignores_case_and_surrounding_spaces, backend/tests/integration/test_room_codes.py::test_req_2_12_a_malformed_code_gives_none, backend/tests/integration/test_room_codes.py::test_req_2_12_non_ascii_input_is_malformed, backend/tests/integration/test_room_codes.py::test_req_2_12_matching_finds_the_stored_room_in_every_spelling
+           requirement: [U] THE system SHALL compare Room Codes by Matching.
+  deferred 5.1  still open in task 6
+           requirement: [E] WHEN a Room has had no Activity for [24] hours THE system SHALL delete the Room, its Participants, Guest data, Session Preferences and Votes, and SHALL stop accepting its Room Code (BR-16).
+  passed   7.4  backend/tests/integration/test_room_codes.py::test_req_7_4_a_code_carries_at_least_30_bits
+           requirement: Security. [U] THE system SHALL generate Room Codes with at least 30 bits of entropy ([6] characters from an alphabet of at least 32 symbols).
+```
+### Agent review
+I read each citing test. I also ran 7 temporary mutations of `room_codes.py` (each restored afterwards, file hash checked, full checks run again): `secrets.choice` replaced by `random.choice`, the database lookup removed, `CODE_LENGTH` 6 to 5, an alphabet symbol replaced by `I`, and no non-ASCII check, `strip()` instead of `strip(" ")`, and one redraw fewer. Each made at least one test fail.
+- 1.2: **COVERS.** A spy replaces `secrets.choice` before the generator is built and must see exactly 6 calls, each with the 32-symbol alphabet. Replacing the source with `random.choice` fails 2 tests. The test cannot show that a caller never passes its own `choice`; no caller does.
+- 1.7: **COVERS.** 500 generated codes each have 6 characters, all from the alphabet. Setting the length to 5 fails 6 tests.
+- 1.8: **COVERS** the generator. With two Rooms already holding the first two scripted draws, it returns the third, and all three stored codes differ. Removing the lookup fails 3 tests. The whole of "no two active Rooms" (the unique index together with `create_room`) is left to task 3.4.
+- 2.12: **PARTLY.** Four tests check case, surrounding spaces, malformed and non-ASCII input ("ſ", "ß"), and a lookup of a stored Room in every spelling. Each rule fails when broken. No code calls `match_room_code` yet, so that the join and the Room view use it is left to tasks 3.2 and 3.4.
+- 7.4: **COVERS.** The test computes the entropy from the real alphabet and length and requires 30 bits. It is a check of constants. Generated codes are checked against the same constants by the 1.7 test.
+- 1.3 and 5.1 are deferred, so they get no verdict. Task 1.1 cites 1.3 and 5.1 in `tasks.md`, but no Room table test cites them: the one-Host index gives "at most one Host" only, and expiry is task 6.
+- The schema tests (`test_room_tables.py`, `test_migration_0003.py`) cite no criterion, so the script does not count them. They cover the keys, the CHECK names, the cascades and the user-deletion failure of D-93 to D-95.
+These verdicts are the agent's judgment and need a team member's review in the pull request.
+
 ## 2027-01-02 18:24, commit 4e0ea97 with uncommitted changes
 `check_task.py task taste 5.1`
 
