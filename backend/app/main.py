@@ -15,6 +15,7 @@ from app.api.auth import router as auth_router
 from app.api.me import router as me_router
 from app.api.movies import router as movies_router
 from app.api.provider_errors import install_provider_error_handler
+from app.api.rooms import router as rooms_router
 from app.core.auth import GuestLookup, lookup_guest_participations
 from app.core.clock import Clock, SystemClock
 from app.core.config import Settings
@@ -24,10 +25,15 @@ from app.core.rate_limit import SlidingWindowLimiter
 from app.providers.base import MovieDataProvider
 from app.providers.factory import provider_from_settings
 from app.providers.tmdb import TmdbProvider
+from app.services.activity_tracker import ActivityTracker
 from app.services.auth_service import AuthService, sign_in_limiter
+from app.services.guest_identity import GuestIdentityService
 from app.services.movie_catalog import MovieCatalog
 from app.services.passwords import PasswordHashing
 from app.services.privacy_notice_service import PrivacyNoticeService
+from app.services.room_codes import RoomCodeGenerator
+from app.services.room_guard import RoomGuard
+from app.services.room_service import RoomService, join_limiter
 
 
 def create_app(
@@ -38,6 +44,7 @@ def create_app(
     provider: MovieDataProvider | None = None,
     password_hashing: PasswordHashing | None = None,
     sign_in_rate_limiter: SlidingWindowLimiter | None = None,
+    join_rate_limiter: SlidingWindowLimiter | None = None,
 ) -> FastAPI:
     settings = settings if settings is not None else Settings.from_env(os.environ)
     engine = make_engine(settings.database_url)
@@ -81,11 +88,21 @@ def create_app(
         app.state.session_factory, app.state.clock
     )
 
+    app.state.join_limiter = join_rate_limiter if join_rate_limiter is not None else join_limiter()
+    app.state.room_service = RoomService(
+        app.state.session_factory,
+        RoomGuard(app.state.clock),
+        ActivityTracker(app.state.clock),
+        RoomCodeGenerator(),
+        GuestIdentityService(),
+        app.state.clock,
+    )
     install_error_handlers(app)
     install_provider_error_handler(app)
     app.include_router(auth_router)
     app.include_router(me_router)
     app.include_router(movies_router)
+    app.include_router(rooms_router)
     # Added last, so it wraps the error middleware and error responses also get CORS headers.
     # CORS allows only the configured frontend origin (taste-profile-and-recommendations 11.2).
     app.add_middleware(

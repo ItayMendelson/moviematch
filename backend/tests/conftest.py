@@ -99,6 +99,7 @@ def app(settings: Settings, clock: FixedClock, monotonic: FakeMonotonic) -> Iter
         clock=clock,
         password_hashing=fast_password_hashing(),
         sign_in_rate_limiter=SlidingWindowLimiter(5, 600, clock=monotonic),
+        join_rate_limiter=SlidingWindowLimiter(11, 60, clock=monotonic),
     )
     yield app
     app.state.engine.dispose()
