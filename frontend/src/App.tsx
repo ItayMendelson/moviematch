@@ -1,10 +1,22 @@
-import { TEXT } from './text.ts';
+import { Navigate, Route, Routes } from 'react-router';
+import { AboutPage } from './pages/AboutPage.tsx';
+import { NotFoundPage } from './pages/NotFoundPage.tsx';
+import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
+import { PLACEHOLDER_ROUTES } from './routes.ts';
 
-// Placeholder until the frontend shell exists (task 4).
 export function App() {
   return (
-    <main>
-      <h1>{TEXT.appName}</h1>
-    </main>
+    <Routes>
+      <Route path="/" element={<Navigate to="/join" replace />} />
+      {PLACEHOLDER_ROUTES.map((route) => (
+        <Route
+          key={route.path}
+          path={route.path}
+          element={<PlaceholderPage title={route.title} chrome={route.chrome} />}
+        />
+      ))}
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   );
 }

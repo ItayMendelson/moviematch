@@ -44,10 +44,11 @@ The design system and the screen mockups are in [docs/ui/](../../docs/ui/README.
 | `--color-cta` | `#D7263D` | Seat red | The one main action per screen (CTA), the Love Rating, the "Your Vote" tag | Confirmed |
 | `--color-on-cta` | `#FFFFFF` | | Labels and icons on Seat red | Confirmed |
 | `--color-accent` | `#F2636A` | Exit-sign red | Links, focus ring, progress, the selected-card border, Match score text, error borders | Confirmed |
-| `--color-like` | `#F3B5AE` | Blush | The Like Rating button, label in `--color-bg` | Confirmed |
+| `--color-like` | `#F3B5AE` | Blush | The Like Rating button, label in `--color-ink` | Confirmed |
 | `--color-dislike` | `#3A414D` | | The Dislike Rating button, label in `--color-text` | Confirmed |
-| `--color-success` | `#4CC38A` | Exit green | "Preference submitted", "Voted", "Voting open"; always with a text label | Confirmed |
-| `--color-letterboard` | `#F2F0EA` | Letter board | Room Code tiles and the Selected Movie ticket, text in `--color-bg` | Confirmed |
+| `--color-success` | `#4CC38A` | Exit green | "Preference submitted", "Voted", "Voting open"; always with a text label, in `--color-ink` on a filled chip | Confirmed |
+| `--color-letterboard` | `#F2F0EA` | Letter board | Room Code tiles and the Selected Movie ticket, text in `--color-ink` | Confirmed |
+| `--color-ink` | `#14171C` | Ink | Labels on fills that do not change with the theme: Blush, Exit green and the letter board. The same in both themes (D-85). Never use `--color-bg` for these labels: in the light theme it is paper. | Proposed (D-85) |
 | `--color-border` | `#6E7684` | | Borders of inputs, secondary buttons and chips | Confirmed (D-53) |
 | `--color-cta-hover` | `#C41F35` | | CTA hover | Confirmed (D-53) |
 | `--color-cta-pressed` | `#B81E33` | | CTA pressed | Confirmed (D-53) |
@@ -64,10 +65,10 @@ WCAG 2.1 contrast ratios, computed with the relative-luminance formula (F-37). A
 | **Text `#EEF0F3` on CTA `#D7263D`** | **4.34** | **Fails for normal text. Never use Projector white on Seat red.** |
 | **CTA `#D7263D` as text on bg** | **3.62** | **Large text and icons only.** Seat red is a fill, not a text color. |
 | On-CTA on CTA hover / pressed | 5.84 / 6.42 | Pass. Hover darkens, because a lighter red fails with white labels. |
-| Bg `#14171C` on Like `#F3B5AE` | 10.29 | Pass |
+| Ink `#14171C` on Like `#F3B5AE` | 10.29 | Pass |
 | Text on Dislike `#3A414D` | 9.00 | Pass |
-| Bg on success `#4CC38A`; success on bg / on surface | 8.11; 8.11 / 7.04 | Pass |
-| Bg on letter board `#F2F0EA` | 15.76 | Pass |
+| Ink on success `#4CC38A`; success on bg / on surface | 8.11; 8.11 / 7.04 | Pass |
+| Ink on letter board `#F2F0EA` | 15.76 | Pass |
 | Border `#6E7684` on bg / on surface | 3.92 / 3.41 | Pass for control borders (3:1) |
 | **Surface `#1F242C` against bg** | **1.15** | **A card edge alone never identifies a control.** Controls have a border or a filled CTA. |
 
@@ -79,9 +80,9 @@ Rules that follow from the check:
 - **Text over posters:** never directly on a poster image. Captions go on `--color-surface` below or beside the poster.
 
 ### Light theme (D-55)
-The app starts in the theme of the device's `prefers-color-scheme` setting. A theme switch in the header (and on the Join screen, for Guests) changes it; the choice is kept in `localStorage` under `mm_theme` and never sent to the server (`taste-profile-and-recommendations` 11.8). Tokens are set on `:root[data-theme="dark"]` and `:root[data-theme="light"]`, so components never name a theme. Mockup: [Room view, light theme](../../docs/ui/room-light.png).
+The app starts in the theme of the device's `prefers-color-scheme` setting. A theme switch in the header, and in the top row of Sign in, Register and Join (D-82), changes it, so every screen has one; the choice is kept in `localStorage` under `mm_theme` and never sent to the server (`taste-profile-and-recommendations` 11.8). Tokens are set on `:root[data-theme="dark"]` and `:root[data-theme="light"]`, so components never name a theme. Mockup: [Room view, light theme](../../docs/ui/room-light.png).
 
-Only these tokens change. Seat red, on-CTA white, Blush, Exit green fills, the hover and pressed reds and the letter board are shared.
+Only these tokens change. Seat red, on-CTA white, Ink, Blush, Exit green fills, the hover and pressed reds and the letter board are shared.
 
 | Token | Dark | Light | Light use |
 | --- | --- | --- | --- |
@@ -103,6 +104,8 @@ Only these tokens change. Seat red, on-CTA white, Blush, Exit green fills, the h
 | Success text `#1E7A4F` on bg / surface | 4.88 / 5.31 | Pass |
 | White on CTA `#D7263D` | 4.96 | Pass (same as dark) |
 | Border `#7D8592` on bg / surface | 3.42 / 3.72 | Pass for control borders (3:1) |
+| Ink `#14171C` on Like / success / letter board | 10.29 / 8.11 / 15.76 | Pass (same as dark, because Ink does not change) |
+| **Bg `#F7F5F0` as a label on Like / letter board** | **1.60 / 1.05** | **Fails. Never use `--color-bg` as a label on a shared fill. Use `--color-ink` (D-85).** |
 | **Blush `#F3B5AE` against bg** | **1.60** | **The Like button needs its 2 px `--color-border` border in the light theme.** |
 | **Surface `#FFFFFF` against bg** | **1.09** | Same rule as dark: a card edge alone never identifies a control. |
 
@@ -110,17 +113,17 @@ Only these tokens change. Seat red, on-CTA white, Blush, Exit green fills, the h
 - **Display and headings:** Big Shoulders (condensed signage face), weights 800 and 900, line height 0.85 to 1.0. Used for the wordmark, screen titles, rank numbers, Room Code tiles and poster placeholders. Fallback: `"Arial Narrow", system-ui, sans-serif`.
 - **Body and UI text:** Instrument Sans, weights 400, 500 and 600, line height 1.5. Fallback: `system-ui, sans-serif`.
 - **Scale** (px, base 16): display 64 and 44 to 52 on phones, heading 40, title 24, body 16 (minimum for running text), small 13. Labels under 13 px are not used.
-- **Font files:** self-hosted from `frontend/public/fonts/` with their OFL license files. No third-party font CDN, so visitors' IP addresses are not sent to a font provider (D-49). The design canvas loads Google Fonts only as a mockup tool. Licenses are in `docs/THIRD_PARTY.md`.
+- **Font files:** self-hosted from `frontend/public/fonts/` with their OFL license files (Big Shoulders Display ExtraBold and Black, Instrument Sans Regular, Medium and SemiBold, D-83). No third-party font CDN, so visitors' IP addresses are not sent to a font provider (D-49). The design canvas loads Google Fonts only as a mockup tool. Licenses are in `docs/THIRD_PARTY.md`.
 
 ### Signature components
 | Component | Rule | Criteria |
 | --- | --- | --- |
-| **Rating buttons** | Four buttons, each with an icon and a word: Love (Seat red), Like (Blush), Dislike (`--color-dislike`), Haven't watched (transparent, dashed `--color-border`, the neutral `skip`). 56 px high, 2 × 2 grid under the swipe card. | `taste-profile-and-recommendations` 5.2, 5.3, 11.5 |
+| **Rating buttons** | Four buttons, each with an icon and a word: Love (Seat red), Like (Blush, label in `--color-ink`), Dislike (`--color-dislike`), Haven't watched (transparent, dashed `--color-border`, the neutral `skip`). 56 px high, 2 × 2 grid under the swipe card. | `taste-profile-and-recommendations` 5.2, 5.3, 11.5 |
 | **Onboarding progress** | A film strip of [10] cells, filled with `--color-accent`, plus the text "6 of 10 Ratings". `role="img"` with the same text as its accessible name. | `taste-profile-and-recommendations` 5.4 |
-| **Room Code letter board** | Six `--color-letterboard` tiles in Big Shoulders 900 on a `#0D0F13` board. Decorative (`aria-hidden`); the code is also given as text and in the "Copy Room Code" button. | `movie-night-rooms` 4.1 |
-| **Participant status chips** | Text first: "Preference submitted", "Waiting", "Voted", "Host", "Guest". Success chips are filled `--color-success` with a check icon. | `movie-night-rooms` 4.1, 4.2 |
+| **Room Code letter board** | Six `--color-letterboard` tiles with `--color-ink` letters in Big Shoulders 900 on a `#0D0F13` board. Decorative (`aria-hidden`); the code is also given as text and in the "Copy Room Code" button. | `movie-night-rooms` 4.1 |
+| **Participant status chips** | Text first: "Preference submitted", "Waiting", "Voted", "Host", "Guest". Success chips are filled `--color-success` with a check icon and a label in `--color-ink`. | `movie-night-rooms` 4.1, 4.2 |
 | **Ranked Movie card** | Rank in Big Shoulders, poster, title, year and genres, "Match score NN" and the Vote count as text, as two values with a gap between them and no separator character. The current Vote has a 2 px `--color-accent` border, `aria-pressed="true"` and the tag "Your Vote". | `group-recommendations-and-voting` 3.1, 4.10, 7.6 |
-| **Selected Movie ticket** | A `--color-letterboard` ticket with the poster, title, Vote count and Room Code. | `group-recommendations-and-voting` 5.8 |
+| **Selected Movie ticket** | A `--color-letterboard` ticket with the poster, title, Vote count and Room Code, text in `--color-ink`. | `group-recommendations-and-voting` 5.8 |
 | **State card** | One card for error, empty and loading states, with one next step (for example "Try again" on 503). | `taste-profile-and-recommendations` 5.8, 8.8 |
 
 ### Shape, space and motion
@@ -156,6 +159,6 @@ Use **one CTA per screen**, for example "Join Room", "Start voting", "Submit Ses
 Mockups for the main screens are in [docs/ui/](../../docs/ui/README.md). Navigation is kept as text on purpose: only the Room part is non-obvious, and the Room states diagram (`docs/diagrams/room-states.puml`) already shows it.
 - A Registered User goes Sign in or Register, then the privacy notice (until acknowledged), then Onboarding (until the Taste Profile is initialized), then "Picked for you". From there they rate more, create a Room (and become its Host) or join one.
 - A Guest starts at "Join a Room" and goes straight to the Room view.
-- Every screen except Sign in, Register and Join has a header with the MovieMatch wordmark and an account menu (Rating history, About, Sign out, Delete account).
+- Every screen except Sign in, Register and Join has a header with the MovieMatch wordmark, an account menu (Rating history, About, Sign out, Delete account) and the theme switch. Sign in, Register and Join have a top row instead: the wordmark, one link to the neighbouring screen and the theme switch (D-82). An account menu item is added only when the task that implements it is done, so that no item does nothing.
 - The About screen holds the Movie Data Provider attribution and is linked from the footer of every screen (`movie-data-api.md` rule 8).
 - Room screens follow the Room state: `collecting` shows the Room view, `voting` the Group Recommendation, `awaiting_host_choice` the tie choice (Host) or a waiting message (others), and `closed` the Selected Movie. Polling moves every Participant to the next screen within [5] s (`group-recommendations-and-voting` 5.8).

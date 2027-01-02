@@ -1,0 +1,36 @@
+.page {
+  min-height: 100dvh;
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+}
+
+.main {
+  flex: 1;
+  padding: var(--space-6) 0 var(--space-12);
+}
+
+.skip {
+  position: absolute;
+  left: var(--space-4);
+  top: -100px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.skip:focus {
+  top: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .frame {
+    padding: 0 var(--space-12);
+  }
+}
