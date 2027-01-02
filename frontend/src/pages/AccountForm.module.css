@@ -1,0 +1,79 @@
+/* Shared layout of Sign in, Register and the privacy notice. Phone: one column, like join.png.
+   Desktop: the title and lead on the left, the form on the right, like About. */
+/* Phone: the layout fills the screen, so the action area can sit at the bottom, where the thumb
+   reaches it (frontend-conventions.md, Action bar). */
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-8);
+}
+
+.title {
+  font-size: var(--font-size-display-phone);
+}
+.title:focus {
+  outline: none;
+}
+
+.lead {
+  margin-top: var(--space-3);
+  max-width: 34em;
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 480px;
+}
+
+/* The stored-data note is a different level from the field hints, so it gets more space above. */
+.note {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.statements {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 5fr 4fr;
+    grid-template-rows: none;
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .actions {
+    margin-top: var(--space-2);
+    padding-top: 0;
+  }
+
+  .title {
+    font-size: var(--font-size-display);
+  }
+
+  .form {
+    padding-top: var(--space-4);
+  }
+
+  .actions {
+    align-items: flex-start;
+  }
+}

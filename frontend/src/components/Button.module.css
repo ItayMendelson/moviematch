@@ -25,6 +25,34 @@
   background: var(--color-cta-pressed);
 }
 
+/* Loading: the label stays and a spinner appears; the fill stays Seat red, so nothing jumps. */
+.loading {
+  gap: var(--space-3);
+  cursor: progress;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 3px solid transparent;
+  border-top-color: currentColor;
+  border-right-color: currentColor;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
 .secondary {
   background: transparent;
   color: var(--color-text);

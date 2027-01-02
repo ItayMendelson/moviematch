@@ -1,0 +1,19 @@
+/* Errors: an accent border and icon plus a plain-language message (frontend-conventions.md). */
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-md);
+}
+
+.empty {
+  display: contents;
+}
+
+.icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-accent);
+}

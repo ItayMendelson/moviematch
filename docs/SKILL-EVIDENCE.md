@@ -958,6 +958,187 @@ Each criterion was compared with its citing tests. Three rules were broken on pu
 - 2.13: **COVERS.** Case, `casefold` (Straße and STRASSE), trimming, composed and decomposed forms, the Host's name and a Registered name as the other side; a Registered User is never rejected; the name is stored as typed; six parallel Guests with one name get one seat.
 - 7.5: **PARTLY.** The test captures DEBUG logs (including SQL statements) and stdout and stderr for a new join, a repeated join, four rejected joins, broken JSON and a crash whose message contains the name and token, and finds zero occurrences; it first checks that logs were captured. Missing: the uvicorn access log is not part of a test. A manual run through nginx with Docker Compose found 0 lines with the test names or the token in the backend container log.
 - Not counted by the script, but checked: the second seat of a person with both a Session and a Guest token (a known limitation, D-87), a user deleted after the Actor was resolved (401), the documented `display_name` type in the OpenAPI schema, and the join rate limit per Client.
+
+These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 19:44, commit ddb6dec with uncommitted changes
+`check_task.py task taste 5.3 --junit C:\Users\raz43\AppData\Local\Temp\mm-vitest-junit.xml`
+
+```
+taste-profile-and-recommendations task 5.3: PARTIAL
+1 passed, 0 failed, 0 missing, 3 deferred
+  deferred 1.4  still open in task 5.4
+           requirement: [E] WHEN the registration form is shown THE system SHALL state what is stored (display name, email, password hash, Ratings, Room activity) and why.
+  passed   4.1  backend/tests/integration/test_me.py::test_req_4_1_new_user_has_not_acknowledged_the_notice, backend/tests/integration/test_me.py::test_req_4_1_acknowledging_the_notice_is_recorded
+           requirement: [S] WHILE a Registered User has not acknowledged the privacy notice THE system SHALL show the notice before accepting that user's first Rating.
+  deferred 4.3  still open in task 5.4
+           requirement: [U] THE system SHALL state in the notice that Ratings are private to the user, are deleted with the account, and are never shown to other Participants.
+  deferred 4.4  still open in task 5.4
+           requirement: [U] THE system SHALL state in the notice that poster images are loaded from the Movie Data Provider, which receives the user's IP address (D-50).
+```
+
+## 2027-01-02 19:44, commit ddb6dec with uncommitted changes
+`check_task.py task taste 5.4 --junit C:\Users\raz43\AppData\Local\Temp\mm-vitest-junit.xml`
+
+```
+taste-profile-and-recommendations task 5.4: PARTIAL
+16 passed, 0 failed, 0 missing, 4 deferred
+  passed   1.1  backend/tests/integration/test_register.py::test_req_1_1_registration_creates_the_user_and_signs_them_in
+           requirement: [E] WHEN a visitor submits a display name, an email address and a password that all pass validation THE system SHALL create a Registered User and sign them in.
+  passed   1.2  backend/tests/integration/test_register.py::test_req_1_2_display_name_of_1_to_40_characters_is_accepted, backend/tests/integration/test_register.py::test_req_1_2_display_name_outside_1_to_40_characters_is_rejected
+           requirement: [U] THE system SHALL accept a display name of 1 to 40 characters.
+  passed   1.3  backend/tests/integration/test_account_secrets.py::test_req_9_4_no_secrets_in_responses_or_logs, backend/tests/integration/test_register.py::test_req_1_3_only_an_argon2id_hash_of_the_password_is_stored, backend/tests/integration/test_register.py::test_req_1_3_production_hasher_settings, backend/tests/unit/test_passwords.py::test_production_settings_hash_with_argon2id_rfc9106_low_memory
+           requirement: [U] THE system SHALL store only a salted hash of the password, created with argon2id or bcrypt, and SHALL NOT store or log the plain password (security-privacy.md).
+  deferred 1.4  still open in task 5.3
+           requirement: [E] WHEN the registration form is shown THE system SHALL state what is stored (display name, email, password hash, Ratings, Room activity) and why.
+  passed   1.5  backend/tests/integration/test_register.py::test_req_1_5_already_registered_email_gets_email_taken, backend/tests/integration/test_register.py::test_req_1_5_parallel_registrations_give_one_account_and_one_email_taken
+           requirement: [W] IF the email address is already registered THEN THE system SHALL reject the request with status 409 and code `EMAIL_TAKEN` and SHALL NOT create an account.
+  passed   1.6  backend/tests/integration/test_register.py::test_req_1_2_display_name_outside_1_to_40_characters_is_rejected, backend/tests/integration/test_register.py::test_req_1_6_invalid_field_gets_invalid_input_naming_the_field, backend/tests/integration/test_register.py::test_req_1_8_syntactically_invalid_email_is_rejected
+           requirement: [W] IF the display name, email or password fails the rule in 1.2, 1.8 or 1.9 THEN THE system SHALL reject the request with status 400 and code `INVALID_INPUT`, identifying the failing field.
+  passed   1.7  backend/tests/integration/test_register.py::test_req_1_7_unknown_field_gets_invalid_input
+           requirement: [W] IF the request contains a field that is not part of the registration form THEN THE system SHALL reject it with status 400 and code `INVALID_INPUT`.
+  passed   1.8  backend/tests/integration/test_register.py::test_req_1_8_syntactically_valid_email_is_accepted, backend/tests/integration/test_register.py::test_req_1_8_syntactically_invalid_email_is_rejected
+           requirement: [U] THE system SHALL accept an email address only if it is syntactically valid.
+  passed   1.9  backend/tests/integration/test_register.py::test_req_1_9_password_needs_at_least_8_characters
+           requirement: [U] THE system SHALL accept a password only if it has at least [8] characters.
+  passed   2.1  backend/tests/integration/test_sign_in.py::test_req_2_1_correct_credentials_start_a_session_in_a_secure_cookie, backend/tests/integration/test_sign_in.py::test_req_2_1_email_letter_case_does_not_matter
+           requirement: [E] WHEN a Registered User submits a correct email and password THE system SHALL start a Session and set it in a cookie with `httpOnly` and `SameSite=Lax`.
+  passed   2.2  backend/tests/integration/test_sign_in.py::test_req_2_2_after_sign_out_the_cookie_no_longer_grants_access
+           requirement: [E] WHEN a signed-in user signs out THE system SHALL end the Session so the cookie no longer grants access.
+  passed   2.3  backend/tests/integration/test_sign_in.py::test_req_2_3_unknown_email_and_wrong_password_get_the_same_answer
+           requirement: [W] IF the email is unknown or the password is wrong THEN THE system SHALL respond with status 401 and code `INVALID_CREDENTIALS`, using the same message for both cases.
+  passed   2.4  backend/tests/integration/test_auth.py::test_req_2_4_request_without_session_gets_not_signed_in, backend/tests/integration/test_auth.py::test_req_2_4_unknown_session_token_gets_not_signed_in, backend/tests/integration/test_sign_in.py::test_req_2_4_registered_user_endpoints_without_session_get_not_signed_in
+           requirement: [W] IF a request to a Registered-User-only endpoint carries no valid Session THEN THE system SHALL respond with status 401 and code `NOT_SIGNED_IN`.
+  passed   2.5  backend/tests/integration/test_sign_in.py::test_req_2_5_sixth_attempt_after_five_failures_gets_too_many_attempts, backend/tests/integration/test_sign_in.py::test_req_2_5_block_ends_when_the_ten_minutes_have_passed, backend/tests/integration/test_sign_in.py::test_req_2_5_refused_attempts_do_not_extend_the_block, backend/tests/integration/test_sign_in.py::test_req_2_5_success_does_not_reset_earlier_failures, backend/tests/integration/test_sign_in.py::test_req_2_5_all_spellings_of_one_email_share_one_counter, backend/tests/integration/test_sign_in.py::test_req_2_5_unknown_emails_are_limited_too, backend/tests/integration/test_sign_in.py::test_req_2_5_parallel_wrong_attempts_reach_at_most_five_checks, backend/tests/integration/test_sign_in.py::test_req_2_5_an_unexpected_error_is_not_counted_as_a_failure, backend/tests/unit/test_rate_limit.py::test_req_2_5_sixth_attempt_is_blocked_after_five_failures, backend/tests/unit/test_rate_limit.py::test_req_2_5_block_ends_when_the_ten_minutes_have_passed, backend/tests/unit/test_rate_limit.py::test_req_2_5_failures_older_than_the_window_do_not_count, backend/tests/unit/test_rate_limit.py::test_req_2_5_checking_a_blocked_key_does_not_extend_the_block, backend/tests/unit/test_rate_limit.py::test_req_2_5_try_begin_counts_the_attempt_and_refuses_the_sixth, backend/tests/unit/test_rate_limit.py::test_req_2_5_refused_try_begin_records_nothing, backend/tests/unit/test_rate_limit.py::test_req_2_5_parallel_try_begin_gives_exactly_five_tickets
+           requirement: [W] IF [5] sign-in attempts for the same email fail within 10 minutes THEN THE system SHALL respond to further attempts with status 429 and code `TOO_MANY_ATTEMPTS` until the 10 minutes have passed.
+  passed   2.6  backend/tests/integration/test_auth.py::test_req_2_7_session_is_valid_at_seven_days_and_rejected_one_second_later, backend/tests/integration/test_sign_in.py::test_req_2_2_after_sign_out_the_cookie_no_longer_grants_access, backend/tests/integration/test_sign_in.py::test_req_2_7_session_on_api_me_ends_more_than_seven_days_after_sign_in
+           requirement: [U] THE system SHALL end every Session at sign-out or [7] days after it started, whichever comes first.
+  passed   2.7  backend/tests/integration/test_auth.py::test_req_2_7_session_is_valid_at_seven_days_and_rejected_one_second_later, backend/tests/integration/test_sign_in.py::test_req_2_7_session_on_api_me_ends_more_than_seven_days_after_sign_in
+           requirement: [W] IF a request carries a Session that started more than [7] days ago THEN THE system SHALL respond with status 401 and code `NOT_SIGNED_IN`.
+  passed   4.1  backend/tests/integration/test_me.py::test_req_4_1_new_user_has_not_acknowledged_the_notice, backend/tests/integration/test_me.py::test_req_4_1_acknowledging_the_notice_is_recorded
+           requirement: [S] WHILE a Registered User has not acknowledged the privacy notice THE system SHALL show the notice before accepting that user's first Rating.
+  deferred 4.2  still open in task 7.1
+           requirement: [W] IF a Rating is submitted before the notice is acknowledged THEN THE system SHALL reject it with status 409 and code `NOTICE_NOT_ACKNOWLEDGED`.
+  deferred 4.3  still open in task 5.3
+           requirement: [U] THE system SHALL state in the notice that Ratings are private to the user, are deleted with the account, and are never shown to other Participants.
+  deferred 4.4  still open in task 5.3
+           requirement: [U] THE system SHALL state in the notice that poster images are loaded from the Movie Data Provider, which receives the user's IP address (D-50).
+```
+
+### Agent review
+
+The two runs above (19:44) counted no frontend test. The frontend test titles cited the spec through a template variable (`${SPEC} 1.4: …`), and the script reads titles as source text, so it saw no citation. The titles were rewritten with the spec folder name written out; the tests themselves did not change. The runs below (19:45 and 19:46) are the valid ones. Both runs are kept as evidence.
+
+## 2027-01-02 19:45, commit ddb6dec with uncommitted changes
+`check_task.py task taste 5.3 --junit C:\Users\raz43\AppData\Local\Temp\mm-vitest-junit.xml`
+
+```
+taste-profile-and-recommendations task 5.3: PASS
+4 passed, 0 failed, 0 missing, 0 deferred
+  passed   1.4  frontend/tests/register.test.tsx::taste-profile-and-recommendations 1.4: the form states what is stored and why
+           requirement: [E] WHEN the registration form is shown THE system SHALL state what is stored (display name, email, password hash, Ratings, Room activity) and why.
+  passed   4.1  backend/tests/integration/test_me.py::test_req_4_1_new_user_has_not_acknowledged_the_notice, backend/tests/integration/test_me.py::test_req_4_1_acknowledging_the_notice_is_recorded, frontend/tests/privacy-notice.test.tsx::taste-profile-and-recommendations 4.1: a user who has not acknowledged the notice and opens %s sees the notice first, frontend/tests/privacy-notice.test.tsx::taste-profile-and-recommendations 4.1: a user who already acknowledged it and opens /privacy-notice goes to rating, frontend/tests/privacy-notice.test.tsx::taste-profile-and-recommendations 4.1: "Continue to rating" records the acknowledgement once and opens rating, frontend/tests/sign-in.test.tsx::taste-profile-and-recommendations 2.1, 4.1: signing in before the notice is acknowledged opens the notice
+           requirement: [S] WHILE a Registered User has not acknowledged the privacy notice THE system SHALL show the notice before accepting that user's first Rating.
+  passed   4.3  frontend/tests/privacy-notice.test.tsx::taste-profile-and-recommendations 4.3: the notice says Ratings are private, deleted with the account and never shown to others
+           requirement: [U] THE system SHALL state in the notice that Ratings are private to the user, are deleted with the account, and are never shown to other Participants.
+  passed   4.4  frontend/tests/privacy-notice.test.tsx::taste-profile-and-recommendations 4.4: the notice says posters come from the Movie Data Provider, which receives the IP address
+           requirement: [U] THE system SHALL state in the notice that poster images are loaded from the Movie Data Provider, which receives the user's IP address (D-50).
+```
+
+### Agent review
+
+- 1.4: **COVERS.** The test reads the Register text and requires each stored item (display name, email address, password hash, Ratings, Movies shown for rating, Room activity) and each purpose. It also checks that the text does not mention deletion (D-66). The text is shown before the user submits, as "when the registration form is shown" requires.
+- 4.1: **COVERS** together with the backend tests of the 5.2 review. A user who has not acknowledged the notice and opens `/onboarding`, `/recommendations` or `/history` sees the notice first, and signing in before acknowledging opens it too. A user who acknowledged it is sent on from `/privacy-notice`. "Continue to rating" records it with one request. Removing either half of the notice guard made these tests fail (3 and 2 tests). The Rating block itself (4.2) is task 7.1.
+- 4.3: **COVERS.** The test requires the exact sentence: Ratings are private, never shown to other Participants, and deleted with the account. The text matches the criterion. Account deletion itself comes with task 10.
+- 4.4: **COVERS.** The test requires the exact sentence about posters and the IP address. Removing that sentence from the screen made this test fail.
+
+These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 19:46, commit ddb6dec with uncommitted changes
+`check_task.py task taste 5.4 --junit C:\Users\raz43\AppData\Local\Temp\mm-vitest-junit.xml`
+
+```
+taste-profile-and-recommendations task 5.4: PARTIAL
+19 passed, 0 failed, 0 missing, 1 deferred
+  passed   1.1  backend/tests/integration/test_register.py::test_req_1_1_registration_creates_the_user_and_signs_them_in, frontend/tests/register.test.tsx::taste-profile-and-recommendations 1.1: a valid form creates the account, signs in and opens the privacy notice
+           requirement: [E] WHEN a visitor submits a display name, an email address and a password that all pass validation THE system SHALL create a Registered User and sign them in.
+  passed   1.2  backend/tests/integration/test_register.py::test_req_1_2_display_name_of_1_to_40_characters_is_accepted, backend/tests/integration/test_register.py::test_req_1_2_display_name_outside_1_to_40_characters_is_rejected, frontend/tests/register.test.tsx::taste-profile-and-recommendations 1.2, 1.9: an invalid value is caught before sending (name %j), frontend/tests/register.test.tsx::taste-profile-and-recommendations 1.2, 1.9: the boundary values 40 characters and 8 characters are sent
+           requirement: [U] THE system SHALL accept a display name of 1 to 40 characters.
+  passed   1.3  backend/tests/integration/test_account_secrets.py::test_req_9_4_no_secrets_in_responses_or_logs, backend/tests/integration/test_register.py::test_req_1_3_only_an_argon2id_hash_of_the_password_is_stored, backend/tests/integration/test_register.py::test_req_1_3_production_hasher_settings, backend/tests/unit/test_passwords.py::test_production_settings_hash_with_argon2id_rfc9106_low_memory
+           requirement: [U] THE system SHALL store only a salted hash of the password, created with argon2id or bcrypt, and SHALL NOT store or log the plain password (security-privacy.md).
+  passed   1.4  frontend/tests/register.test.tsx::taste-profile-and-recommendations 1.4: the form states what is stored and why
+           requirement: [E] WHEN the registration form is shown THE system SHALL state what is stored (display name, email, password hash, Ratings, Room activity) and why.
+  passed   1.5  backend/tests/integration/test_register.py::test_req_1_5_already_registered_email_gets_email_taken, backend/tests/integration/test_register.py::test_req_1_5_parallel_registrations_give_one_account_and_one_email_taken, frontend/tests/register.test.tsx::taste-profile-and-recommendations 1.5: EMAIL_TAKEN marks the email field, keeps the values and offers sign-in
+           requirement: [W] IF the email address is already registered THEN THE system SHALL reject the request with status 409 and code `EMAIL_TAKEN` and SHALL NOT create an account.
+  passed   1.6  backend/tests/integration/test_register.py::test_req_1_2_display_name_outside_1_to_40_characters_is_rejected, backend/tests/integration/test_register.py::test_req_1_6_invalid_field_gets_invalid_input_naming_the_field, backend/tests/integration/test_register.py::test_req_1_8_syntactically_invalid_email_is_rejected, frontend/tests/register.test.tsx::taste-profile-and-recommendations 1.6: INVALID_INPUT naming a field marks that field (%s), frontend/tests/register.test.tsx::taste-profile-and-recommendations 1.6: INVALID_INPUT naming an unknown field shows the general error (D-66)
+           requirement: [W] IF the display name, email or password fails the rule in 1.2, 1.8 or 1.9 THEN THE system SHALL reject the request with status 400 and code `INVALID_INPUT`, identifying the failing field.
+  passed   1.7  backend/tests/integration/test_register.py::test_req_1_7_unknown_field_gets_invalid_input
+           requirement: [W] IF the request contains a field that is not part of the registration form THEN THE system SHALL reject it with status 400 and code `INVALID_INPUT`.
+  passed   1.8  backend/tests/integration/test_register.py::test_req_1_8_syntactically_valid_email_is_accepted, backend/tests/integration/test_register.py::test_req_1_8_syntactically_invalid_email_is_rejected
+           requirement: [U] THE system SHALL accept an email address only if it is syntactically valid.
+  passed   1.9  backend/tests/integration/test_register.py::test_req_1_9_password_needs_at_least_8_characters, frontend/tests/register.test.tsx::taste-profile-and-recommendations 1.2, 1.9: an invalid value is caught before sending (name %j), frontend/tests/register.test.tsx::taste-profile-and-recommendations 1.2, 1.9: the boundary values 40 characters and 8 characters are sent
+           requirement: [U] THE system SHALL accept a password only if it has at least [8] characters.
+  passed   2.1  backend/tests/integration/test_sign_in.py::test_req_2_1_correct_credentials_start_a_session_in_a_secure_cookie, backend/tests/integration/test_sign_in.py::test_req_2_1_email_letter_case_does_not_matter, frontend/tests/sign-in.test.tsx::taste-profile-and-recommendations 2.1, 4.1: signing in before the notice is acknowledged opens the notice, frontend/tests/sign-in.test.tsx::taste-profile-and-recommendations 2.1: signing in after the notice was acknowledged opens rating
+           requirement: [E] WHEN a Registered User submits a correct email and password THE system SHALL start a Session and set it in a cookie with `httpOnly` and `SameSite=Lax`.
+  passed   2.2  backend/tests/integration/test_sign_in.py::test_req_2_2_after_sign_out_the_cookie_no_longer_grants_access, frontend/tests/session.test.tsx::taste-profile-and-recommendations 2.2: "Sign out" ends the Session and opens sign-in, frontend/tests/session.test.tsx::taste-profile-and-recommendations 2.2: after signing out, opening an account screen leads to sign-in
+           requirement: [E] WHEN a signed-in user signs out THE system SHALL end the Session so the cookie no longer grants access.
+  passed   2.3  backend/tests/integration/test_sign_in.py::test_req_2_3_unknown_email_and_wrong_password_get_the_same_answer, frontend/tests/sign-in.test.tsx::taste-profile-and-recommendations 2.3: wrong credentials show one message and clear the password
+           requirement: [W] IF the email is unknown or the password is wrong THEN THE system SHALL respond with status 401 and code `INVALID_CREDENTIALS`, using the same message for both cases.
+  passed   2.4  backend/tests/integration/test_auth.py::test_req_2_4_request_without_session_gets_not_signed_in, backend/tests/integration/test_auth.py::test_req_2_4_unknown_session_token_gets_not_signed_in, backend/tests/integration/test_sign_in.py::test_req_2_4_registered_user_endpoints_without_session_get_not_signed_in, frontend/tests/session.test.tsx::taste-profile-and-recommendations 2.4: a signed-out visitor who opens %s goes to sign-in
+           requirement: [W] IF a request to a Registered-User-only endpoint carries no valid Session THEN THE system SHALL respond with status 401 and code `NOT_SIGNED_IN`.
+  passed   2.5  backend/tests/integration/test_sign_in.py::test_req_2_5_sixth_attempt_after_five_failures_gets_too_many_attempts, backend/tests/integration/test_sign_in.py::test_req_2_5_block_ends_when_the_ten_minutes_have_passed, backend/tests/integration/test_sign_in.py::test_req_2_5_refused_attempts_do_not_extend_the_block, backend/tests/integration/test_sign_in.py::test_req_2_5_success_does_not_reset_earlier_failures, backend/tests/integration/test_sign_in.py::test_req_2_5_all_spellings_of_one_email_share_one_counter, backend/tests/integration/test_sign_in.py::test_req_2_5_unknown_emails_are_limited_too, backend/tests/integration/test_sign_in.py::test_req_2_5_parallel_wrong_attempts_reach_at_most_five_checks, backend/tests/integration/test_sign_in.py::test_req_2_5_an_unexpected_error_is_not_counted_as_a_failure, backend/tests/unit/test_rate_limit.py::test_req_2_5_sixth_attempt_is_blocked_after_five_failures, backend/tests/unit/test_rate_limit.py::test_req_2_5_block_ends_when_the_ten_minutes_have_passed, backend/tests/unit/test_rate_limit.py::test_req_2_5_failures_older_than_the_window_do_not_count, backend/tests/unit/test_rate_limit.py::test_req_2_5_checking_a_blocked_key_does_not_extend_the_block, backend/tests/unit/test_rate_limit.py::test_req_2_5_try_begin_counts_the_attempt_and_refuses_the_sixth, backend/tests/unit/test_rate_limit.py::test_req_2_5_refused_try_begin_records_nothing, backend/tests/unit/test_rate_limit.py::test_req_2_5_parallel_try_begin_gives_exactly_five_tickets, frontend/tests/sign-in.test.tsx::taste-profile-and-recommendations 2.5: too many attempts shows how long to wait, and the form stays usable
+           requirement: [W] IF [5] sign-in attempts for the same email fail within 10 minutes THEN THE system SHALL respond to further attempts with status 429 and code `TOO_MANY_ATTEMPTS` until the 10 minutes have passed.
+  passed   2.6  backend/tests/integration/test_auth.py::test_req_2_7_session_is_valid_at_seven_days_and_rejected_one_second_later, backend/tests/integration/test_sign_in.py::test_req_2_2_after_sign_out_the_cookie_no_longer_grants_access, backend/tests/integration/test_sign_in.py::test_req_2_7_session_on_api_me_ends_more_than_seven_days_after_sign_in
+           requirement: [U] THE system SHALL end every Session at sign-out or [7] days after it started, whichever comes first.
+  passed   2.7  backend/tests/integration/test_auth.py::test_req_2_7_session_is_valid_at_seven_days_and_rejected_one_second_later, backend/tests/integration/test_sign_in.py::test_req_2_7_session_on_api_me_ends_more_than_seven_days_after_sign_in
+           requirement: [W] IF a request carries a Session that started more than [7] days ago THEN THE system SHALL respond with status 401 and code `NOT_SIGNED_IN`.
+  passed   4.1  backend/tests/integration/test_me.py::test_req_4_1_new_user_has_not_acknowledged_the_notice, backend/tests/integration/test_me.py::test_req_4_1_acknowledging_the_notice_is_recorded, frontend/tests/privacy-notice.test.tsx::taste-profile-and-recommendations 4.1: a user who has not acknowledged the notice and opens %s sees the notice first, frontend/tests/privacy-notice.test.tsx::taste-profile-and-recommendations 4.1: a user who already acknowledged it and opens /privacy-notice goes to rating, frontend/tests/privacy-notice.test.tsx::taste-profile-and-recommendations 4.1: "Continue to rating" records the acknowledgement once and opens rating, frontend/tests/sign-in.test.tsx::taste-profile-and-recommendations 2.1, 4.1: signing in before the notice is acknowledged opens the notice
+           requirement: [S] WHILE a Registered User has not acknowledged the privacy notice THE system SHALL show the notice before accepting that user's first Rating.
+  deferred 4.2  still open in task 7.1
+           requirement: [W] IF a Rating is submitted before the notice is acknowledged THEN THE system SHALL reject it with status 409 and code `NOTICE_NOT_ACKNOWLEDGED`.
+  passed   4.3  frontend/tests/privacy-notice.test.tsx::taste-profile-and-recommendations 4.3: the notice says Ratings are private, deleted with the account and never shown to others
+           requirement: [U] THE system SHALL state in the notice that Ratings are private to the user, are deleted with the account, and are never shown to other Participants.
+  passed   4.4  frontend/tests/privacy-notice.test.tsx::taste-profile-and-recommendations 4.4: the notice says posters come from the Movie Data Provider, which receives the IP address
+           requirement: [U] THE system SHALL state in the notice that poster images are loaded from the Movie Data Provider, which receives the user's IP address (D-50).
+```
+
+### Agent review
+
+5.4 is the test task for 5.1 to 5.3. The backend verdicts for 1.1 to 1.9, 2.1 to 2.7 and 4.1 are in the 5.1 and 5.2 reviews; the verdicts for 1.4, 4.1, 4.3 and 4.4 are in the 5.3 review above. The new frontend tests add the screen side:
+
+- 1.1, 1.5, 1.6: **COVERS** on the screen. A valid form opens the notice signed in. `EMAIL_TAKEN` marks the email field, keeps all values and offers "Sign in instead". `INVALID_INPUT` naming a field marks and focuses that field, and an unknown name gives the general message (D-66).
+- 1.2, 1.9: **COVERS** the client check, which only gives quicker feedback; the backend decides (5.1 review). Empty, spaces-only and 41-character names and 7- and 129-character passwords are caught before sending; 40 and 8 are sent.
+- 2.1, 2.3, 2.5: **COVERS** on the screen. Sign-in opens the notice or rating by the notice status; wrong credentials show the one message and clear the password; 429 shows the wait text and keeps the form usable.
+- 2.2: **COVERS.** "Sign out" sends one request, opens `/sign-in` and disappears from the menu; an account screen then leads to sign-in.
+- 2.4: **COVERS** on the screen: a signed-out visitor on every account screen goes to sign-in.
+- 4.2: no verdict. Deferred to task 7.1 (the Rating endpoint).
+
+Not tied to a criterion but tested: a double submit sends one request (removing the guard made 4 tests fail), a Guest (403) is sent to sign-in, `/join` and `/rooms/...` never redirect, the loading and error cards, a 401 during the notice, and the autofill attributes.
+
+These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 20:07, commit 626370c with uncommitted changes
+`check_task.py task taste 4 --junit C:\Users\raz43\AppData\Local\Temp\mm-vitest-junit.xml`
+
+```
+taste-profile-and-recommendations task 4: PASS
+4 passed, 0 failed, 0 missing, 0 deferred
+  passed   8.5  frontend/tests/about.test.tsx::taste-profile-and-recommendations 8.5: About screen attribution, frontend/tests/shell.test.tsx::taste-profile-and-recommendations 8.5: has a footer link to About, frontend/tests/shell.test.tsx::taste-profile-and-recommendations 8.5: the footer link opens the About screen from another screen
+           requirement: [U] THE system SHALL show the attribution notice that the chosen Movie Data Provider requires, on the About screen, linked from every screen (movie-data-api.md).
+  passed   11.4  frontend/tests/contrast.test.ts::taste-profile-and-recommendations 11.4: %s contrast table, frontend/tests/contrast.test.ts::taste-profile-and-recommendations 11.4: pairs documented as failing
+           requirement: Accessibility. [U] THE system SHALL meet the accessibility thresholds in `frontend-conventions.md` (WCAG 2.1 level AA) on every screen of this spec.
+  passed   11.7  backend/tests/unit/test_providers_tmdb.py::test_req_11_7_every_request_asks_for_en_us
+           requirement: Language. [U] THE system SHALL show all user interface text in English only (D-11).
+  passed   11.8  frontend/tests/contrast.test.ts::taste-profile-and-recommendations 11.8: both themes define the documented tokens, frontend/tests/shell.test.tsx::taste-profile-and-recommendations 11.8: has the theme switch, frontend/tests/theme.test.tsx::taste-profile-and-recommendations 11.8: theme
+           requirement: Usability. [U] THE system SHALL offer a dark theme and a light theme on every screen, SHALL start in the dark theme until the user chooses one, and SHALL keep the user's choice on that device (D-55, D-67).
+```
+
+### Agent review
+
+Run after the requirement change of D-67 (the app starts dark instead of following the device's color-scheme setting). Only 11.8 changed; the verdicts for 8.5, 11.4 and 11.7 of the earlier task 4 run stand.
+
+- 11.8: **COVERS.** Both themes exist on every screen (`contrast.test.ts` checks the tokens of both, `shell.test.tsx` the switch on every route). `theme.test.tsx` checks the new start and the kept choice: a device set to light starts dark with nothing stored, a change of the device setting changes nothing, `index.html` sets `data-theme="dark"` before any script, the switch stores the choice, light survives a reload, an invalid stored value and blocked `localStorage` give dark. A real browser with a light color scheme against Docker confirmed it: dark on the first visit, also with every script blocked, and light after choosing it and reloading.
+
 These verdicts are the agent's judgment and need a team member's review in the pull request.
 
 ## 2027-01-02 19:02, commit ddb6dec with uncommitted changes

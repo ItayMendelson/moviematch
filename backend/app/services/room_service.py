@@ -23,6 +23,7 @@ from app.models import Participant, Room, User
 from app.models.room import MAX_DISPLAY_NAME_LENGTH
 from app.services.activity_tracker import ActivityTracker
 from app.services.auth_service import AccountGoneError
+from app.services.display_names import has_forbidden_characters
 from app.services.guest_identity import GuestIdentityService
 from app.services.room_codes import RoomCodeGenerator
 from app.services.room_guard import RoomGuard
@@ -35,7 +36,6 @@ JOIN_WINDOW_SECONDS = 60
 GUEST_NOTICE = (
     "Guest participation is temporary. Your name and choices are deleted with this Room."  # 2.3
 )
-_INVALID_CATEGORIES = frozenset({"Cc", "Cs"})  # control characters and surrogates
 
 
 def join_limiter() -> SlidingWindowLimiter:
@@ -71,7 +71,7 @@ def clean_guest_name(raw: object) -> str | None:
     name = raw.strip()
     if not 1 <= len(name) <= MAX_DISPLAY_NAME_LENGTH:
         return None
-    if any(unicodedata.category(char) in _INVALID_CATEGORIES for char in name):
+    if has_forbidden_characters(name):
         return None
     return name
 

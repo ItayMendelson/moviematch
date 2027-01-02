@@ -10,9 +10,58 @@ export const TEXT = {
     ratingHistory: 'Rating history',
     signIn: 'Sign in',
     register: 'Register',
+    signOut: 'Sign out',
     account: 'Account',
     accountMenu: 'Account menu',
     footer: 'Footer',
+  },
+  signIn: {
+    title: 'Sign in',
+    lead: 'Sign in to rate Movies and get Personal Recommendations.',
+    email: 'Email',
+    password: 'Password',
+    submit: 'Sign in',
+  },
+  register: {
+    title: 'Register',
+    lead: 'Create an account so your Ratings are saved across visits.',
+    displayName: 'Display name',
+    displayNameHint: '1 to 40 characters. Others in a Room will see it.',
+    email: 'Email',
+    password: 'Password',
+    passwordHint: 'At least 8 characters.',
+    // What is stored and why (taste-profile-and-recommendations 1.4, 11.6; D-66).
+    stored:
+      'We store your display name, your email address, a hash of your password (never the password itself), your Ratings, the Movies shown to you for rating, and your Room activity. We use them to sign you in, to learn your taste and to run your Movie Night Rooms. Nothing is used for marketing.',
+    submit: 'Create account',
+  },
+  privacyNotice: {
+    title: 'Before you rate',
+    // taste-profile-and-recommendations 4.3
+    ratingsPrivate:
+      'Your Ratings are private. Only you can see them. Other Participants in a Room never see them, and they are deleted when you delete your account.',
+    // taste-profile-and-recommendations 4.4 (D-50)
+    posters:
+      'Poster images load directly from the Movie Data Provider, TMDB, so it receives your IP address.',
+    submit: 'Continue to rating',
+  },
+  accountErrors: {
+    emailTaken: 'An account with this email already exists.',
+    signInInstead: 'Sign in instead',
+    invalidCredentials: 'Email or password is incorrect.',
+    tooManyAttempts:
+      'Too many sign-in attempts for this email. Wait up to 10 minutes, then try again.',
+    displayName: 'Enter a display name of 1 to 40 characters.',
+    email: 'Enter a valid email address, for example name@example.com.',
+    emailMissing: 'Enter your email address.',
+    passwordLength: 'Use at least 8 and at most 128 characters.',
+    passwordMissing: 'Enter your password.',
+    serverProblem: 'MovieMatch had a problem on its side. Try again in a moment.',
+    // INVALID_INPUT that names a field the form does not know (D-66).
+    unknownField:
+      'MovieMatch could not accept one of the values. Check the form, then send it again.',
+    signOutFailed: 'You could not be signed out. Try again.',
+    sessionCheckFailed: 'MovieMatch could not check whether you are signed in.',
   },
   theme: {
     switchToLight: 'Switch to light theme',

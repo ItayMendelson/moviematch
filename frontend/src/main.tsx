@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
+import { SessionProvider } from './session/SessionProvider.tsx';
 import { initTheme } from './theme.ts';
 import './styles/tokens.css';
 import './styles/global.css';
@@ -17,7 +18,9 @@ initTheme();
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <SessionProvider>
+        <App />
+      </SessionProvider>
     </BrowserRouter>
   </StrictMode>,
 );

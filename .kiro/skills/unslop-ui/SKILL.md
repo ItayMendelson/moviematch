@@ -52,8 +52,22 @@ When restyling, first list what already works and keep it.
 
 Take them at 390 × 844 and 1280 × 800, in the dark theme and the light theme.
 
+The app always starts dark and ignores the browser's color scheme (D-67), so `--color-scheme`
+does not change the theme. A plain command gives the dark theme:
+
 ```bash
-npx playwright screenshot --viewport-size=390,844 --color-scheme=dark --full-page <url> <file>.png
+npx playwright screenshot --viewport-size=390,844 --full-page <url> <file>.png
+```
+
+For the light theme, set `mm_theme` to `light` in `localStorage` before the page loads, inside a
+Playwright script:
+
+```js
+const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+await context.addInitScript(() => window.localStorage.setItem('mm_theme', 'light'));
+const page = await context.newPage();
+await page.goto(url);
+await page.screenshot({ path: 'file.png', fullPage: true });
 ```
 
 - **Use `FakeProvider` only.** Never open a screen with real TMDB data for this loop. A screenshot

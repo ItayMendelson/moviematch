@@ -171,6 +171,45 @@ def test_req_1_6_invalid_field_gets_invalid_input_naming_the_field(
     assert _users(app) == []
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "\u0000abc",  # NUL at the start; str.strip() keeps it
+        "Ada\u0000",  # NUL at the end
+        "Ada\nLovelace",  # newline inside the name
+        "Ada\u007f",  # DEL
+        "Ada\u0085Lovelace",  # NEL, a C1 control character
+    ],
+)
+def test_req_1_6_display_name_with_control_characters_gets_invalid_input(
+    app: FastAPI, client: TestClient, name: str
+) -> None:
+    """taste-profile-and-recommendations 1.6
+
+    Control characters (Unicode category Cc) are refused, with the same rule as Guest names
+    (`movie-night-rooms` 2.8, D-65). Without it such a name is stored and later breaks the
+    length CHECK of `participants`, which gives a 500 when the user creates or joins a Room.
+    """
+    status, code, message = _error(register(client, display_name=name))
+    assert (status, code) == (400, "INVALID_INPUT")
+    assert "'display_name'" in message
+    assert _users(app) == []
+
+
+@pytest.mark.parametrize("name", ["אדה לאבלייס", "Ada 🎬", "Zoë Ångström", "  דנה  "])
+def test_req_1_2_names_in_other_scripts_and_with_an_emoji_are_accepted(
+    app: FastAPI, client: TestClient, name: str
+) -> None:
+    """taste-profile-and-recommendations 1.2
+
+    The control-character rule refuses only categories Cc and Cs: Hebrew, accented Latin
+    letters and an emoji stay valid, and the stored name is the typed one, trimmed.
+    """
+    response = register(client, display_name=name)
+    assert response.status_code == 201
+    assert _users(app)[0].display_name == name.strip()
+
+
 def test_req_1_7_unknown_field_gets_invalid_input(app: FastAPI, client: TestClient) -> None:
     """taste-profile-and-recommendations 1.7"""
     body = {"display_name": "Ada", "email": ADA_EMAIL, "password": ADA_PHRASE, "admin": True}
