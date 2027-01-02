@@ -305,3 +305,45 @@ taste-profile-and-recommendations task 6.2: PASS
 - 7.1: **COVERS**, same tests as in the 6.1 review above. They assert the values of the design 3.2 table.
 - 8.1: **COVERS**, same tests as in the 6.1 review above, now including the 6-decimal tie-break regression and the fixed limit of 10.
 These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 17:29, commit 85c8ea6 with uncommitted changes
+`check_task.py task group 2`
+
+```
+group-recommendations-and-voting task 2: PASS
+10 passed, 0 failed, 0 missing, 0 deferred
+  passed   2.2  backend/tests/unit/test_ranking_group.py::test_req_2_2_example_4_1_participant_scores, backend/tests/unit/test_ranking_group.py::test_req_2_2_example_4_1_group_scores_and_order, backend/tests/unit/test_ranking_group.py::test_req_2_2_example_4_2_what_the_minimum_term_does, backend/tests/unit/test_ranking_group.py::test_req_2_2_example_4_3_two_inspiration_movies_count_the_better_match, backend/tests/unit/test_ranking_group.py::test_req_2_2_each_participant_changes_the_result
+           requirement: [U] THE system SHALL include in the computation every Participant's Session Preference, Inspiration Movies and Preferred Genres alike (BR-7).
+  passed   2.3  backend/tests/unit/test_ranking_group.py::test_req_2_2_example_4_1_participant_scores, backend/tests/unit/test_ranking_group.py::test_req_2_2_example_4_1_group_scores_and_order, backend/tests/unit/test_ranking_group.py::test_req_2_3_current_preferences_come_first, backend/tests/unit/test_ranking_group.py::test_req_2_3_best_taste_cannot_beat_a_genre_match_with_the_worst_taste, backend/tests/unit/test_ranking_group.py::test_req_2_3_initialized_taste_is_included_with_weight_0_3
+           requirement: [U] THE system SHALL include the Taste Profile of every Registered User Participant whose profile is initialized (BR-7).
+  passed   2.4  backend/tests/unit/test_ranking_group.py::test_req_2_2_example_4_1_participant_scores, backend/tests/unit/test_ranking_group.py::test_req_2_2_example_4_1_group_scores_and_order, backend/tests/unit/test_ranking_group.py::test_req_2_4_example_4_1_without_the_guest, backend/tests/unit/test_ranking_group.py::test_req_2_4_guest_affects_the_result_through_the_session_preference_alone, backend/tests/unit/test_ranking_group.py::test_req_2_4_no_taste_profile_means_the_session_score_alone
+           requirement: [U] THE system SHALL let a Participant without an initialized Taste Profile, including every Guest, affect the result through the Session Preference alone.
+  passed   2.5  backend/tests/unit/test_ranking_group.py::test_req_2_5_a_guests_preferred_genre_changes_the_score
+           requirement: [U] THE system SHALL let a Guest's Preferred Genre change the Score compared with the same Room in which that Guest's Preferred Genre is a different genre, for every Candidate Movie that has exactly one of the two genres.
+  passed   2.6  backend/tests/unit/test_ranking_group.py::test_req_2_6_skip_ratings_do_not_change_the_group_ranking
+           requirement: [U] THE system SHALL NOT let a Rating of `skip` change any Movie's Score (BR-3).
+  passed   2.7  backend/tests/unit/test_ranking_group.py::test_req_2_7_identical_inputs_give_identical_results_in_any_order, backend/tests/unit/test_ranking_group.py::test_req_2_7_equal_scores_are_ordered_by_ascending_movie_id, backend/tests/unit/test_ranking_group.py::test_req_2_7_the_order_uses_the_score_rounded_to_six_decimals
+           requirement: [U] THE system SHALL return identical Ranked Movies, Scores and order for identical inputs. Equal Scores SHALL be ordered by ascending Movie ID.
+  passed   2.8  backend/tests/unit/test_ranking_group.py::test_req_2_8_at_most_five_ranked_movies
+           requirement: [U] THE system SHALL return no more than [5] Ranked Movies.
+  passed   2.9  backend/tests/unit/test_ranking_group.py::test_req_2_9_the_module_imports_only_pure_ranking_code
+           requirement: [U] THE scoring functions SHALL be pure: they SHALL NOT access the network, the database or the clock (tech.md principle 4).
+  passed   2.10  backend/tests/unit/test_ranking_group.py::test_req_2_10_ranks_are_consecutive_from_one
+           requirement: [U] THE system SHALL number the Ranked Movies with consecutive ranks starting at 1.
+  passed   2.11  backend/tests/unit/test_ranking_group.py::test_req_2_11_each_movie_appears_once
+           requirement: [U] THE system SHALL include each Movie at most once in a Group Recommendation.
+```
+### Agent review
+I read each citing test and ran 12 temporary mutations of `group.py` (restored afterwards, file hash checked). Each mutation made at least one test fail. Counts are failed tests out of 23 in `test_ranking_group.py`: taste term removed 7, taste forced on Guests 13, session weight 0.6 instead of 0.7 5, minimum term dropped 3, no rounding of G 1, tie order reversed 2, limit + 1 2, ranks from 0 2, no merge of duplicates 1, `max` replaced by `min` over Inspiration Movies 1, Preferred Genre always matching 8, `import random` added 1.
+- 2.2: **COVERS.** The example 4.1 tests check every Participant's `u` and every `G` against the design table, for Inspiration Movies (Eli) and Preferred Genres (Dana, Gal). A separate test removes each Participant in turn and requires every score to change. Example 4.2 and 4.3 check the minimum term and the maximum over two Inspiration Movies.
+- 2.3: **COVERS.** Dana's `T`, `u` and the weight 0.3 are checked, also for an empty mapping (initialized, affinity 0.5). Removing the taste term or changing the 0.7 weight fails 5 to 7 tests.
+- 2.4: **COVERS.** A Participant with `taste=None` gets `u = Sess` (checked for Inspiration Movies and a Preferred Genre), and the example without Gal gives A, B, C, D while with Gal it gives B, D, A, C.
+- 2.5: **COVERS.** Changing Gal's genre from Drama to Comedy moves C and D by at least 0.8/3 and leaves A (neither genre) and B (both genres) unchanged.
+- 2.6: **COVERS**, with a limit. The test builds the affinities with the real `genre_affinities`, with and without three skip Ratings whose genres the candidates have, and requires identical affinities and identical rankings. A second assertion shows that a different Rating changes the ranking. I reasoned that counting skip would change an affinity; I did not mutate `taste.py`, which this task may not change. `group.py` never sees a Rating, so the skip rule itself sits in `taste.non_skip`.
+- 2.7: **COVERS.** 20 random shuffles of candidates and Participants give an identical result. Equal scores order by ascending ID, and a test where the scores differ only beyond 6 decimals checks that the rounded value decides.
+- 2.8: **COVERS.** Eight candidates give 5, three give 3, and `limit` is respected. The constant is asserted to be 5.
+- 2.9: **PARTLY.** The test reads the imports of `group.py` with `ast` and requires them to be within an allowlist, so an added `random`, `time`, `httpx` or `app.providers` import fails it. It would still pass if the code opened a file, or imported a module through `__import__`. That matches design Property 10 ("imports nothing from ...") but is weaker than "SHALL NOT access the network, the database or the clock".
+- 2.10: **COVERS.** Ranks are `[1, 2, 3, 4, 5]` for six candidates and `[1, 2]` for two.
+- 2.11: **COVERS.** Duplicate candidate IDs give one entry with united genres, in either input order.
+- Three tests for D-90 to D-92 (invalid Session Preference, no or duplicate Participants, no candidates) cite no criterion, so the script does not count them.
+These verdicts are the agent's judgment and need a team member's review in the pull request.
