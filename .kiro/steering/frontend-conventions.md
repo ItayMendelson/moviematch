@@ -80,7 +80,7 @@ Rules that follow from the check:
 - **Text over posters:** never directly on a poster image. Captions go on `--color-surface` below or beside the poster.
 
 ### Light theme (D-55)
-The app starts in the theme of the device's `prefers-color-scheme` setting. A theme switch in the header, and in the top row of Sign in, Register and Join (D-82), changes it, so every screen has one; the choice is kept in `localStorage` under `mm_theme` and never sent to the server (`taste-profile-and-recommendations` 11.8). Tokens are set on `:root[data-theme="dark"]` and `:root[data-theme="light"]`, so components never name a theme. Mockup: [Room view, light theme](../../docs/ui/room-light.png).
+The app always starts in the dark theme; the device's `prefers-color-scheme` setting is not used (D-67). A theme switch in the header, and in the top row of Sign in, Register and Join (D-82), changes it, so every screen has one; the choice is kept in `localStorage` under `mm_theme` and never sent to the server (`taste-profile-and-recommendations` 11.8). Tokens are set on `:root[data-theme="dark"]` and `:root[data-theme="light"]`, so components never name a theme. Mockup: [Room view, light theme](../../docs/ui/room-light.png).
 
 Only these tokens change. Seat red, on-CTA white, Ink, Blush, Exit green fills, the hover and pressed reds and the letter board are shared.
 

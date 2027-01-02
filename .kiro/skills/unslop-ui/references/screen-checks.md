@@ -13,7 +13,7 @@ Mark each case `OK`, `PROBLEM` or `NOT CHECKED`, with the screenshot that shows 
 | --- | --- | --- |
 | Phone, 390 px | No sideways scroll, nothing cut off, the CTA is reachable with the thumb | Design |
 | Desktop, 1280 px | The width is used on purpose, not one stretched phone column | Design |
-| Light and dark theme | Both look finished; text, borders and the Like button stay readable | taste 11.8, D-55 |
+| Light and dark theme | Both look finished; text, borders and the Like button stay readable. The app starts dark; take light screenshots with `mm_theme` set to `light` | taste 11.8, D-55, D-67 |
 | One CTA | One Seat red button; everything else is secondary | Design |
 | Loading | The State card, with no jump when the content arrives | Design |
 | Error | Says what happened in plain words, with one next step | Design |

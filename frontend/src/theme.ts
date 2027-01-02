@@ -1,8 +1,11 @@
-// Theme: the device's color-scheme setting first, then the user's choice, kept on this device only
-// (taste-profile-and-recommendations 11.8, D-55). The choice is never sent to the server.
+// Theme: dark until the user chooses, then the user's choice, kept on this device only
+// (taste-profile-and-recommendations 11.8, D-55, D-67). The device's color-scheme setting is not
+// used, and the choice is never sent to the server.
 export type Theme = 'dark' | 'light';
 
 export const THEME_KEY = 'mm_theme';
+
+const DEFAULT_THEME: Theme = 'dark';
 
 const listeners = new Set<() => void>();
 // Used only when localStorage is blocked: the choice then lasts until the page closes.
@@ -17,16 +20,12 @@ function readStored(): Theme | null {
   }
 }
 
-function deviceTheme(): Theme {
-  const query = window.matchMedia?.('(prefers-color-scheme: light)');
-  return query?.matches ? 'light' : 'dark';
-}
-
+/** The stored choice; a missing or invalid value, or blocked localStorage, gives dark. */
 export function currentTheme(): Theme {
-  return readStored() ?? unsavedChoice ?? deviceTheme();
+  return readStored() ?? unsavedChoice ?? DEFAULT_THEME;
 }
 
-function notify(): void {
+function apply(): void {
   document.documentElement.dataset.theme = currentTheme();
   listeners.forEach((listener) => listener());
 }
@@ -43,13 +42,13 @@ export function setTheme(theme: Theme): void {
   } catch {
     unsavedChoice = theme;
   }
-  notify();
+  apply();
 }
 
-/** Call once before the first render. Returns a function that stops following the device setting. */
-export function initTheme(): () => void {
-  notify();
-  const query = window.matchMedia?.('(prefers-color-scheme: light)');
-  query?.addEventListener('change', notify);
-  return () => query?.removeEventListener('change', notify);
+/**
+ * Call once before the first render. index.html already sets data-theme="dark", so the first
+ * paint is dark; this switches to the stored choice, if there is one.
+ */
+export function initTheme(): void {
+  apply();
 }

@@ -1116,3 +1116,27 @@ taste-profile-and-recommendations task 5.4: PARTIAL
 Not tied to a criterion but tested: a double submit sends one request (removing the guard made 4 tests fail), a Guest (403) is sent to sign-in, `/join` and `/rooms/...` never redirect, the loading and error cards, a 401 during the notice, and the autofill attributes.
 
 These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 20:07, commit 626370c with uncommitted changes
+`check_task.py task taste 4 --junit C:\Users\raz43\AppData\Local\Temp\mm-vitest-junit.xml`
+
+```
+taste-profile-and-recommendations task 4: PASS
+4 passed, 0 failed, 0 missing, 0 deferred
+  passed   8.5  frontend/tests/about.test.tsx::taste-profile-and-recommendations 8.5: About screen attribution, frontend/tests/shell.test.tsx::taste-profile-and-recommendations 8.5: has a footer link to About, frontend/tests/shell.test.tsx::taste-profile-and-recommendations 8.5: the footer link opens the About screen from another screen
+           requirement: [U] THE system SHALL show the attribution notice that the chosen Movie Data Provider requires, on the About screen, linked from every screen (movie-data-api.md).
+  passed   11.4  frontend/tests/contrast.test.ts::taste-profile-and-recommendations 11.4: %s contrast table, frontend/tests/contrast.test.ts::taste-profile-and-recommendations 11.4: pairs documented as failing
+           requirement: Accessibility. [U] THE system SHALL meet the accessibility thresholds in `frontend-conventions.md` (WCAG 2.1 level AA) on every screen of this spec.
+  passed   11.7  backend/tests/unit/test_providers_tmdb.py::test_req_11_7_every_request_asks_for_en_us
+           requirement: Language. [U] THE system SHALL show all user interface text in English only (D-11).
+  passed   11.8  frontend/tests/contrast.test.ts::taste-profile-and-recommendations 11.8: both themes define the documented tokens, frontend/tests/shell.test.tsx::taste-profile-and-recommendations 11.8: has the theme switch, frontend/tests/theme.test.tsx::taste-profile-and-recommendations 11.8: theme
+           requirement: Usability. [U] THE system SHALL offer a dark theme and a light theme on every screen, SHALL start in the dark theme until the user chooses one, and SHALL keep the user's choice on that device (D-55, D-67).
+```
+
+### Agent review
+
+Run after the requirement change of D-67 (the app starts dark instead of following the device's color-scheme setting). Only 11.8 changed; the verdicts for 8.5, 11.4 and 11.7 of the earlier task 4 run stand.
+
+- 11.8: **COVERS.** Both themes exist on every screen (`contrast.test.ts` checks the tokens of both, `shell.test.tsx` the switch on every route). `theme.test.tsx` checks the new start and the kept choice: a device set to light starts dark with nothing stored, a change of the device setting changes nothing, `index.html` sets `data-theme="dark"` before any script, the switch stores the choice, light survives a reload, an invalid stored value and blocked `localStorage` give dark. A real browser with a light color scheme against Docker confirmed it: dark on the first visit, also with every script blocked, and light after choosing it and reloading.
+
+These verdicts are the agent's judgment and need a team member's review in the pull request.
