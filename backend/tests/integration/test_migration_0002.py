@@ -1,4 +1,8 @@
-"""Migration 0002: the movie catalog tables (taste task 3.2), on temporary databases."""
+"""Migration 0002: the movie catalog tables (taste task 3.2), on temporary databases.
+
+Every test upgrades to "0002" and not to "head", so that later migrations do not change what
+these tests check.
+"""
 
 import sqlite3
 from pathlib import Path
@@ -33,18 +37,18 @@ def _tables(url: str) -> set[str]:
 
 def test_there_is_exactly_one_migration_head(url: str) -> None:
     script = ScriptDirectory.from_config(alembic_config(url))
-    assert script.get_heads() == ["0002"]
+    assert len(script.get_heads()) == 1  # the head itself is checked in test_migration_0003.py
     assert script.get_revision("0002").down_revision == "0001"  # follows the earlier head
 
 
 def test_upgrade_from_an_empty_database_creates_the_catalog_tables(url: str) -> None:
-    command.upgrade(alembic_config(url), "head")
+    command.upgrade(alembic_config(url), "0002")
     assert _tables(url) == {"users", "sessions"} | CATALOG_TABLES  # no unrelated tables
 
 
 def test_the_catalog_tables_follow_the_design(url: str) -> None:
     """taste-profile-and-recommendations design, Data Models: columns, types, keys"""
-    command.upgrade(alembic_config(url), "head")
+    command.upgrade(alembic_config(url), "0002")
     engine = create_engine(url)
     try:
         inspector = inspect(engine)
@@ -80,7 +84,7 @@ def test_upgrade_keeps_existing_users_and_sessions(url: str) -> None:
         )
     assert _tables(url) == {"users", "sessions"}
 
-    command.upgrade(config, "head")
+    command.upgrade(config, "0002")
 
     with sqlite3.connect(url.removeprefix("sqlite:///")) as connection:
         users = connection.execute("SELECT id, email, display_name, password_hash FROM users")
@@ -92,7 +96,7 @@ def test_upgrade_keeps_existing_users_and_sessions(url: str) -> None:
 
 def test_downgrade_drops_only_the_catalog_tables_and_keeps_user_data(url: str) -> None:
     config = alembic_config(url)
-    command.upgrade(config, "head")
+    command.upgrade(config, "0002")
     with sqlite3.connect(url.removeprefix("sqlite:///")) as connection:
         connection.execute(
             "INSERT INTO users (id, email, display_name, password_hash, created_at) "
@@ -106,6 +110,6 @@ def test_downgrade_drops_only_the_catalog_tables_and_keeps_user_data(url: str) -
 
 def test_upgrade_can_run_twice_without_error(url: str) -> None:
     config = alembic_config(url)
-    command.upgrade(config, "head")
-    command.upgrade(config, "head")  # already at head: nothing to do
+    command.upgrade(config, "0002")
+    command.upgrade(config, "0002")  # already at 0002: nothing to do
     assert _tables(url) == {"users", "sessions"} | CATALOG_TABLES

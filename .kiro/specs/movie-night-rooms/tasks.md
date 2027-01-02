@@ -11,11 +11,11 @@ This spec builds on the shared foundation of `taste-profile-and-recommendations`
 
 ## Tasks
 
-- [ ] 1. Create the Room tables and code generator
-  - [ ] 1.1 Add the `rooms`, `participants`, `session_preferences` and `inspiration_movies` tables with their keys, cascades and the one-Host index (Alembic migration)
+- [x] 1. Create the Room tables and code generator
+  - [x] 1.1 Add the `rooms`, `participants`, `session_preferences` and `inspiration_movies` tables with their keys, cascades and the one-Host index (Alembic migration)
     - Wave W2. Depends on: `taste-profile-and-recommendations` 2.1
     - _Requirements: 1.3, 5.1_
-  - [ ] 1.2 Implement `RoomCodeGenerator` (Crockford Base32, `secrets.choice`, retry on collision) and Matching of codes
+  - [x] 1.2 Implement `RoomCodeGenerator` (Crockford Base32, `secrets.choice`, retry on collision) and Matching of codes
     - Wave W2. Depends on: 1.1
     - _Requirements: 1.2, 1.7, 1.8, 2.12, 7.4_
   - [ ]* 1.3 Write property-based tests P1–P3 (format, uniqueness, Matching)
