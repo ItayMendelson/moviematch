@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.clock import Clock
 from app.core.errors import AppError
-from app.models import UserSession
+from app.models import Participant, UserSession
 
 SESSION_COOKIE = "mm_session"
 GUEST_COOKIE_PREFIX = "mm_guest_"
@@ -53,13 +53,25 @@ class Anonymous:
 
 Actor = RegisteredUser | Guest | Anonymous
 
-# Finds the (Room ID, Participant ID) pairs that Guest token values open. The Room code provides
-# the real lookup (`movie-night-rooms` task 2); until then no token opens anything.
+# Finds the (Room ID, Participant ID) pairs that Guest token values open. The real lookup is
+# `lookup_guest_participations`; tests may pass their own.
 GuestLookup = Callable[[Session, Sequence[str]], frozenset[tuple[int, int]]]
 
 
-def no_guests(_db: Session, _tokens: Sequence[str]) -> frozenset[tuple[int, int]]:
-    return frozenset()
+def lookup_guest_participations(db: Session, tokens: Sequence[str]) -> frozenset[tuple[int, int]]:
+    """Read-only. Find the Participants whose stored token hash matches one of the tokens.
+
+    Only hashes are compared, and nothing is logged. The lookup ignores Room expiry: the Room
+    has to answer 404 for an expired Room that is not deleted yet (`movie-night-rooms` 5.4,
+    D-86), and `RoomGuard` owns that check. Once the Room is deleted, its Participants are
+    gone, so the token opens nothing and the Actor is anonymous. The pairs are a hint from an
+    earlier session: `RoomGuard.check` loads the Participant again.
+    """
+    hashes = {hash_token(token) for token in tokens}
+    rows = db.execute(
+        select(Participant.room_id, Participant.id).where(Participant.guest_token_hash.in_(hashes))
+    ).all()
+    return frozenset((row.room_id, row.id) for row in rows)
 
 
 def new_token() -> str:

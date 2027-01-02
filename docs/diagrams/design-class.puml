@@ -23,7 +23,8 @@ left to right direction
 
 package "services" {
   class RoomGuard {
-    + check(code : str, actor : Actor, change : bool) : Participant
+    + find_live_room(code : str) : Room
+    + check(code : str, actor : Actor, change : bool) : RoomAccess
   }
   class RoomService {
     + create_room(user : User) : Room

@@ -15,7 +15,7 @@ from app.api.auth import router as auth_router
 from app.api.me import router as me_router
 from app.api.movies import router as movies_router
 from app.api.provider_errors import install_provider_error_handler
-from app.core.auth import GuestLookup, no_guests
+from app.core.auth import GuestLookup, lookup_guest_participations
 from app.core.clock import Clock, SystemClock
 from app.core.config import Settings
 from app.core.db import make_engine, make_session_factory
@@ -64,7 +64,7 @@ def create_app(
     app.state.engine = engine
     app.state.session_factory = make_session_factory(engine)
     app.state.clock = clock if clock is not None else SystemClock()
-    app.state.guest_lookup = guest_lookup if guest_lookup is not None else no_guests
+    app.state.guest_lookup = guest_lookup or lookup_guest_participations
     app.state.catalog = MovieCatalog(app.state.session_factory, provider, app.state.clock)
     # Tests inject a fast hasher and a limiter with a fake clock; production uses the defaults.
     app.state.sign_in_limiter = (
