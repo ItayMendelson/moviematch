@@ -1,0 +1,15 @@
+{
+  "adult": false,
+  "id": 9201,
+  "title": "Synthetic Details One",
+  "release_date": "2014-11-05",
+  "poster_path": "/synthetic-details.jpg",
+  "genres": [
+    {"id": 2, "name": "Comedy"},
+    {"id": 3, "name": "Drama"},
+    {"name": "No id"},
+    {"id": 4}
+  ],
+  "overview": "Invented text.",
+  "runtime": 100
+}

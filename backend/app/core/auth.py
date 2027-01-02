@@ -146,6 +146,13 @@ def require_registered_user(
     raise AppError(401, "NOT_SIGNED_IN", "Please sign in.")
 
 
+def require_signed_in(actor: Actor) -> RegisteredUser | Guest:
+    """Any Registered User or Guest. Anonymous requests get 401 NOT_SIGNED_IN (D-35 step 2)."""
+    if isinstance(actor, Anonymous):
+        raise AppError(401, "NOT_SIGNED_IN", "Please sign in.")
+    return actor
+
+
 def set_session_cookie(response: Response, token: str, *, days: int, secure: bool) -> None:
     """The only place that sets `mm_session` (taste-profile-and-recommendations 11.2)."""
     response.set_cookie(

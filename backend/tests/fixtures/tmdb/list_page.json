@@ -1,0 +1,41 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "adult": false,
+      "id": 9101,
+      "title": "Synthetic Fixture One",
+      "release_date": "2019-05-17",
+      "poster_path": "/synthetic-one.jpg",
+      "genre_ids": [1, 6],
+      "overview": "Invented text.",
+      "popularity": 1.5
+    },
+    {
+      "adult": true,
+      "id": 9102,
+      "title": "Synthetic Fixture Adult",
+      "release_date": "2018-01-01",
+      "poster_path": "/synthetic-adult.jpg",
+      "genre_ids": [3]
+    },
+    {
+      "id": 9103,
+      "title": "Synthetic Fixture Bare",
+      "release_date": "",
+      "poster_path": null,
+      "genre_ids": []
+    },
+    {"adult": false, "title": "Synthetic Fixture Without Id", "genre_ids": [2]},
+    {"adult": false, "id": 9104, "genre_ids": [2]},
+    {"adult": false, "id": 9105, "title": "   ", "genre_ids": [2]},
+    {"adult": false, "id": "9106", "title": "Synthetic Fixture Text Id"},
+    {"adult": false, "id": 9107, "title": "Synthetic Fixture Odd Fields",
+     "release_date": "soon", "poster_path": "no-leading-slash", "genre_ids": [2, "x", null, 3]},
+    {"adult": "yes", "id": 9108, "title": "Synthetic Fixture Odd Adult Flag"},
+    "not an object",
+    null
+  ],
+  "total_pages": 1,
+  "total_results": 11
+}
