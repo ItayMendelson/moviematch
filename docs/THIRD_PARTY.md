@@ -8,28 +8,34 @@ Rules:
 - Do not paste code or assets of unknown license into the repository (see `.kiro/steering/security-privacy.md`).
 
 ## Libraries and tools
-No dependencies are installed yet. The entries below were approved by the team on 30 Dec 2026 (D-8, D-37, D-45).
+The entries below were approved by the team on 30 Dec 2026 (D-8, D-37, D-45); the frontend build and lint helpers marked D-63 were approved by a team member for task 1 on 2 Jan 2027 and wait for team confirmation (D-63, Proposed). `Installed` entries are in `backend/uv.lock` or `frontend/package-lock.json`, where the exact versions are.
 
 | Name | Purpose | Status | License | Verified (source, date) |
 | --- | --- | --- | --- | --- |
-| FastAPI | Backend web framework | Approved | MIT | [PyPI metadata](https://pypi.org/pypi/fastapi/json), 30 Dec 2026 |
-| Pydantic | Data validation | Approved | MIT | [PyPI metadata](https://pypi.org/pypi/pydantic/json), 30 Dec 2026 |
+| FastAPI | Backend web framework | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/fastapi/json), 30 Dec 2026 |
+| Pydantic | Data validation | Installed (through FastAPI) | MIT | [PyPI metadata](https://pypi.org/pypi/pydantic/json), 30 Dec 2026 |
 | SQLAlchemy | Database access | Approved | MIT | [PyPI metadata](https://pypi.org/pypi/sqlalchemy/json), 30 Dec 2026 |
-| React | Frontend UI library | Approved | MIT | [npm registry](https://registry.npmjs.org/react/latest), 30 Dec 2026 |
-| TypeScript | Typed JavaScript | Approved | Apache-2.0 | [npm registry](https://registry.npmjs.org/typescript/latest), 30 Dec 2026 |
-| Vite | Frontend build tool | Approved | MIT | [npm registry](https://registry.npmjs.org/vite/latest), 30 Dec 2026 |
-| pytest | Backend tests | Approved | MIT | [PyPI metadata](https://pypi.org/pypi/pytest/json), 30 Dec 2026 |
-| ruff | Python lint and format | Approved | MIT | [PyPI metadata](https://pypi.org/pypi/ruff/json), 30 Dec 2026 |
+| React | Frontend UI library (`react`, `react-dom`) | Installed | MIT | [npm registry](https://registry.npmjs.org/react/latest), 30 Dec 2026; `react-dom` 19.3.1 in the npm registry, 2 Jan 2027 |
+| TypeScript | Typed JavaScript. Pinned to `~6.0.3`, because typescript-eslint 8.79.0 requires `<6.1.0` (D-63). | Installed | Apache-2.0 | [npm registry](https://registry.npmjs.org/typescript/latest), 30 Dec 2026 |
+| Vite | Frontend build tool | Installed | MIT | [npm registry](https://registry.npmjs.org/vite/latest), 30 Dec 2026 |
+| pytest | Backend tests | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/pytest/json), 30 Dec 2026 |
+| ruff | Python lint and format | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/ruff/json), 30 Dec 2026 |
 | Alembic | Database migrations | Approved | MIT | [PyPI metadata](https://pypi.org/pypi/alembic/json), 30 Dec 2026 |
-| httpx | Outbound HTTP calls from the backend | Approved | BSD-3-Clause | [PyPI metadata](https://pypi.org/pypi/httpx/json), 30 Dec 2026 |
-| mypy | Python static type checking | Approved | MIT | [PyPI metadata](https://pypi.org/pypi/mypy/json), 30 Dec 2026 |
-| ESLint | Frontend linting | Approved | MIT | [npm registry](https://registry.npmjs.org/eslint/latest), 30 Dec 2026 |
-| Prettier | Frontend code formatting | Approved | MIT | [npm registry](https://registry.npmjs.org/prettier/latest), 30 Dec 2026 |
-| Vitest | Frontend unit and component tests | Approved | MIT | [npm registry](https://registry.npmjs.org/vitest/latest), 30 Dec 2026 |
+| httpx | Outbound HTTP calls from the backend; for now only the FastAPI test client (dev group) | Installed | BSD-3-Clause | [PyPI metadata](https://pypi.org/pypi/httpx/json), 30 Dec 2026 |
+| mypy | Python static type checking | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/mypy/json), 30 Dec 2026 |
+| ESLint | Frontend linting | Installed | MIT | [npm registry](https://registry.npmjs.org/eslint/latest), 30 Dec 2026 |
+| Prettier | Frontend code formatting | Installed | MIT | [npm registry](https://registry.npmjs.org/prettier/latest), 30 Dec 2026 |
+| Vitest | Frontend unit and component tests | Installed | MIT | [npm registry](https://registry.npmjs.org/vitest/latest), 30 Dec 2026 |
+| @vitejs/plugin-react | Lets Vite compile React (D-63) | Installed | MIT | npm registry (`npm view @vitejs/plugin-react@6.4.0 license`), 2 Jan 2027 |
+| @types/react, @types/react-dom | React type definitions for TypeScript (D-63) | Installed | MIT | npm registry (`npm view`, 19.3.4 and 19.3.0), 2 Jan 2027 |
+| typescript-eslint | Lets ESLint read TypeScript (D-63) | Installed | MIT | npm registry (`npm view typescript-eslint@8.79.0 license`), 2 Jan 2027 |
+| @eslint/js | ESLint's recommended JavaScript rules (D-63) | Installed | MIT | npm registry (`npm view @eslint/js@10.0.1 license`), 2 Jan 2027 |
+| eslint-plugin-react-hooks | Checks the rules of React hooks (D-63) | Installed | MIT | npm registry (`npm view eslint-plugin-react-hooks@7.1.1 license`), 2 Jan 2027 |
+| globals | Browser global names for the ESLint config (D-63) | Installed | MIT | npm registry (`npm view globals@17.15.1 license`), 2 Jan 2027 |
 | Testing Library | Frontend component testing helpers | Approved | MIT | [npm registry](https://registry.npmjs.org/@testing-library/react/latest), 30 Dec 2026 |
 | Playwright | End-to-end browser tests | Approved | Apache-2.0 | [npm registry](https://registry.npmjs.org/@playwright/test/latest), 30 Dec 2026 |
 | uv | Python packaging and lock file | Approved | MIT or Apache-2.0 | [PyPI metadata](https://pypi.org/pypi/uv/json), 30 Dec 2026 |
-| uvicorn | Web server that runs FastAPI | Approved | BSD-3-Clause | [PyPI metadata](https://pypi.org/pypi/uvicorn/json), 30 Dec 2026 |
+| uvicorn | Web server that runs FastAPI | Installed | BSD-3-Clause | [PyPI metadata](https://pypi.org/pypi/uvicorn/json), 30 Dec 2026 |
 | Docker | Containers (Confirmed tool, not a code dependency) | Confirmed | Not verified | — |
 | nginx | Frontend container: static UI and `/api` reverse proxy (D-32) | Approved | BSD-2-Clause style (2-clause license text) | [nginx.org/LICENSE](https://nginx.org/LICENSE), 5 Dec 2026 |
 | Hypothesis | Property-based tests (D-37) | Approved | MPL-2.0 (weak copyleft, file level). Accepted by the team (D-37). Used only in tests and not distributed with the app. | [PyPI metadata](https://pypi.org/pypi/hypothesis/json), 5 Dec 2026 |

@@ -20,7 +20,7 @@ The full scope is in [docs/project-proposal.md](docs/project-proposal.md).
 Out of scope: streaming services, social networking features, custom machine-learning model training.
 
 ## Current status
-**Implementation towards the beta (4 Jan 2027).** The repository contains the Kiro steering documents, the requirements, design and task plan of three feature specs in `.kiro/specs/`, two Kiro Skills, UML diagrams, the UI design and project documentation. No application code has been written yet.
+**Implementation towards the beta (4 Jan 2027).** The repository contains the Kiro steering documents, the requirements, design and task plan of three feature specs in `.kiro/specs/`, two Kiro Skills, UML diagrams, the UI design and project documentation. The backend and frontend scaffold and the Docker setup exist; the features are not implemented yet.
 
 ## Technologies
 | Part | Technologies |
@@ -45,10 +45,60 @@ Details: [.kiro/steering/tech.md](.kiro/steering/tech.md).
 - [Course requirements](docs/course-requirements.md). Redistribution permission is pending instructor confirmation; see `docs/THIRD_PARTY.md`.
 
 ## Prerequisites, installation and running
-**Pending implementation.** The installation, configuration and run instructions will be added once the application and its Docker setup exist.
+### Prerequisites
+- Docker Engine with Docker Compose v2 (`docker compose`). This is all you need to run the app.
+- For development and tests outside Docker: [uv](https://docs.astral.sh/uv/) (it installs Python 3.14 from `backend/.python-version`) and Node.js 24 LTS or 26+ with npm.
+
+### Configuration
+Copy the example file and fill in the values. `.env` is never committed.
+
+```bash
+cp .env.example .env          # PowerShell: Copy-Item .env.example .env
+```
+
+| Variable | Meaning |
+| --- | --- |
+| `MOVIE_API_TOKEN` | TMDB API read access token. Passed only to the backend container. |
+| `DATABASE_URL` | SQLite file on the Docker volume. Keep the default. |
+| `FRONTEND_PORT` | Host port of the web UI (default `8080`). |
+| `FRONTEND_ORIGIN` | The only origin allowed for cross-origin requests. Must use the same port as `FRONTEND_PORT`. |
+
+### Run with Docker
+```bash
+docker compose up --build -d     # build and start both containers
+docker compose ps                # both services should be "running"
+docker compose logs -f backend   # follow the backend log
+docker compose down              # stop; the database volume is kept
+```
+
+Open `http://localhost:8080` (or your `FRONTEND_PORT`). The API docs are at `/api/docs`. Only the frontend port is published: nginx forwards `/api` to the backend, so the browser sees one origin. The SQLite database lives in the Docker volume `moviematch-data`. `docker compose down -v` deletes it, with all data.
+
+### Checks and tests
+Backend, from `backend/`:
+
+```bash
+uv sync
+uv run ruff check
+uv run ruff format --check
+uv run mypy
+uv run pytest
+```
+
+Frontend, from `frontend/` (in PowerShell, use `npm.cmd` and `npx.cmd`):
+
+```bash
+npm ci
+npm run lint
+npm run typecheck
+npm run format:check
+npm test
+npm run build
+```
+
+For local frontend development, `npm run dev` starts Vite and forwards `/api` to a backend on `localhost:8000`.
 
 ## Known issues
-None recorded yet: there is no application code. Issues found during the beta are listed here and tracked in GitHub Issues (D-51).
+None recorded yet. Issues found during the beta are listed here and tracked in GitHub Issues (D-51).
 
 ## Remaining work
 Every task in the [task plan](docs/TASK-PLAN.md) is open. This section is updated at the end of each wave.

@@ -1,0 +1,26 @@
+name: moviematch
+
+services:
+  backend:
+    build: ./backend
+    # Secrets reach only the backend, at runtime (security-privacy.md).
+    env_file: .env
+    # Not published: only nginx on the Compose network can reach it (D-32, D-63).
+    expose:
+      - "8000"
+    volumes:
+      - moviematch-data:/data
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    # Host port from .env (FRONTEND_PORT), 8080 by default. FRONTEND_ORIGIN must use the same port.
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  moviematch-data:
+    name: moviematch-data
