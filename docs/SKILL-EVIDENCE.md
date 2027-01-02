@@ -641,3 +641,149 @@ I read each citing test and ran 12 temporary mutations of `group.py` (restored a
 - 2.11: **COVERS.** Duplicate candidate IDs give one entry with united genres, in either input order.
 - Three tests for D-90 to D-92 (invalid Session Preference, no or duplicate Participants, no candidates) cite no criterion, so the script does not count them.
 These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 18:24, commit 4e0ea97 with uncommitted changes
+`check_task.py task taste 5.1`
+
+```
+taste-profile-and-recommendations task 5.1: PARTIAL
+15 passed, 0 failed, 0 missing, 1 deferred
+  passed   1.1  backend/tests/integration/test_register.py::test_req_1_1_registration_creates_the_user_and_signs_them_in
+           requirement: [E] WHEN a visitor submits a display name, an email address and a password that all pass validation THE system SHALL create a Registered User and sign them in.
+  passed   1.2  backend/tests/integration/test_register.py::test_req_1_2_display_name_of_1_to_40_characters_is_accepted, backend/tests/integration/test_register.py::test_req_1_2_display_name_outside_1_to_40_characters_is_rejected
+           requirement: [U] THE system SHALL accept a display name of 1 to 40 characters.
+  passed   1.3  backend/tests/integration/test_account_secrets.py::test_req_9_4_no_secrets_in_responses_or_logs, backend/tests/integration/test_register.py::test_req_1_3_only_an_argon2id_hash_of_the_password_is_stored, backend/tests/integration/test_register.py::test_req_1_3_production_hasher_settings, backend/tests/unit/test_passwords.py::test_production_settings_hash_with_argon2id_rfc9106_low_memory
+           requirement: [U] THE system SHALL store only a salted hash of the password, created with argon2id or bcrypt, and SHALL NOT store or log the plain password (security-privacy.md).
+  deferred 1.4  still open in task 5.3, 5.4
+           requirement: [E] WHEN the registration form is shown THE system SHALL state what is stored (display name, email, password hash, Ratings, Room activity) and why.
+  passed   1.5  backend/tests/integration/test_register.py::test_req_1_5_already_registered_email_gets_email_taken, backend/tests/integration/test_register.py::test_req_1_5_parallel_registrations_give_one_account_and_one_email_taken
+           requirement: [W] IF the email address is already registered THEN THE system SHALL reject the request with status 409 and code `EMAIL_TAKEN` and SHALL NOT create an account.
+  passed   1.6  backend/tests/integration/test_register.py::test_req_1_2_display_name_outside_1_to_40_characters_is_rejected, backend/tests/integration/test_register.py::test_req_1_6_invalid_field_gets_invalid_input_naming_the_field, backend/tests/integration/test_register.py::test_req_1_8_syntactically_invalid_email_is_rejected
+           requirement: [W] IF the display name, email or password fails the rule in 1.2, 1.8 or 1.9 THEN THE system SHALL reject the request with status 400 and code `INVALID_INPUT`, identifying the failing field.
+  passed   1.7  backend/tests/integration/test_register.py::test_req_1_7_unknown_field_gets_invalid_input
+           requirement: [W] IF the request contains a field that is not part of the registration form THEN THE system SHALL reject it with status 400 and code `INVALID_INPUT`.
+  passed   1.8  backend/tests/integration/test_register.py::test_req_1_8_syntactically_valid_email_is_accepted, backend/tests/integration/test_register.py::test_req_1_8_syntactically_invalid_email_is_rejected
+           requirement: [U] THE system SHALL accept an email address only if it is syntactically valid.
+  passed   1.9  backend/tests/integration/test_register.py::test_req_1_9_password_needs_at_least_8_characters
+           requirement: [U] THE system SHALL accept a password only if it has at least [8] characters.
+  passed   2.1  backend/tests/integration/test_sign_in.py::test_req_2_1_correct_credentials_start_a_session_in_a_secure_cookie, backend/tests/integration/test_sign_in.py::test_req_2_1_email_letter_case_does_not_matter
+           requirement: [E] WHEN a Registered User submits a correct email and password THE system SHALL start a Session and set it in a cookie with `httpOnly` and `SameSite=Lax`.
+  passed   2.2  backend/tests/integration/test_sign_in.py::test_req_2_2_after_sign_out_the_cookie_no_longer_grants_access
+           requirement: [E] WHEN a signed-in user signs out THE system SHALL end the Session so the cookie no longer grants access.
+  passed   2.3  backend/tests/integration/test_sign_in.py::test_req_2_3_unknown_email_and_wrong_password_get_the_same_answer
+           requirement: [W] IF the email is unknown or the password is wrong THEN THE system SHALL respond with status 401 and code `INVALID_CREDENTIALS`, using the same message for both cases.
+  passed   2.4  backend/tests/integration/test_auth.py::test_req_2_4_request_without_session_gets_not_signed_in, backend/tests/integration/test_auth.py::test_req_2_4_unknown_session_token_gets_not_signed_in, backend/tests/integration/test_sign_in.py::test_req_2_4_registered_user_endpoints_without_session_get_not_signed_in
+           requirement: [W] IF a request to a Registered-User-only endpoint carries no valid Session THEN THE system SHALL respond with status 401 and code `NOT_SIGNED_IN`.
+  passed   2.5  backend/tests/integration/test_sign_in.py::test_req_2_5_sixth_attempt_after_five_failures_gets_too_many_attempts, backend/tests/integration/test_sign_in.py::test_req_2_5_block_ends_when_the_ten_minutes_have_passed, backend/tests/integration/test_sign_in.py::test_req_2_5_refused_attempts_do_not_extend_the_block, backend/tests/integration/test_sign_in.py::test_req_2_5_success_does_not_reset_earlier_failures, backend/tests/integration/test_sign_in.py::test_req_2_5_all_spellings_of_one_email_share_one_counter, backend/tests/integration/test_sign_in.py::test_req_2_5_unknown_emails_are_limited_too, backend/tests/integration/test_sign_in.py::test_req_2_5_parallel_wrong_attempts_reach_at_most_five_checks, backend/tests/integration/test_sign_in.py::test_req_2_5_an_unexpected_error_is_not_counted_as_a_failure, backend/tests/unit/test_rate_limit.py::test_req_2_5_sixth_attempt_is_blocked_after_five_failures, backend/tests/unit/test_rate_limit.py::test_req_2_5_block_ends_when_the_ten_minutes_have_passed, backend/tests/unit/test_rate_limit.py::test_req_2_5_failures_older_than_the_window_do_not_count, backend/tests/unit/test_rate_limit.py::test_req_2_5_checking_a_blocked_key_does_not_extend_the_block, backend/tests/unit/test_rate_limit.py::test_req_2_5_try_begin_counts_the_attempt_and_refuses_the_sixth, backend/tests/unit/test_rate_limit.py::test_req_2_5_refused_try_begin_records_nothing, backend/tests/unit/test_rate_limit.py::test_req_2_5_parallel_try_begin_gives_exactly_five_tickets
+           requirement: [W] IF [5] sign-in attempts for the same email fail within 10 minutes THEN THE system SHALL respond to further attempts with status 429 and code `TOO_MANY_ATTEMPTS` until the 10 minutes have passed.
+  passed   2.6  backend/tests/integration/test_auth.py::test_req_2_7_session_is_valid_at_seven_days_and_rejected_one_second_later, backend/tests/integration/test_sign_in.py::test_req_2_2_after_sign_out_the_cookie_no_longer_grants_access, backend/tests/integration/test_sign_in.py::test_req_2_7_session_on_api_me_ends_more_than_seven_days_after_sign_in
+           requirement: [U] THE system SHALL end every Session at sign-out or [7] days after it started, whichever comes first.
+  passed   2.7  backend/tests/integration/test_auth.py::test_req_2_7_session_is_valid_at_seven_days_and_rejected_one_second_later, backend/tests/integration/test_sign_in.py::test_req_2_7_session_on_api_me_ends_more_than_seven_days_after_sign_in
+           requirement: [W] IF a request carries a Session that started more than [7] days ago THEN THE system SHALL respond with status 401 and code `NOT_SIGNED_IN`.
+```
+
+### Agent review
+
+- 1.1: **COVERS.** Registering answers 201 with the new user, and the returned cookie opens `GET /api/me`.
+- 1.2: **COVERS.** 1 and 40 characters are accepted, including after trimming spaces; an empty name, spaces only and 41 characters get 400 and create no user.
+- 1.3: **COVERS.** The stored hash is argon2id and does not contain the password. One test uses the production hasher (m=65536, t=3, p=4), and the log test finds no password in DEBUG logs.
+- 1.4: no verdict, because no test cites it. The registration text belongs to the screen (task 5.3). 5.4 also lists 1.4 in `tasks.md`, so 5.4 will stay PARTIAL until 5.3 is done.
+- 1.5: **COVERS.** A second registration, also in other letter case or with spaces, gets 409 `EMAIL_TAKEN` with one row. Two parallel registrations give one 201 and one 409, never a 500.
+- 1.6: **COVERS.** Each invalid field gets 400 `INVALID_INPUT`, and the message names that field without repeating the value.
+- 1.7: **COVERS.** An unknown field gets 400 and no user is created.
+- 1.8: **COVERS** for syntax: valid and invalid addresses are tested, and no DNS lookup is made (`check_deliverability=False`).
+- 1.9: **COVERS.** 7 characters are rejected and 8 accepted.
+- 2.1: **COVERS.** Sign-in answers 200, sets `mm_session` with `HttpOnly`, `SameSite=lax` and `Path=/`, and the cookie works.
+- 2.2: **COVERS.** After sign-out, the old token gets 401 on `/api/me` and on sign-out, and its Session row is gone.
+- 2.3: **COVERS.** Unknown email and wrong password give identical bodies and one argon2 verification each. Skipping the dummy verification made this test fail. Timing is checked by counting verifications, not by measuring time.
+- 2.4: **COVERS** for every Registered-User-only endpoint that exists now (`/api/me`, the notice and sign-out). Later endpoints test it in their own tasks.
+- 2.5: **COVERS.** Through the sign-in endpoint: the 6th attempt gets 429 without a password check; the block ends after exactly 10 minutes; 429s do not extend it; success does not reset earlier failures; all spellings of an email share one counter; 20 parallel attempts reach at most 5 checks; an unexpected error is not counted. Making `try_begin` record nothing made 12 tests fail.
+- 2.6: **COVERS.** Sign-out ends the Session, and a Session ends more than 7 days after it started.
+- 2.7: **COVERS.** Valid at exactly 7 days on `/api/me`, 401 one second later.
+
+These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 18:24, commit 4e0ea97 with uncommitted changes
+`check_task.py task taste 5.2`
+
+```
+taste-profile-and-recommendations task 5.2: PARTIAL
+1 passed, 0 failed, 0 missing, 4 deferred
+  passed   4.1  backend/tests/integration/test_me.py::test_req_4_1_new_user_has_not_acknowledged_the_notice, backend/tests/integration/test_me.py::test_req_4_1_acknowledging_the_notice_is_recorded
+           requirement: [S] WHILE a Registered User has not acknowledged the privacy notice THE system SHALL show the notice before accepting that user's first Rating.
+  deferred 4.2  still open in task 5.4, 7.1
+           requirement: [W] IF a Rating is submitted before the notice is acknowledged THEN THE system SHALL reject it with status 409 and code `NOTICE_NOT_ACKNOWLEDGED`.
+  deferred 4.3  still open in task 5.3, 5.4
+           requirement: [U] THE system SHALL state in the notice that Ratings are private to the user, are deleted with the account, and are never shown to other Participants.
+  deferred 4.4  still open in task 5.3, 5.4
+           requirement: [U] THE system SHALL state in the notice that poster images are loaded from the Movie Data Provider, which receives the user's IP address (D-50).
+  deferred 5.1  still open in task 7.2, 7.4, 11.1
+           requirement: [E] WHEN a Registered User whose Taste Profile is not initialized opens the app after sign-in THE system SHALL start Onboarding, or resume it, showing Movies one at a time with title, year, poster and genres, continuing from the Movies not yet shown to that user, in Onboarding rounds of [20] Movies.
+```
+
+### Agent review
+
+- 4.1: **PARTLY.** The backend part is covered: a new user gets `notice_acknowledged: false`, and after `POST /api/me/privacy-notice` the status is `true` and the time is stored. Missing: showing the notice (task 5.3) and accepting no Rating before it (task 7.1).
+- 4.2: no verdict. Deferred to task 7.1, where `RatingService` answers 409 `NOTICE_NOT_ACKNOWLEDGED` while `notice_acknowledged_at` is null.
+- 4.3, 4.4: no verdict. The notice text belongs to the screen (task 5.3).
+- 5.1: no verdict. Starting Onboarding needs the initialization status, which comes with Ratings (tasks 7.2 and 7.4).
+
+These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 18:24, commit 4e0ea97 with uncommitted changes
+`check_task.py task taste 5.4`
+
+```
+taste-profile-and-recommendations task 5.4: PARTIAL
+16 passed, 0 failed, 0 missing, 4 deferred
+  passed   1.1  backend/tests/integration/test_register.py::test_req_1_1_registration_creates_the_user_and_signs_them_in
+           requirement: [E] WHEN a visitor submits a display name, an email address and a password that all pass validation THE system SHALL create a Registered User and sign them in.
+  passed   1.2  backend/tests/integration/test_register.py::test_req_1_2_display_name_of_1_to_40_characters_is_accepted, backend/tests/integration/test_register.py::test_req_1_2_display_name_outside_1_to_40_characters_is_rejected
+           requirement: [U] THE system SHALL accept a display name of 1 to 40 characters.
+  passed   1.3  backend/tests/integration/test_account_secrets.py::test_req_9_4_no_secrets_in_responses_or_logs, backend/tests/integration/test_register.py::test_req_1_3_only_an_argon2id_hash_of_the_password_is_stored, backend/tests/integration/test_register.py::test_req_1_3_production_hasher_settings, backend/tests/unit/test_passwords.py::test_production_settings_hash_with_argon2id_rfc9106_low_memory
+           requirement: [U] THE system SHALL store only a salted hash of the password, created with argon2id or bcrypt, and SHALL NOT store or log the plain password (security-privacy.md).
+  deferred 1.4  still open in task 5.1, 5.3
+           requirement: [E] WHEN the registration form is shown THE system SHALL state what is stored (display name, email, password hash, Ratings, Room activity) and why.
+  passed   1.5  backend/tests/integration/test_register.py::test_req_1_5_already_registered_email_gets_email_taken, backend/tests/integration/test_register.py::test_req_1_5_parallel_registrations_give_one_account_and_one_email_taken
+           requirement: [W] IF the email address is already registered THEN THE system SHALL reject the request with status 409 and code `EMAIL_TAKEN` and SHALL NOT create an account.
+  passed   1.6  backend/tests/integration/test_register.py::test_req_1_2_display_name_outside_1_to_40_characters_is_rejected, backend/tests/integration/test_register.py::test_req_1_6_invalid_field_gets_invalid_input_naming_the_field, backend/tests/integration/test_register.py::test_req_1_8_syntactically_invalid_email_is_rejected
+           requirement: [W] IF the display name, email or password fails the rule in 1.2, 1.8 or 1.9 THEN THE system SHALL reject the request with status 400 and code `INVALID_INPUT`, identifying the failing field.
+  passed   1.7  backend/tests/integration/test_register.py::test_req_1_7_unknown_field_gets_invalid_input
+           requirement: [W] IF the request contains a field that is not part of the registration form THEN THE system SHALL reject it with status 400 and code `INVALID_INPUT`.
+  passed   1.8  backend/tests/integration/test_register.py::test_req_1_8_syntactically_valid_email_is_accepted, backend/tests/integration/test_register.py::test_req_1_8_syntactically_invalid_email_is_rejected
+           requirement: [U] THE system SHALL accept an email address only if it is syntactically valid.
+  passed   1.9  backend/tests/integration/test_register.py::test_req_1_9_password_needs_at_least_8_characters
+           requirement: [U] THE system SHALL accept a password only if it has at least [8] characters.
+  passed   2.1  backend/tests/integration/test_sign_in.py::test_req_2_1_correct_credentials_start_a_session_in_a_secure_cookie, backend/tests/integration/test_sign_in.py::test_req_2_1_email_letter_case_does_not_matter
+           requirement: [E] WHEN a Registered User submits a correct email and password THE system SHALL start a Session and set it in a cookie with `httpOnly` and `SameSite=Lax`.
+  passed   2.2  backend/tests/integration/test_sign_in.py::test_req_2_2_after_sign_out_the_cookie_no_longer_grants_access
+           requirement: [E] WHEN a signed-in user signs out THE system SHALL end the Session so the cookie no longer grants access.
+  passed   2.3  backend/tests/integration/test_sign_in.py::test_req_2_3_unknown_email_and_wrong_password_get_the_same_answer
+           requirement: [W] IF the email is unknown or the password is wrong THEN THE system SHALL respond with status 401 and code `INVALID_CREDENTIALS`, using the same message for both cases.
+  passed   2.4  backend/tests/integration/test_auth.py::test_req_2_4_request_without_session_gets_not_signed_in, backend/tests/integration/test_auth.py::test_req_2_4_unknown_session_token_gets_not_signed_in, backend/tests/integration/test_sign_in.py::test_req_2_4_registered_user_endpoints_without_session_get_not_signed_in
+           requirement: [W] IF a request to a Registered-User-only endpoint carries no valid Session THEN THE system SHALL respond with status 401 and code `NOT_SIGNED_IN`.
+  passed   2.5  backend/tests/integration/test_sign_in.py::test_req_2_5_sixth_attempt_after_five_failures_gets_too_many_attempts, backend/tests/integration/test_sign_in.py::test_req_2_5_block_ends_when_the_ten_minutes_have_passed, backend/tests/integration/test_sign_in.py::test_req_2_5_refused_attempts_do_not_extend_the_block, backend/tests/integration/test_sign_in.py::test_req_2_5_success_does_not_reset_earlier_failures, backend/tests/integration/test_sign_in.py::test_req_2_5_all_spellings_of_one_email_share_one_counter, backend/tests/integration/test_sign_in.py::test_req_2_5_unknown_emails_are_limited_too, backend/tests/integration/test_sign_in.py::test_req_2_5_parallel_wrong_attempts_reach_at_most_five_checks, backend/tests/integration/test_sign_in.py::test_req_2_5_an_unexpected_error_is_not_counted_as_a_failure, backend/tests/unit/test_rate_limit.py::test_req_2_5_sixth_attempt_is_blocked_after_five_failures, backend/tests/unit/test_rate_limit.py::test_req_2_5_block_ends_when_the_ten_minutes_have_passed, backend/tests/unit/test_rate_limit.py::test_req_2_5_failures_older_than_the_window_do_not_count, backend/tests/unit/test_rate_limit.py::test_req_2_5_checking_a_blocked_key_does_not_extend_the_block, backend/tests/unit/test_rate_limit.py::test_req_2_5_try_begin_counts_the_attempt_and_refuses_the_sixth, backend/tests/unit/test_rate_limit.py::test_req_2_5_refused_try_begin_records_nothing, backend/tests/unit/test_rate_limit.py::test_req_2_5_parallel_try_begin_gives_exactly_five_tickets
+           requirement: [W] IF [5] sign-in attempts for the same email fail within 10 minutes THEN THE system SHALL respond to further attempts with status 429 and code `TOO_MANY_ATTEMPTS` until the 10 minutes have passed.
+  passed   2.6  backend/tests/integration/test_auth.py::test_req_2_7_session_is_valid_at_seven_days_and_rejected_one_second_later, backend/tests/integration/test_sign_in.py::test_req_2_2_after_sign_out_the_cookie_no_longer_grants_access, backend/tests/integration/test_sign_in.py::test_req_2_7_session_on_api_me_ends_more_than_seven_days_after_sign_in
+           requirement: [U] THE system SHALL end every Session at sign-out or [7] days after it started, whichever comes first.
+  passed   2.7  backend/tests/integration/test_auth.py::test_req_2_7_session_is_valid_at_seven_days_and_rejected_one_second_later, backend/tests/integration/test_sign_in.py::test_req_2_7_session_on_api_me_ends_more_than_seven_days_after_sign_in
+           requirement: [W] IF a request carries a Session that started more than [7] days ago THEN THE system SHALL respond with status 401 and code `NOT_SIGNED_IN`.
+  passed   4.1  backend/tests/integration/test_me.py::test_req_4_1_new_user_has_not_acknowledged_the_notice, backend/tests/integration/test_me.py::test_req_4_1_acknowledging_the_notice_is_recorded
+           requirement: [S] WHILE a Registered User has not acknowledged the privacy notice THE system SHALL show the notice before accepting that user's first Rating.
+  deferred 4.2  still open in task 5.2, 7.1
+           requirement: [W] IF a Rating is submitted before the notice is acknowledged THEN THE system SHALL reject it with status 409 and code `NOTICE_NOT_ACKNOWLEDGED`.
+  deferred 4.3  still open in task 5.2, 5.3
+           requirement: [U] THE system SHALL state in the notice that Ratings are private to the user, are deleted with the account, and are never shown to other Participants.
+  deferred 4.4  still open in task 5.2, 5.3
+           requirement: [U] THE system SHALL state in the notice that poster images are loaded from the Movie Data Provider, which receives the user's IP address (D-50).
+```
+
+### Agent review
+
+5.4 is the test task for 5.1 and 5.2, so the verdicts for 1.1 to 1.9, 2.1 to 2.7 and 4.1 to 4.4 are the ones in the 5.1 and 5.2 reviews above. The script lists 1.4, 4.3 and 4.4 as deferred to task 5.3 (screens) and 4.2 to task 7.1. No test cites them, and no citation was added to make them pass. The checks for 9.4 (no secrets in logs or response bodies), 10.3 (accounts while the provider is down) and 9.3 (a Guest on `/api/me`) are also in 5.4's tests, but these tasks do not list those criteria:
+
+- 9.4: **PARTLY.** All account flows run with DEBUG logging, including SQLAlchemy's. The log shows the SQL and contains no email, password, hash or token, and no response body contains a password, hash or token. Removing `hide_parameters` made this test fail. Missing: Rating values (task 11.4).
+- 10.3: **PARTLY.** Register, sign-in and sign-out give the same responses with a failing and a working provider, and make no provider call. Missing: account deletion (task 10).
+- 9.3: **PARTLY.** A Guest gets 403 `GUEST_NOT_ALLOWED` on `/api/me` and the notice. Missing: Ratings and Taste Profile (task 8.4).
+
+These verdicts are the agent's judgment and need a team member's review in the pull request.

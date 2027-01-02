@@ -13,6 +13,15 @@ import threading
 import time
 from collections import deque
 from collections.abc import Callable
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class AttemptTicket:
+    """A provisional failure recorded by `try_begin`; `cancel` removes exactly this entry."""
+
+    key: str
+    at: float
 
 
 class SlidingWindowLimiter:
@@ -47,6 +56,39 @@ class SlidingWindowLimiter:
                 failures = deque(maxlen=self._max_failures)
                 self._failures[key] = failures
             failures.append(now)
+
+    def try_begin(self, key: str) -> AttemptTicket | None:
+        """Check and count an attempt in one locked step (D-65).
+
+        Returns None when the key is blocked; nothing is recorded then, so a 429 never extends
+        the block. Otherwise the attempt is recorded as a failure right away, so parallel
+        attempts cannot all pass the check before any of them is counted. The caller cancels
+        the ticket when the attempt turns out not to be a failure.
+        """
+        with self._lock:
+            now = self._clock()
+            self._sweep_if_due(now)
+            failures = self._current(key, now)
+            if failures is not None and len(failures) >= self._max_failures:
+                return None
+            if failures is None:
+                failures = deque(maxlen=self._max_failures)
+                self._failures[key] = failures
+            failures.append(now)
+            return AttemptTicket(key=key, at=now)
+
+    def cancel(self, ticket: AttemptTicket) -> None:
+        """Remove only this ticket's entry. Other failures of the key stay: this is no reset."""
+        with self._lock:
+            failures = self._failures.get(ticket.key)
+            if failures is None:
+                return
+            try:
+                failures.remove(ticket.at)
+            except ValueError:
+                return  # already outside the window
+            if not failures:
+                del self._failures[ticket.key]
 
     @property
     def tracked_keys(self) -> int:

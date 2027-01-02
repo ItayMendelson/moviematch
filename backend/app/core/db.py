@@ -7,6 +7,7 @@ so that the write lock is taken at the start and concurrent writers are serializ
 BEGIN for everything else.
 """
 
+import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
@@ -17,6 +18,24 @@ from sqlalchemy.orm import Session, sessionmaker
 
 BUSY_TIMEOUT_MS = 5000
 _BEGIN_IMMEDIATE = "mm_begin_immediate"
+_ENGINE_LOGGER = "sqlalchemy.engine.Engine"
+
+
+class _DropResultRows(logging.Filter):
+    """SQLAlchemy logs every result row at DEBUG, with emails and password hashes in it, and
+    hide_parameters does not cover rows. This drops those records and keeps the SQL (D-65)."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return not (isinstance(record.msg, str) and record.msg.startswith("Row "))
+
+
+def _install_row_filter() -> None:
+    logger = logging.getLogger(_ENGINE_LOGGER)
+    if not any(isinstance(f, _DropResultRows) for f in logger.filters):
+        logger.addFilter(_DropResultRows())
+
+
+_install_row_filter()
 
 
 class TransactionAlreadyOpenError(RuntimeError):
@@ -24,9 +43,11 @@ class TransactionAlreadyOpenError(RuntimeError):
 
 
 def make_engine(url: str) -> Engine:
+    # SQL parameters hold emails and password hashes. hide_parameters keeps them out of the SQL
+    # log and out of exception texts (`security-privacy.md`, Logs; D-65).
     if not url.startswith("sqlite"):
-        return create_engine(url)
-    engine = create_engine(url, connect_args={"check_same_thread": False})
+        return create_engine(url, hide_parameters=True)
+    engine = create_engine(url, connect_args={"check_same_thread": False}, hide_parameters=True)
     event.listen(engine, "connect", _configure_sqlite_connection)
     event.listen(engine, "begin", _begin)
     return engine
