@@ -14,6 +14,7 @@ def test_reads_required_values_and_defaults() -> None:
     assert settings.movie_api_token is None
     assert settings.session_days == 7
     assert settings.cookie_secure is False
+    assert settings.movie_provider == "tmdb"
 
 
 @pytest.mark.parametrize("missing", ["DATABASE_URL", "FRONTEND_ORIGIN"])
@@ -45,3 +46,18 @@ def test_provider_token_is_not_shown_in_repr() -> None:
     settings = Settings.from_env({**BASE, "MOVIE_API_TOKEN": marker})
     assert settings.movie_api_token == marker
     assert marker not in repr(settings)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"), [("fake", "fake"), ("TMDB", "tmdb"), (" Fake ", "fake")]
+)
+def test_movie_provider_is_parsed(raw: str, expected: str) -> None:
+    """D-72"""
+    assert Settings.from_env({**BASE, "MOVIE_PROVIDER": raw}).movie_provider == expected
+
+
+def test_invalid_movie_provider_is_rejected_without_echoing_the_value() -> None:
+    """D-72"""
+    with pytest.raises(ConfigError, match="MOVIE_PROVIDER") as info:
+        Settings.from_env({**BASE, "MOVIE_PROVIDER": "imdb-SECRETVALUE"})
+    assert "SECRETVALUE" not in str(info.value)

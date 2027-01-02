@@ -84,7 +84,7 @@ class MovieDataProvider(Protocol):
 - List items without an ID or a title are dropped by the adapter (`taste-profile-and-recommendations` 10.4). Missing year, poster or genres are allowed.
 - **Adult content (D-40).** Every TMDB request that accepts it sends `include_adult=false` explicitly, so MovieMatch does not depend on TMDB's defaults. The adapter also drops any item marked `adult: true`. This applies to search, popular, recommendations, similar and discover. The criteria are `taste-profile-and-recommendations` 5.10 and 8.10, `movie-night-rooms` 3.15 and `group-recommendations-and-voting` 2.12.
 
-TMDB mapping (D-18). All endpoints except `get_movie` were checked in TMDB's official API reference on 5 Dec 2026. The movie-details endpoint is a widely documented part of the same API but its reference page was not opened, so check it before implementation.
+TMDB mapping (D-18). All endpoints except `get_movie` were checked in TMDB's official API reference on 5 Dec 2026. The movie-details endpoint (`GET /3/movie/{movie_id}`, [reference](https://developer.themoviedb.org/reference/movie-details)) was checked in the official reference on 2 Jan 2027 before implementation (D-71). Its `language` parameter defaults to `en-US`. It returns `adult`, `genres` as `{id, name}` objects, `poster_path`, `release_date`, `title` and `id`. `include_adult` is accepted by search and discover only; popular, recommendations, similar, movie details and the genre list have no such parameter, so the adapter's adult filter is the only protection there.
 
 | Method | TMDB endpoint |
 | --- | --- |

@@ -33,14 +33,14 @@ This spec also owns the shared foundation (wave W0), because it is implemented f
     - Wave W0. Depends on: 2.1, 2.3
     - _Requirements: 2.5_
 
-- [ ] 3. Build the Movie Data Provider adapter and `MovieCatalog`
-  - [ ] 3.1 Define `MovieDataProvider`, implement `FakeProvider` with synthetic Movies, some of them marked as adult (D-39, D-40), and `TmdbProvider` (timeouts, retries, `include_adult=false`, `en-US`)
+- [x] 3. Build the Movie Data Provider adapter and `MovieCatalog`
+  - [x] 3.1 Define `MovieDataProvider`, implement `FakeProvider` with synthetic Movies, some of them marked as adult (D-39, D-40), and `TmdbProvider` (timeouts, retries, `include_adult=false`, `en-US`)
     - Wave W0. Depends on: 2.1
     - _Requirements: 10.1, 10.2, 10.4, 11.3, 11.7_
-  - [ ] 3.2 Implement `MovieCatalog` with the `movies`, `genres` and `provider_cache` tables (Alembic migration) and the D-28 cache durations; add `GET /api/movies/search` and `GET /api/genres`
+  - [x] 3.2 Implement `MovieCatalog` with the `movies`, `genres` and `provider_cache` tables (Alembic migration) and the D-28 cache durations; add `GET /api/movies/search` and `GET /api/genres`
     - Wave W0. Depends on: 3.1
     - _Requirements: 6.8, 10.2, 10.3_
-  - [ ] 3.3 Write adapter tests with `httpx.MockTransport` for 404, 429, 5xx, timeouts, missing fields and malformed JSON; and for adult content (D-40): every request that accepts it sends `include_adult=false`, and items marked as adult are dropped from search, popular, recommendations, similar and discover. The same tests cover `movie-night-rooms` 3.15 and `group-recommendations-and-voting` 2.12
+  - [x] 3.3 Write adapter tests with `httpx.MockTransport` for 404, 429, 5xx, timeouts, missing fields and malformed JSON; and for adult content (D-40): every request that accepts it sends `include_adult=false`, and items marked as adult are dropped from search, popular, recommendations, similar and discover. The same tests cover `movie-night-rooms` 3.15 and `group-recommendations-and-voting` 2.12
     - Wave W0. Depends on: 3.1
     - _Requirements: 5.10, 8.10, 10.1, 10.2, 10.4_
 

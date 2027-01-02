@@ -1,4 +1,4 @@
-"""The first Alembic migration: users and sessions only (taste task 2.1)."""
+"""Alembic migrations 0001 (users and sessions, task 2.1) and 0002 (movie catalog, task 3.2)."""
 
 from alembic import command
 from alembic.autogenerate import compare_metadata
@@ -20,6 +20,10 @@ ALLOWED_COLUMNS = {
         "created_at",
     },
     "sessions": {"id", "user_id", "token_hash", "created_at", "expires_at"},
+    # Catalog tables (task 3.2) hold Movie Data Provider data only, with no user or Room data.
+    "movies": {"id", "title", "year", "poster_path", "genre_ids", "fetched_at"},
+    "genres": {"id", "name", "fetched_at"},
+    "provider_cache": {"key", "movie_ids", "fetched_at"},
 }
 
 
@@ -59,6 +63,6 @@ def test_models_match_the_migration(engine: Engine) -> None:
         assert compare_metadata(context, Base.metadata) == []
 
 
-def test_downgrade_removes_both_tables(database_url: str, engine: Engine) -> None:
+def test_downgrade_removes_all_tables(database_url: str, engine: Engine) -> None:
     command.downgrade(alembic_config(database_url), "base")
     assert set(inspect(engine).get_table_names()) == {"alembic_version"}
