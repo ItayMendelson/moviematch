@@ -52,10 +52,10 @@ This spec also owns the shared foundation (wave W0), because it is implemented f
   - _Requirements: 8.5, 11.4, 11.7, 11.8_
 
 - [ ] 5. Implement accounts
-  - [ ] 5.1 Implement `AuthService` and the register, sign-in and sign-out endpoints (argon2id, email-validator, one message for all credential errors)
+  - [x] 5.1 Implement `AuthService` and the register, sign-in and sign-out endpoints (argon2id, email-validator, one message for all credential errors)
     - Wave W1. Depends on: 2.2, 2.3
     - _Requirements: 1.1–1.9, 2.1–2.7_
-  - [ ] 5.2 Implement `PrivacyNoticeService` and `POST /api/me/privacy-notice`; `GET /api/me`
+  - [x] 5.2 Implement `PrivacyNoticeService` and `POST /api/me/privacy-notice`; `GET /api/me`
     - Wave W1. Depends on: 5.1
     - _Requirements: 4.1–4.4, 5.1_
   - [ ] 5.3 Build the sign-in, register and privacy-notice screens

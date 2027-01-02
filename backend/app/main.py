@@ -11,6 +11,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.auth import router as auth_router
+from app.api.me import router as me_router
 from app.api.movies import router as movies_router
 from app.api.provider_errors import install_provider_error_handler
 from app.core.auth import GuestLookup, lookup_guest_participations
@@ -18,10 +20,14 @@ from app.core.clock import Clock, SystemClock
 from app.core.config import Settings
 from app.core.db import make_engine, make_session_factory
 from app.core.errors import install_error_handlers
+from app.core.rate_limit import SlidingWindowLimiter
 from app.providers.base import MovieDataProvider
 from app.providers.factory import provider_from_settings
 from app.providers.tmdb import TmdbProvider
+from app.services.auth_service import AuthService, sign_in_limiter
 from app.services.movie_catalog import MovieCatalog
+from app.services.passwords import PasswordHashing
+from app.services.privacy_notice_service import PrivacyNoticeService
 
 
 def create_app(
@@ -30,6 +36,8 @@ def create_app(
     clock: Clock | None = None,
     guest_lookup: GuestLookup | None = None,
     provider: MovieDataProvider | None = None,
+    password_hashing: PasswordHashing | None = None,
+    sign_in_rate_limiter: SlidingWindowLimiter | None = None,
 ) -> FastAPI:
     settings = settings if settings is not None else Settings.from_env(os.environ)
     engine = make_engine(settings.database_url)
@@ -58,9 +66,25 @@ def create_app(
     app.state.clock = clock if clock is not None else SystemClock()
     app.state.guest_lookup = guest_lookup or lookup_guest_participations
     app.state.catalog = MovieCatalog(app.state.session_factory, provider, app.state.clock)
+    # Tests inject a fast hasher and a limiter with a fake clock; production uses the defaults.
+    app.state.sign_in_limiter = (
+        sign_in_rate_limiter if sign_in_rate_limiter is not None else sign_in_limiter()
+    )
+    app.state.auth_service = AuthService(
+        app.state.session_factory,
+        password_hashing if password_hashing is not None else PasswordHashing(),
+        app.state.sign_in_limiter,
+        app.state.clock,
+        settings.session_days,
+    )
+    app.state.privacy_notice_service = PrivacyNoticeService(
+        app.state.session_factory, app.state.clock
+    )
 
     install_error_handlers(app)
     install_provider_error_handler(app)
+    app.include_router(auth_router)
+    app.include_router(me_router)
     app.include_router(movies_router)
     # Added last, so it wraps the error middleware and error responses also get CORS headers.
     # CORS allows only the configured frontend origin (taste-profile-and-recommendations 11.2).
