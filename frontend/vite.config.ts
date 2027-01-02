@@ -8,6 +8,10 @@ export default defineConfig({
     proxy: { '/api': 'http://localhost:8000' },
   },
   test: {
+    environment: 'jsdom',
+    // The contrast test reads tokens.css as text; without this Vitest returns an empty string.
+    css: { include: [/tokens\.css/] },
+    setupFiles: ['tests/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
   },
 });

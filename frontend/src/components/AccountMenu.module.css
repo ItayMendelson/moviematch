@@ -1,0 +1,46 @@
+.menu {
+  position: relative;
+}
+
+.trigger {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  background: transparent;
+  color: var(--color-text);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  cursor: pointer;
+}
+.trigger:hover {
+  border-color: var(--color-text-muted);
+}
+
+.list {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  min-width: 200px;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2);
+  list-style: none;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.list[hidden] {
+  display: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.item:hover {
+  background: var(--color-surface-raised);
+}

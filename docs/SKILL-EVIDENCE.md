@@ -154,4 +154,46 @@ taste-profile-and-recommendations task 2.4: PASS
 
 - 2.5: **PARTLY**, for the same reason as in the 2.3 run above: the same four limiter tests cite it. Task 2.4 also added `test_error_precedence.py`, which checks D-35 steps 1 to 3 and cites no criterion. Missing: the 429 answer of the sign-in endpoint (tasks 5.1 and 5.4).
 
+## 2027-01-02 15:56, commit 7b8e5ab with uncommitted changes
+`check_task.py task taste 4 --junit frontend/test-results/junit.xml`
+
+```
+taste-profile-and-recommendations task 4: PARTIAL
+3 passed, 0 failed, 0 missing, 1 deferred
+  passed   8.5  frontend/tests/about.test.tsx::taste-profile-and-recommendations 8.5: About screen attribution, frontend/tests/shell.test.tsx::taste-profile-and-recommendations 8.5: has a footer link to About, frontend/tests/shell.test.tsx::taste-profile-and-recommendations 8.5: the footer link opens the About screen from another screen
+           requirement: [U] THE system SHALL show the attribution notice that the chosen Movie Data Provider requires, on the About screen, linked from every screen (movie-data-api.md).
+  passed   11.4  frontend/tests/contrast.test.ts::taste-profile-and-recommendations 11.4: %s contrast table, frontend/tests/contrast.test.ts::taste-profile-and-recommendations 11.4: pairs documented as failing
+           requirement: Accessibility. [U] THE system SHALL meet the accessibility thresholds in `frontend-conventions.md` (WCAG 2.1 level AA) on every screen of this spec.
+  deferred 11.7  still open in task 3.1
+           requirement: Language. [U] THE system SHALL show all user interface text in English only (D-11).
+  passed   11.8  frontend/tests/contrast.test.ts::taste-profile-and-recommendations 11.8: both themes define the documented tokens, frontend/tests/shell.test.tsx::taste-profile-and-recommendations 11.8: has the theme switch, frontend/tests/theme.test.tsx::taste-profile-and-recommendations 11.8: theme
+           requirement: Usability. [U] THE system SHALL offer a dark theme and a light theme on every screen, SHALL start in the theme of the device's color-scheme setting until the user chooses one, and SHALL keep the user's choice on that device (D-55).
+```
+### Agent review
+- 8.5: **COVERS.** `about.test.tsx` checks the exact notice text, the logo with its alternative text, the logo file's SHA-256 and the poster and IP address statement. `shell.test.tsx` checks, for every route in the route table plus `/` and an unknown address, that the footer has an About link to `/about`, and that the link opens the About screen. Limits: the test cannot force a later task to build its screen inside `Screen`, so each new screen needs its own route in that table. It does not check that the logo is less prominent than the wordmark. That was judged on the screenshots only.
+- 11.4: **PARTLY.** `contrast.test.ts` recomputes every pair of both contrast tables from the colors in `tokens.css` against fixed ratios, including the pairs documented as failing. It does not check WCAG on any screen: the axe checks, the keyboard pass and the text labels are still open and belong to task 11.2 of this spec. The script reports 11.4 as passed only because the test cites it. It is not finished by this task. The tables do not cover the label on Blush and on the letter board in the light theme (`--color-bg` there gives 1.60:1 and 1.05:1), so the test cannot find that problem.
+- 11.7: no verdict, because no test cites it. The script reports it as deferred to task 3.1.
+- 11.8: **COVERS.** `theme.test.tsx` checks that the theme follows the device setting (dark and light), follows a change of that setting until the user chooses, stores the choice under `mm_theme`, keeps it after a simulated reload although the device says otherwise, and ignores a stored value that is not a theme. `shell.test.tsx` checks that every route has the switch. `contrast.test.ts` checks that both themes define the documented token values. Limits: the reload is simulated in jsdom (the module starts again, `localStorage` stays). A real reload was checked once with a Playwright script, which is not part of the test suite. That CSS really changes with `data-theme` is checked on the screenshots only.
+These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 16:04, commit 831bcb4
+`check_task.py task taste 4 --junit frontend/test-results/junit.xml`
+
+```
+taste-profile-and-recommendations task 4: PARTIAL
+3 passed, 0 failed, 0 missing, 1 deferred
+  passed   8.5  frontend/tests/about.test.tsx::taste-profile-and-recommendations 8.5: About screen attribution, frontend/tests/shell.test.tsx::taste-profile-and-recommendations 8.5: has a footer link to About, frontend/tests/shell.test.tsx::taste-profile-and-recommendations 8.5: the footer link opens the About screen from another screen
+           requirement: [U] THE system SHALL show the attribution notice that the chosen Movie Data Provider requires, on the About screen, linked from every screen (movie-data-api.md).
+  passed   11.4  frontend/tests/contrast.test.ts::taste-profile-and-recommendations 11.4: %s contrast table, frontend/tests/contrast.test.ts::taste-profile-and-recommendations 11.4: pairs documented as failing
+           requirement: Accessibility. [U] THE system SHALL meet the accessibility thresholds in `frontend-conventions.md` (WCAG 2.1 level AA) on every screen of this spec.
+  deferred 11.7  still open in task 3.1
+           requirement: Language. [U] THE system SHALL show all user interface text in English only (D-11).
+  passed   11.8  frontend/tests/contrast.test.ts::taste-profile-and-recommendations 11.8: both themes define the documented tokens, frontend/tests/shell.test.tsx::taste-profile-and-recommendations 11.8: has the theme switch, frontend/tests/theme.test.tsx::taste-profile-and-recommendations 11.8: theme
+           requirement: Usability. [U] THE system SHALL offer a dark theme and a light theme on every screen, SHALL start in the theme of the device's color-scheme setting until the user chooses one, and SHALL keep the user's choice on that device (D-55).
+```
+### Agent review
+- 8.5: **COVERS.** `about.test.tsx` checks the exact notice text, the logo with its alternative text, the logo file's SHA-256 and the poster and IP address statement. `shell.test.tsx` checks, for every route in the route table plus `/` and an unknown address, that the footer has an About link to `/about`, and that the link opens the About screen. Limits: the test cannot force a later task to build its screen inside `Screen`, so each new screen needs its own route in that table. It does not check that the logo is less prominent than the wordmark, which was judged on a screenshot.
+- 11.4: **PARTLY.** `contrast.test.ts` recomputes every pair of both contrast tables from the colors in `tokens.css` against fixed ratios, including the pairs documented as failing and, since D-85, the Ink pairs and the two `--color-bg` label pairs that fail in the light theme. It does not check WCAG on any screen: the axe checks, the keyboard pass and the text labels are still open and belong to task 11.2 of this spec. The script reports 11.4 as passed only because the test cites it. One known gap stays open: the Dislike label uses `--color-text`, which in the light theme is 1.75:1 on `#3A414D`, and the tables do not list that pair.
+- 11.7: no verdict, because no test cites it. The script reports it as deferred to task 3.1.
+- 11.8: **COVERS.** `theme.test.tsx` checks that the theme follows the device setting (dark and light), follows a change of that setting until the user chooses, stores the choice under `mm_theme`, keeps it after a simulated reload although the device says otherwise, and ignores a stored value that is not a theme. `shell.test.tsx` checks that every route has the switch. `contrast.test.ts` checks that both themes define the documented token values. Limits: the reload is simulated in jsdom (the module starts again, `localStorage` stays). A real reload was checked once with a Playwright script that is not part of the test suite. That the CSS really changes with `data-theme` was checked on screenshots only.
 These verdicts are the agent's judgment and need a team member's review in the pull request.

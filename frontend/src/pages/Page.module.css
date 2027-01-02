@@ -1,0 +1,14 @@
+.title {
+  font-size: var(--font-size-display-phone);
+}
+
+.lead {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 600px) {
+  .title {
+    font-size: var(--font-size-heading);
+  }
+}
