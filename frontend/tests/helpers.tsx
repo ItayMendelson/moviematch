@@ -23,13 +23,63 @@ export interface ApiCall {
 }
 
 /** GET /api/me answers: a user, signed out (401), a Guest (403), a network failure or never. */
-export type Me = MeBody | 'signed-out' | 'guest' | 'network-error' | 'pending';
+export type Me = MeBody | 'signed-out' | 'guest' | 'network-error' | 'pending' | LateMe;
+
+/** A GET /api/me answer that the test releases later with `answer()`. */
+export interface LateMe {
+  kind: 'late';
+  answer: (me: Exclude<Me, 'pending' | LateMe>) => void;
+  /** True once the app aborted the pending request. */
+  readonly aborted: boolean;
+  /** Used by the fetch mock: the response once answered, or an AbortError once aborted. */
+  settle: (signal?: AbortSignal | null) => Promise<Response>;
+}
+
+/**
+ * Creates a late GET /api/me. Like a real fetch, the pending request rejects with an
+ * AbortError when the app aborts it.
+ */
+export function lateMe(): LateMe {
+  let release: ((me: Exclude<Me, 'pending' | LateMe>) => void) | undefined;
+  const answered = new Promise<Exclude<Me, 'pending' | LateMe>>((resolve) => {
+    release = resolve;
+  });
+  let aborted = false;
+  return {
+    kind: 'late',
+    answer: (me) => release?.(me),
+    get aborted() {
+      return aborted;
+    },
+    settle: (signal) =>
+      new Promise<Response>((resolve, reject) => {
+        signal?.addEventListener('abort', () => {
+          aborted = true;
+          reject(new DOMException('Aborted', 'AbortError'));
+        });
+        void answered.then((me) => {
+          const reply = meReply(me);
+          if (reply === 'network-error') {
+            reject(new TypeError('Failed to fetch'));
+            return;
+          }
+          if (reply === 'pending') return;
+          resolve(responseFor(reply));
+        });
+      }),
+  };
+}
+
+function responseFor(reply: { status: number; body?: unknown }): Response {
+  const text = reply.body === undefined ? null : JSON.stringify(reply.body);
+  return new Response(text, { status: reply.status });
+}
 
 export function errorReply(status: number, code: string, message = 'Server message'): Reply {
   return { status, body: { error: { code, message } } };
 }
 
-function meReply(me: Me): Reply {
+function meReply(me: Exclude<Me, LateMe>): Reply {
   if (me === 'signed-out') return errorReply(401, 'NOT_SIGNED_IN', 'Please sign in.');
   if (me === 'guest') return errorReply(403, 'GUEST_NOT_ALLOWED');
   if (me === 'network-error' || me === 'pending') return me;
@@ -49,14 +99,16 @@ export function mockApi(me: Me, handle: (call: ApiCall) => Reply | undefined = (
       const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
       const call = { method, path: input, body };
       calls.push(call);
-      const reply =
-        method === 'GET' && input === '/api/me'
-          ? meReply(me)
-          : (handle(call) ?? errorReply(404, 'NOT_FOUND'));
+      const isMe = method === 'GET' && input === '/api/me';
+      if (isMe && typeof me === 'object' && 'kind' in me) {
+        return me.settle(init?.signal);
+      }
+      const reply = isMe
+        ? meReply(me as Exclude<Me, LateMe>)
+        : (handle(call) ?? errorReply(404, 'NOT_FOUND'));
       if (reply === 'pending') return new Promise<Response>(() => {});
       if (reply === 'network-error') return Promise.reject(new TypeError('Failed to fetch'));
-      const text = reply.body === undefined ? null : JSON.stringify(reply.body);
-      return Promise.resolve(new Response(text, { status: reply.status }));
+      return Promise.resolve(responseFor(reply));
     }),
   );
   return calls;

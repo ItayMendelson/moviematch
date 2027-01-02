@@ -1,6 +1,21 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { ADA, errorReply, mockApi, openAccountMenu, renderAt, type Me } from './helpers.tsx';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { StrictMode } from 'react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it, vi } from 'vitest';
+import { App } from '../src/App.tsx';
+import { SessionProvider } from '../src/session/SessionProvider.tsx';
+import {
+  ADA,
+  errorReply,
+  lateMe,
+  mockApi,
+  NEW_ADA,
+  openAccountMenu,
+  renderAt,
+  type LateMe,
+  type Me,
+  type MeBody,
+} from './helpers.tsx';
 
 describe('Who is signed in, and the route guards', () => {
   it.each(['/onboarding', '/recommendations', '/history', '/privacy-notice'])(
@@ -90,6 +105,116 @@ describe('Who is signed in, and the route guards', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(await screen.findByText('You could not be signed out. Try again.')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Rate movies' })).toBeTruthy();
+  });
+
+  describe('a late GET /api/me after sign-in or register (race fix)', () => {
+    /** Lets the late answer reach the app, then gives React time to react to it. */
+    async function deliver(late: LateMe, me: Parameters<LateMe['answer']>[0]) {
+      await act(async () => {
+        late.answer(me);
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      });
+    }
+
+    async function signInWhileMeIsPending(late: LateMe, body: MeBody) {
+      mockApi(late, ({ path }) =>
+        path === '/api/auth/sign-in' ? { status: 200, body } : undefined,
+      );
+      renderAt('/sign-in');
+      fireEvent.change(await screen.findByLabelText('Email'), {
+        target: { value: 'ada@example.com' },
+      });
+      fireEvent.change(screen.getByLabelText('Password'), {
+        target: { value: 'correct-horse-42' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    }
+
+    it('taste-profile-and-recommendations 2.1: a late 401 after sign-in does not sign the user out', async () => {
+      const late = lateMe();
+      await signInWhileMeIsPending(late, ADA);
+      await screen.findByRole('heading', { level: 1, name: 'Rate movies' });
+      await deliver(late, 'signed-out');
+      expect(screen.getByRole('heading', { level: 1, name: 'Rate movies' })).toBeTruthy();
+      expect(screen.queryByLabelText('Password')).toBeNull();
+    });
+
+    it('taste-profile-and-recommendations 2.1: a late network failure after sign-in is ignored', async () => {
+      const late = lateMe();
+      await signInWhileMeIsPending(late, NEW_ADA);
+      await screen.findByRole('heading', { level: 1, name: 'Before you rate' });
+      await deliver(late, 'network-error');
+      expect(screen.getByRole('heading', { level: 1, name: 'Before you rate' })).toBeTruthy();
+      expect(
+        screen.queryByText('MovieMatch could not check whether you are signed in.'),
+      ).toBeNull();
+    });
+
+    it('taste-profile-and-recommendations 2.1: a late success for the old request does not replace the new user', async () => {
+      const late = lateMe();
+      await signInWhileMeIsPending(late, NEW_ADA);
+      await screen.findByRole('heading', { level: 1, name: 'Before you rate' });
+      await deliver(late, { id: 99, display_name: 'Someone else', notice_acknowledged: true });
+      expect(screen.getByRole('heading', { level: 1, name: 'Before you rate' })).toBeTruthy();
+    });
+
+    it('taste-profile-and-recommendations 1.1: a late 401 after register does not sign the new user out', async () => {
+      const late = lateMe();
+      mockApi(late, ({ path }) =>
+        path === '/api/auth/register' ? { status: 201, body: NEW_ADA } : undefined,
+      );
+      renderAt('/register');
+      fireEvent.change(await screen.findByLabelText('Display name'), {
+        target: { value: 'Ada' },
+      });
+      fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ada@example.com' } });
+      fireEvent.change(screen.getByLabelText('Password'), {
+        target: { value: 'correct-horse-42' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+      await screen.findByRole('heading', { level: 1, name: 'Before you rate' });
+      await deliver(late, 'signed-out');
+      expect(screen.getByRole('heading', { level: 1, name: 'Before you rate' })).toBeTruthy();
+      expect(screen.queryByLabelText('Password')).toBeNull();
+    });
+
+    it('signing in aborts the pending GET /api/me', async () => {
+      const late = lateMe();
+      await signInWhileMeIsPending(late, ADA);
+      await screen.findByRole('heading', { level: 1, name: 'Rate movies' });
+      expect(late.aborted).toBe(true);
+    });
+  });
+
+  it('"Try again" still loads GET /api/me again and uses its answer', async () => {
+    let answer: Me = 'network-error';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: string) => {
+        if (input !== '/api/me') return Promise.resolve(new Response(null, { status: 404 }));
+        if (answer === 'network-error') return Promise.reject(new TypeError('Failed to fetch'));
+        return Promise.resolve(new Response(JSON.stringify(ADA), { status: 200 }));
+      }),
+    );
+    renderAt('/onboarding');
+    const alert = await screen.findByRole('alert');
+    answer = ADA;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Rate movies' })).toBeTruthy();
+  });
+
+  it('works under React StrictMode, which runs the effect twice', async () => {
+    mockApi(ADA);
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={['/onboarding']}>
+          <SessionProvider>
+            <App />
+          </SessionProvider>
+        </MemoryRouter>
+      </StrictMode>,
+    );
+    expect(await screen.findByRole('heading', { level: 1, name: 'Rate movies' })).toBeTruthy();
   });
 
   it.each<Me>(['signed-out', 'guest'])(

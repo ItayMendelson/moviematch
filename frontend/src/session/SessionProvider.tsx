@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ApiError, getMe, type Account } from '../api/index.ts';
 import { SessionContext, type SessionState, type SessionValue } from './session.ts';
 
@@ -7,36 +7,63 @@ import { SessionContext, type SessionState, type SessionValue } from './session.
  * 401 means signed out. 403 GUEST_NOT_ALLOWED means a Guest, since a Guest token opens only
  * Rooms (security-privacy.md, Actor resolution). Screens change the state only through the
  * functions below; the route guards then decide where the user goes.
+ *
+ * Sign in and Register show their form while GET /api/me is still pending. Any later change of
+ * the state (signedIn, signedOut, a 401 given to handleAuthError) makes that request obsolete:
+ * it is aborted and its answer ignored, whether it succeeds or fails. Otherwise a late 401 would
+ * overwrite a fresh sign-in.
  */
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SessionState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const pending = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
+    pending.current = controller;
     getMe(controller.signal).then(
-      (user) => setState({ status: 'registered', user }),
+      (user) => {
+        if (!controller.signal.aborted) setState({ status: 'registered', user });
+      },
       (error: unknown) => {
-        if (controller.signal.aborted) return;
-        setState(stateFromError(error));
+        if (!controller.signal.aborted) setState(stateFromError(error));
       },
     );
     return () => controller.abort();
   }, [attempt]);
 
+  /** Aborts GET /api/me if it is still running, so that its answer is ignored. */
+  const dropPendingCheck = useCallback(() => {
+    pending.current?.abort();
+    pending.current = null;
+  }, []);
+
   const retry = useCallback(() => {
     setState({ status: 'loading' });
-    setAttempt((n) => n + 1);
+    setAttempt((n) => n + 1); // the effect aborts the previous request and starts a new one
   }, []);
-  const signedIn = useCallback((user: Account) => setState({ status: 'registered', user }), []);
-  const signedOut = useCallback(() => setState({ status: 'signedOut' }), []);
-  const handleAuthError = useCallback((error: unknown) => {
-    if (error instanceof ApiError && error.status === 401) {
-      setState({ status: 'signedOut' });
-      return true;
-    }
-    return false;
-  }, []);
+  const signedIn = useCallback(
+    (user: Account) => {
+      dropPendingCheck();
+      setState({ status: 'registered', user });
+    },
+    [dropPendingCheck],
+  );
+  const signedOut = useCallback(() => {
+    dropPendingCheck();
+    setState({ status: 'signedOut' });
+  }, [dropPendingCheck]);
+  const handleAuthError = useCallback(
+    (error: unknown) => {
+      if (error instanceof ApiError && error.status === 401) {
+        dropPendingCheck();
+        setState({ status: 'signedOut' });
+        return true;
+      }
+      return false;
+    },
+    [dropPendingCheck],
+  );
 
   const value = useMemo<SessionValue>(
     () => ({ state, retry, signedIn, signedOut, handleAuthError }),
