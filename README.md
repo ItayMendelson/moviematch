@@ -62,6 +62,8 @@ cp .env.example .env          # PowerShell: Copy-Item .env.example .env
 | `DATABASE_URL` | SQLite file on the Docker volume. Keep the default. |
 | `FRONTEND_PORT` | Host port of the web UI (default `8080`). |
 | `FRONTEND_ORIGIN` | The only origin allowed for cross-origin requests. Must use the same port as `FRONTEND_PORT`. |
+| `SESSION_DAYS` | Days until a Session ends (default `7`). |
+| `COOKIE_SECURE` | `true` when the app is served over HTTPS, so the Session cookie is sent only over HTTPS (default `false`). |
 
 ### Run with Docker
 ```bash
@@ -71,7 +73,9 @@ docker compose logs -f backend   # follow the backend log
 docker compose down              # stop; the database volume is kept
 ```
 
-Open `http://localhost:8080` (or your `FRONTEND_PORT`). The API docs are at `/api/docs`. Only the frontend port is published: nginx forwards `/api` to the backend, so the browser sees one origin. The SQLite database lives in the Docker volume `moviematch-data`. `docker compose down -v` deletes it, with all data.
+Open `http://localhost:8080` (or your `FRONTEND_PORT`). The API docs are at `/api/docs`. Only the frontend port is published: nginx forwards `/api` to the backend, so the browser sees one origin. The SQLite database lives in the Docker volume `moviematch-data`. `docker compose down -v` deletes it, with all data. The backend container applies the database migrations (`alembic upgrade head`) every time it starts; if a migration fails, the container stops and the error is in `docker compose logs backend`.
+
+To run the migrations outside Docker, from `backend/`, point `DATABASE_URL` at a local file, for example `sqlite:///./moviematch-dev.db`, and run `uv run alembic upgrade head`. The tests create their own temporary databases.
 
 ### Checks and tests
 Backend, from `backend/`:
