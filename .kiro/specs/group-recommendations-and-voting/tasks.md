@@ -16,11 +16,11 @@ This spec builds on `movie-night-rooms` (Rooms, `RoomGuard`, Session Preferences
   - Wave W3. Depends on: `movie-night-rooms` 1.1
   - _Requirements: 4.1, 5.1–5.3_
 
-- [ ] 2. Implement the pure group ranking
-  - [ ] 2.1 Implement `ranking.group`: `session_score`, `participant_score`, `group_score`, `rank_group` with the D-21 to D-24 formulas and the Movie-ID tie order
+- [x] 2. Implement the pure group ranking
+  - [x] 2.1 Implement `ranking.group`: `session_score`, `participant_score`, `group_score`, `rank_group` with the D-21 to D-24 formulas and the Movie-ID tie order
     - Wave W1. Depends on: none (pure functions; can start in parallel with W0)
     - _Requirements: 2.2–2.11_
-  - [ ] 2.2 Add the verified examples of `design.md` "Worked examples" as fixed unit tests
+  - [x] 2.2 Add the verified examples of `design.md` "Worked examples" as fixed unit tests
     - Wave W1. Depends on: 2.1
     - _Requirements: 2.2–2.5_
   - [ ]* 2.3 Write property-based tests P1–P9 and the static purity check P10
