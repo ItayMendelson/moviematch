@@ -1,5 +1,6 @@
-"""Alembic migrations 0001 (users and sessions, task 2.1), 0002 (movie catalog, task 3.2) and
-0003 (Room tables, `movie-night-rooms` task 1.1)."""
+"""Alembic migrations 0001 (users and sessions, task 2.1), 0002 (movie catalog, task 3.2),
+0003 (Room tables, `movie-night-rooms` task 1.1) and 0004 (voting data model,
+`group-recommendations-and-voting` task 1)."""
 
 from alembic import command
 from alembic.autogenerate import compare_metadata
@@ -27,7 +28,20 @@ ALLOWED_COLUMNS = {
     "provider_cache": {"key", "movie_ids", "fetched_at"},
     # Room tables (`movie-night-rooms` task 1.1). A Guest has a display name and the hash of a
     # token, nothing else (BR-16, `security-privacy.md`). Session Preferences are shown to the Room.
-    "rooms": {"id", "code", "state", "version", "created_at", "last_activity_at"},
+    # The voting columns of `rooms` and the voting tables (`group-recommendations-and-voting`
+    # task 1) hold Movie IDs, Vote choices and times only. A Vote belongs to a Participant and is
+    # deleted with the Room or the Participant (BR-16).
+    "rooms": {
+        "id",
+        "code",
+        "state",
+        "version",
+        "created_at",
+        "last_activity_at",
+        "selected_movie_id",
+        "tied_movie_ids",
+        "frozen_vote_counts",
+    },
     "participants": {
         "id",
         "room_id",
@@ -39,6 +53,9 @@ ALLOWED_COLUMNS = {
     },
     "session_preferences": {"participant_id", "preferred_genre_id", "submitted_at"},
     "inspiration_movies": {"participant_id", "position", "movie_id"},
+    "group_recommendations": {"room_id", "generated_at"},
+    "ranked_movies": {"room_id", "rank", "movie_id", "score"},
+    "votes": {"participant_id", "room_id", "movie_id", "cast_at"},
 }
 
 
