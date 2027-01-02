@@ -125,6 +125,77 @@ def test_concurrent_failures_are_all_counted() -> None:
     assert limiter.is_blocked("k")  # exactly 1000
 
 
+def test_req_2_5_try_begin_counts_the_attempt_and_refuses_the_sixth() -> None:
+    """taste-profile-and-recommendations 2.5 (D-65)"""
+    clock = FakeMonotonic()
+    limiter = _sign_in_limiter(clock)
+    tickets = [limiter.try_begin("ada@example.com") for _ in range(5)]
+    assert all(t is not None for t in tickets)
+    assert limiter.try_begin("ada@example.com") is None
+    clock.value += WINDOW
+    assert limiter.try_begin("ada@example.com") is not None
+
+
+def test_req_2_5_refused_try_begin_records_nothing() -> None:
+    """taste-profile-and-recommendations 2.5 (a 429 never extends the block)"""
+    clock = FakeMonotonic()
+    limiter = _sign_in_limiter(clock)
+    first = clock.value
+    for _ in range(5):
+        limiter.try_begin("k")
+    for _ in range(50):
+        clock.value += 1
+        assert limiter.try_begin("k") is None
+    clock.value = first + WINDOW
+    assert limiter.try_begin("k") is not None
+
+
+def test_cancel_removes_only_its_own_entry() -> None:
+    clock = FakeMonotonic()
+    limiter = _sign_in_limiter(clock)
+    for _ in range(4):
+        limiter.try_begin("k")
+        clock.value += 1
+    success = limiter.try_begin("k")
+    assert success is not None
+    limiter.cancel(success)  # a successful attempt: the four failures stay
+    assert not limiter.is_blocked("k")
+    limiter.try_begin("k")
+    assert limiter.is_blocked("k")
+
+
+def test_cancel_after_the_window_is_harmless() -> None:
+    clock = FakeMonotonic()
+    limiter = _sign_in_limiter(clock)
+    ticket = limiter.try_begin("k")
+    assert ticket is not None
+    clock.value += WINDOW
+    assert not limiter.is_blocked("k")  # the entry has expired and the key is gone
+    limiter.cancel(ticket)
+    assert limiter.tracked_keys == 0
+
+
+def test_req_2_5_parallel_try_begin_gives_exactly_five_tickets() -> None:
+    """taste-profile-and-recommendations 2.5 (D-65)"""
+    limiter = _sign_in_limiter(FakeMonotonic())
+    barrier = threading.Barrier(50)
+    results: list[bool] = []
+    lock = threading.Lock()
+
+    def attempt() -> None:
+        barrier.wait()
+        granted = limiter.try_begin("k") is not None
+        with lock:
+            results.append(granted)
+
+    threads = [threading.Thread(target=attempt) for _ in range(50)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert results.count(True) == 5
+
+
 @pytest.mark.parametrize(("failures", "window"), [(0, 600.0), (5, 0.0)])
 def test_invalid_limits_are_rejected(failures: int, window: float) -> None:
     with pytest.raises(ValueError):
