@@ -63,7 +63,7 @@ This spec builds on the shared foundation of `taste-profile-and-recommendations`
     - Wave W2. Depends on: 5.1
     - _Requirements: 4_
 
-- [ ] 6. Implement Room expiry
+- [x] 6. Implement Room expiry
   - Cleanup loop every [10] minutes plus the check on every Room request; expired codes answer like unknown ones; tests P12 and P13
   - Wave W2. Depends on: 2, `taste-profile-and-recommendations` 2.1
   - _Requirements: 5.1–5.4_
