@@ -4,6 +4,7 @@ The routes exist only in tests. They call `RoomGuard` and `ActivityTracker` the 
 endpoints will: a read on the request session, a change inside `write_transaction`.
 """
 
+import json
 import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -12,6 +13,9 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+from httpx import Response
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.auth import (
@@ -44,9 +48,11 @@ class Member:
     cookies: dict[str, str]
 
 
-def add_user(app: FastAPI, email: str) -> int:
+def add_user(app: FastAPI, email: str, display_name: str = "Ada") -> int:
     with app.state.session_factory() as db, write_transaction(db):
-        user = User(email=email, display_name="Ada", password_hash=FAKE_HASH, created_at=START)
+        user = User(
+            email=email, display_name=display_name, password_hash=FAKE_HASH, created_at=START
+        )
         db.add(user)
         db.flush()
         return user.id
@@ -75,9 +81,9 @@ def add_registered(app: FastAPI, room_id: int, email: str, *, host: bool = False
     return Member(participant_id, {"mm_session": token})
 
 
-def add_outsider(app: FastAPI, email: str) -> dict[str, str]:
+def add_outsider(app: FastAPI, email: str, display_name: str = "Ada") -> dict[str, str]:
     """A signed-in Registered User who is in no Room."""
-    user_id = add_user(app, email)
+    user_id = add_user(app, email, display_name)
     with app.state.session_factory() as db, write_transaction(db):
         return {"mm_session": create_session(db, user_id, START, days=7)}
 
@@ -195,3 +201,64 @@ def install_routes(
     @app.get("/api/test/account")
     def account(actor: ActorDep) -> dict[str, int]:
         return {"user_id": require_registered_user(actor).user_id}
+
+
+# --- Creating and joining through the real endpoints (`movie-night-rooms` task 3) ---
+
+CLIENT_ADDRESS = "203.0.113.7"  # documentation address (RFC 5737)
+
+
+def client_for(
+    app: FastAPI, cookies: dict[str, str] | None = None, *, address: str = CLIENT_ADDRESS
+) -> TestClient:
+    return TestClient(app, cookies=cookies or {}, client=(address, 50000))
+
+
+def create_room(client: TestClient) -> Response:
+    return client.post("/api/rooms")
+
+
+def join(client: TestClient, code: str, body: dict[str, object] | None = None) -> Response:
+    """POST the join. The body is sent with ASCII escapes (`json.dumps`), because httpx's own
+    encoder cannot send a lone surrogate such as "\\ud800", which a client could send."""
+    url = f"/api/rooms/{code}/participants"
+    if body is None:
+        return client.post(url)
+    content = json.dumps(body).encode()
+    return client.post(url, content=content, headers={"Content-Type": "application/json"})
+
+
+def join_as(client: TestClient, code: str, name: object) -> Response:
+    return join(client, code, {"display_name": name})
+
+
+def error(response: Response) -> tuple[int, str]:
+    return response.status_code, response.json()["error"]["code"]
+
+
+def guest_cookie_value(response: Response, code: str) -> str | None:
+    return response.cookies.get(f"mm_guest_{code}")
+
+
+def participant_rows(app: FastAPI, room_id: int) -> list[Participant]:
+    with app.state.session_factory() as db:
+        return list(db.scalars(select(Participant).where(Participant.room_id == room_id)))
+
+
+def room_id_of(app: FastAPI, code: str) -> int:
+    with app.state.session_factory() as db:
+        room_id = db.scalar(select(Room.id).where(Room.code == code))
+        assert room_id is not None
+        return room_id
+
+
+def room_count(app: FastAPI) -> int:
+    with app.state.session_factory() as db:
+        return db.scalar(select(func.count()).select_from(Room)) or 0
+
+
+def fill_room(app: FastAPI, room_id: int, code: str, total: int) -> None:
+    """Add Guests until the Room has `total` Participants."""
+    have = len(participant_rows(app, room_id))
+    for index in range(total - have):
+        add_guest(app, room_id, code, f"Filler {index}")
