@@ -1,0 +1,52 @@
+"""CORS: only the configured frontend origin may make cross-origin requests.
+
+Covers the CORS half of taste 11.2. The Session cookie half needs Sessions (tasks 2.2, 5.1).
+"""
+
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+
+FRONTEND_ORIGIN = "http://frontend.test:8080"
+OTHER_ORIGIN = "http://evil.test"
+PATH = "/api/openapi.json"
+
+
+def _client() -> TestClient:
+    return TestClient(create_app(frontend_origin=FRONTEND_ORIGIN))
+
+
+def _preflight(client: TestClient, origin: str) -> tuple[int, str | None]:
+    response = client.options(
+        PATH,
+        headers={"Origin": origin, "Access-Control-Request-Method": "GET"},
+    )
+    return response.status_code, response.headers.get("access-control-allow-origin")
+
+
+def test_req_11_2_preflight_from_configured_origin_is_allowed() -> None:
+    """taste-profile-and-recommendations 11.2"""
+    status, allowed = _preflight(_client(), FRONTEND_ORIGIN)
+    assert status == 200
+    assert allowed == FRONTEND_ORIGIN
+
+
+def test_req_11_2_preflight_from_other_origin_is_refused() -> None:
+    """taste-profile-and-recommendations 11.2"""
+    status, allowed = _preflight(_client(), OTHER_ORIGIN)
+    assert status == 400
+    assert allowed is None
+
+
+def test_req_11_2_simple_request_from_other_origin_gets_no_cors_header() -> None:
+    """taste-profile-and-recommendations 11.2"""
+    response = _client().get(PATH, headers={"Origin": OTHER_ORIGIN})
+    assert response.status_code == 200
+    assert "access-control-allow-origin" not in response.headers
+
+
+def test_req_11_2_simple_request_from_configured_origin_gets_cors_header() -> None:
+    """taste-profile-and-recommendations 11.2"""
+    response = _client().get(PATH, headers={"Origin": FRONTEND_ORIGIN})
+    assert response.headers.get("access-control-allow-origin") == FRONTEND_ORIGIN
+    assert response.headers.get("access-control-allow-credentials") == "true"

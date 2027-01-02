@@ -30,7 +30,8 @@ This section is Confirmed, except the hosting location (Open). The diagram is th
 - **Persistent Docker volume:** holds the SQLite database file, so data survives container restarts and rebuilds.
 - **Credentials:** the Movie Data Provider's API keys and secrets are passed to the backend container at runtime from `.env`. They are never built into an image, never sent to the frontend, and never committed (see `security-privacy.md`).
 - No Kubernetes, no microservices and no extra infrastructure containers unless a requirement demands them.
-- Docker configuration files (`Dockerfile`, compose file) are not created yet. They are added with the first implementation task.
+- The Docker configuration files are `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf` and `compose.yaml` (`taste-profile-and-recommendations` task 1).
+- **Pinned runtime versions (Proposed, D-63):** Python 3.14 (`backend/.python-version`, image `python:3.14-slim`) and Node 24 LTS (`frontend/package.json` `engines.node` `^24.0.0 || >=26.0.0`, image `node:24-alpine`). The frontend serves from `nginx:1.30-alpine`. Every locked dependency supports these versions: `uv lock` resolved for `requires-python = ">=3.14,<3.15"`, and `npm install` ran with `engine-strict=true`.
 
 Alternatives considered: Django with server-rendered pages (one runtime, but the swipe UI still needs custom JavaScript), full-stack Next.js (one language, but ranking would leave Python), WebSockets (lower latency, more complexity). The team chose the stack above on 30 Dec 2026 (D-8).
 
@@ -67,7 +68,6 @@ Alternatives considered: Django with server-rendered pages (one runtime, but the
 ## Open technical decisions
 This is the only list of open technical decisions. Open product decisions are listed only in `product.md`.
 - Hosting: where the app runs. The course requires a link that everyone can use on 12 Jan 2027, so a local-only demo is not enough.
-- The exact container configuration (Dockerfiles and compose file), created with the first implementation task.
 - CI.
 - Project license.
 - Team chat (see `workflow.md`). The task tracker is decided (D-51).

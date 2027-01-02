@@ -30,12 +30,12 @@ moviematch/
 ├── docs/                # proposal, course requirements, THIRD_PARTY.md, DECISIONS.md, TRACEABILITY.md, TASK-PLAN.md
 │   ├── diagrams/        # PlantUML sources (.puml) and PNG exports: use-case, deployment, domain-class, design-class, room-states, seq-*
 │   └── ui/              # design system and screen mockups (PNG exports of the design canvas); reviews/<screen>/ holds the unslop-ui reviews
-├── .env.example         # planned, created with the first code
-├── compose file         # planned (Docker Compose), created with the first implementation task
+├── .env.example         # every environment variable with a placeholder
+├── compose.yaml         # Docker Compose: backend, frontend and the SQLite volume
 └── README.md
 ```
 
-Docker is Confirmed (see `tech.md`). A `Dockerfile` is planned in `backend/` and in `frontend/`, next to the code it packages. No Docker files exist yet. Do not create them outside an implementation task.
+Docker is Confirmed (see `tech.md`). A `Dockerfile` is in `backend/` and in `frontend/`, next to the code it packages; `frontend/nginx.conf` configures nginx.
 
 ## Layering
 Dependencies point one way: `api -> services -> ranking / models / providers`.

@@ -11,7 +11,7 @@ This spec also owns the shared foundation (wave W0), because it is implemented f
 
 ## Tasks
 
-- [ ] 1. Scaffold the repository and containers
+- [x] 1. Scaffold the repository and containers
   - Create `backend/` (FastAPI, `uv`, ruff, mypy, pytest) and `frontend/` (React, TypeScript, Vite, ESLint, Prettier, Vitest) in the layout of `structure.md`
   - Add the two Dockerfiles, the Compose file with the SQLite volume, nginx forwarding `/api` (D-32), and `.env.example` without secrets
   - Pin the Python version (`.python-version`, backend Dockerfile) and the Node version (`frontend/package.json` `engines`, frontend Dockerfile) to releases that every dependency supports, start the containers once, and record both versions in `tech.md`
