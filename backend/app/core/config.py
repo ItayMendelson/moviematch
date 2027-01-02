@@ -6,6 +6,7 @@ Error messages name the variable but never repeat its value, because some values
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+MOVIE_PROVIDERS = ("tmdb", "fake")
 DEFAULT_SESSION_DAYS = 7  # taste-profile-and-recommendations 2.6, tunable only through DECISIONS.md
 
 
@@ -20,6 +21,8 @@ class Settings:
     movie_api_token: str | None = field(default=None, repr=False)
     session_days: int = DEFAULT_SESSION_DAYS
     cookie_secure: bool = False
+    # "fake" serves synthetic Movies and never builds a TMDB client, even if a token is set (D-72).
+    movie_provider: str = "tmdb"
 
     @classmethod
     def from_env(cls, environ: Mapping[str, str]) -> Settings:
@@ -29,6 +32,7 @@ class Settings:
             movie_api_token=environ.get("MOVIE_API_TOKEN") or None,
             session_days=_positive_int(environ, "SESSION_DAYS", DEFAULT_SESSION_DAYS),
             cookie_secure=_boolean(environ, "COOKIE_SECURE", default=False),
+            movie_provider=_choice(environ, "MOVIE_PROVIDER", MOVIE_PROVIDERS, "tmdb"),
         )
 
 
@@ -66,3 +70,12 @@ def _boolean(environ: Mapping[str, str], name: str, *, default: bool) -> bool:
     if raw in {"false", "0", "no"}:
         return False
     raise ConfigError(f"The environment variable {name} must be true or false.")
+
+
+def _choice(environ: Mapping[str, str], name: str, allowed: tuple[str, ...], default: str) -> str:
+    raw = environ.get(name, "").strip().lower()
+    if not raw:
+        return default
+    if raw not in allowed:
+        raise ConfigError(f"The environment variable {name} must be one of: {', '.join(allowed)}.")
+    return raw

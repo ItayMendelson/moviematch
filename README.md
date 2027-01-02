@@ -59,6 +59,7 @@ cp .env.example .env          # PowerShell: Copy-Item .env.example .env
 | Variable | Meaning |
 | --- | --- |
 | `MOVIE_API_TOKEN` | TMDB API read access token. Passed only to the backend container. |
+| `MOVIE_PROVIDER` | `tmdb` (default) or `fake`. `fake` serves synthetic Movies and never contacts TMDB, even if a token is set. Use it only with its own database file (see "Offline demo"). |
 | `DATABASE_URL` | SQLite file on the Docker volume. Keep the default. |
 | `FRONTEND_PORT` | Host port of the web UI (default `8080`). |
 | `FRONTEND_ORIGIN` | The only origin allowed for cross-origin requests. Must use the same port as `FRONTEND_PORT`. |
@@ -74,6 +75,21 @@ docker compose down              # stop; the database volume is kept
 ```
 
 Open `http://localhost:8080` (or your `FRONTEND_PORT`). The API docs are at `/api/docs`. Only the frontend port is published: nginx forwards `/api` to the backend, so the browser sees one origin. The SQLite database lives in the Docker volume `moviematch-data`. `docker compose down -v` deletes it, with all data. The backend container applies the database migrations (`alembic upgrade head`) every time it starts; if a migration fails, the container stops and the error is in `docker compose logs backend`.
+
+### Offline demo with synthetic Movies
+Set `MOVIE_PROVIDER=fake` to run without TMDB. The app then serves invented Movies and never builds a TMDB client, even if `MOVIE_API_TOKEN` is set.
+
+The database also stores cached Movie data (`movies`, `genres`, `provider_cache`) and the accounts. **Give the demo its own database file**, so that cached TMDB data and synthetic data never mix. Change both lines in `.env` together:
+
+```bash
+MOVIE_PROVIDER=fake
+DATABASE_URL=sqlite:////data/moviematch-demo.db     # Docker; the TMDB setup keeps /data/moviematch.db
+# outside Docker: DATABASE_URL=sqlite:///./moviematch-demo.db
+```
+
+- Both files live in the same Docker volume, and the migrations run on whichever file `DATABASE_URL` names.
+- Do not change `MOVIE_PROVIDER` while `DATABASE_URL` still points at the other setup's file. The app does not check this. A synthetic Movie ID such as 9001 can otherwise sit next to cached TMDB details.
+- Accounts and Ratings of the demo file stay in that file. To start the demo again from scratch, use a new file name.
 
 To run the migrations outside Docker, from `backend/`, point `DATABASE_URL` at a local file, for example `sqlite:///./moviematch-dev.db`, and run `uv run alembic upgrade head`. The tests create their own temporary databases.
 

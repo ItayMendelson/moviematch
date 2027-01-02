@@ -4,14 +4,16 @@ from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import httpx
 import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI
 from sqlalchemy import Engine
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings
-from app.core.db import make_engine
+from app.core.db import make_engine, make_session_factory
 from app.main import create_app
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -71,3 +73,22 @@ def app(settings: Settings, clock: FixedClock) -> Iterator[FastAPI]:
     app = create_app(settings, clock=clock)
     yield app
     app.state.engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def no_live_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Automated tests never reach a real server (`testing-approach.md`, Mocking the provider).
+
+    `httpx.MockTransport` and the FastAPI test client use other transports, so they still work.
+    A `TmdbProvider` built without a mock transport fails here instead of calling TMDB.
+    """
+
+    def blocked(self: httpx.HTTPTransport, request: httpx.Request) -> httpx.Response:
+        raise AssertionError("A live network request was attempted in a test.")
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", blocked)
+
+
+@pytest.fixture
+def session_factory(engine: Engine) -> sessionmaker[Session]:
+    return make_session_factory(engine)

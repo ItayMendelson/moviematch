@@ -11,11 +11,17 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.movies import router as movies_router
+from app.api.provider_errors import install_provider_error_handler
 from app.core.auth import GuestLookup, no_guests
 from app.core.clock import Clock, SystemClock
 from app.core.config import Settings
 from app.core.db import make_engine, make_session_factory
 from app.core.errors import install_error_handlers
+from app.providers.base import MovieDataProvider
+from app.providers.factory import provider_from_settings
+from app.providers.tmdb import TmdbProvider
+from app.services.movie_catalog import MovieCatalog
 
 
 def create_app(
@@ -23,13 +29,20 @@ def create_app(
     *,
     clock: Clock | None = None,
     guest_lookup: GuestLookup | None = None,
+    provider: MovieDataProvider | None = None,
 ) -> FastAPI:
     settings = settings if settings is not None else Settings.from_env(os.environ)
     engine = make_engine(settings.database_url)
+    # An injected provider (tests, FakeProvider) belongs to the caller. Otherwise the settings
+    # decide, and building it makes no request (D-72).
+    owned_provider = provider is None
+    provider = provider if provider is not None else provider_from_settings(settings)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         yield
+        if owned_provider and isinstance(provider, TmdbProvider):
+            provider.close()
         engine.dispose()
 
     app = FastAPI(
@@ -44,8 +57,11 @@ def create_app(
     app.state.session_factory = make_session_factory(engine)
     app.state.clock = clock if clock is not None else SystemClock()
     app.state.guest_lookup = guest_lookup if guest_lookup is not None else no_guests
+    app.state.catalog = MovieCatalog(app.state.session_factory, provider, app.state.clock)
 
     install_error_handlers(app)
+    install_provider_error_handler(app)
+    app.include_router(movies_router)
     # Added last, so it wraps the error middleware and error responses also get CORS headers.
     # CORS allows only the configured frontend origin (taste-profile-and-recommendations 11.2).
     app.add_middleware(

@@ -21,7 +21,7 @@ The entries below were approved by the team on 30 Dec 2026 (D-8, D-37, D-45); th
 | pytest | Backend tests | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/pytest/json), 30 Dec 2026 |
 | ruff | Python lint and format | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/ruff/json), 30 Dec 2026 |
 | Alembic | Database migrations; runs in the backend container at start | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/alembic/json), 30 Dec 2026 |
-| httpx | Outbound HTTP calls from the backend; for now only the FastAPI test client (dev group) | Installed | BSD-3-Clause | [PyPI metadata](https://pypi.org/pypi/httpx/json), 30 Dec 2026 |
+| httpx | Outbound HTTP calls from the backend: `TmdbProvider` (runtime dependency, D-70) and the test client; `httpx.MockTransport` in adapter tests | Installed | BSD-3-Clause | [PyPI metadata](https://pypi.org/pypi/httpx/json), 30 Dec 2026 |
 | mypy | Python static type checking | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/mypy/json), 30 Dec 2026 |
 | ESLint | Frontend linting | Installed | MIT | [npm registry](https://registry.npmjs.org/eslint/latest), 30 Dec 2026 |
 | Prettier | Frontend code formatting | Installed | MIT | [npm registry](https://registry.npmjs.org/prettier/latest), 30 Dec 2026 |
