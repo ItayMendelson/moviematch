@@ -44,4 +44,4 @@ Both at 390 × 844, dark. `too-many-1280-light.png` shows the desktop layout, th
 - A browser with a real Guest cookie: the join endpoint does not exist yet (`movie-night-rooms` task 3). Component tests cover a Guest (403).
 - axe checks (task 11.2).
 
-**Reviewed by a team member:** not yet
+**Reviewed by a team member:** Raz, 2 Jan 2027, in the running app. Approved.

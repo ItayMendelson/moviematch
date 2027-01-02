@@ -41,4 +41,4 @@ Both at 390 × 844, dark. `1280-light.png` shows the desktop layout in the light
 ## Not checked
 - Screen reader output, a real phone, other browsers, axe checks (task 11.2).
 
-**Reviewed by a team member:** not yet
+**Reviewed by a team member:** Raz, 2 Jan 2027, in the running app. Approved.

@@ -45,4 +45,4 @@ Both at 390 × 844, dark, after "Create account" with an empty form. `taken-1280
 - The unknown-field message ("MovieMatch could not accept one of the values…") and the server-error message were changed after the last screenshots; they use the same form message component. Covered by component tests only.
 - Screen reader output, a real phone, other browsers, axe checks (task 11.2).
 
-**Reviewed by a team member:** not yet
+**Reviewed by a team member:** Raz, 2 Jan 2027, in the running app. Approved.
