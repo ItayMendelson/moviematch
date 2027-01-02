@@ -97,15 +97,27 @@ class RoomGuard:
         return RoomAccess(room=room, participant=participant)
 
     @staticmethod
-    def _load_participant(db: Session, room: Room, actor: RegisteredUser | Guest) -> Participant:
-        """Load the row again: the Guest pairs in the Actor come from an earlier session."""
+    def find_participant(db: Session, room: Room, actor: Actor) -> Participant | None:
+        """The Actor's Participant row in this Room, loaded again, or None.
+        The Guest pairs in the Actor come from an earlier session, so they only say which ids to
+        look for. Joining uses this to find an existing participation (`movie-night-rooms` 2.4,
+        2.11); `check` turns None into 403 NOT_A_PARTICIPANT.
+        """
         query = select(Participant).where(Participant.room_id == room.id)
         if isinstance(actor, RegisteredUser):
             query = query.where(Participant.user_id == actor.user_id)
-        else:
+        elif isinstance(actor, Guest):
             ids = [pid for room_id, pid in actor.participations if room_id == room.id]
             query = query.where(Participant.id.in_(ids))
-        participant = db.scalars(query.execution_options(populate_existing=True)).first()
+        else:
+            return None
+        return db.scalars(query.execution_options(populate_existing=True)).first()
+
+    @classmethod
+    def _load_participant(
+        cls, db: Session, room: Room, actor: RegisteredUser | Guest
+    ) -> Participant:
+        participant = cls.find_participant(db, room, actor)
         if participant is None:
             raise AppError(403, "NOT_A_PARTICIPANT", "You are not a Participant of this Room.")
         return participant

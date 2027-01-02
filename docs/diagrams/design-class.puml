@@ -2,7 +2,9 @@
 ' MovieMatch UML Design Class diagram: main backend classes, their operations and dependencies.
 ' Only the main services are shown. Small helpers (AuthService, OnboardingService, RoomCodeGenerator,
 ' GuestIdentityService, ActivityTracker) are described in the feature designs.
-' Edit this file, then re-export: plantuml -tpng docs/diagrams/design-class.puml
+' Edit this file, then re-export (the size limit is needed, or PlantUML cuts the image at 4096 pixels):
+' PLANTUML_LIMIT_SIZE=8192 plantuml -tpng docs/diagrams/design-class.puml
+' With Docker: docker run --rm -e PLANTUML_LIMIT_SIZE=8192 -v "$PWD/docs/diagrams:/data" plantuml/plantuml -tpng /data/design-class.puml
 title MovieMatch — Design Class Diagram (backend)
 
 skinparam shadowing false
@@ -25,10 +27,11 @@ package "services" {
   class RoomGuard {
     + find_live_room(code : str) : Room
     + check(code : str, actor : Actor, change : bool) : RoomAccess
+    + find_participant(room : Room, actor : Actor) : Participant [0..1]
   }
   class RoomService {
-    + create_room(user : User) : Room
-    + join(code : str, actor : Actor, displayName : str [0..1]) : Participant
+    + create_room(userId : int) : CreatedRoom
+    + join(code : str, actor : Actor, displayName : str [0..1]) : JoinResult
     + view(code : str, actor : Actor) : RoomView {query}
   }
   class SessionPreferenceService {
