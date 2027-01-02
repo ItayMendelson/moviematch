@@ -959,3 +959,23 @@ Each criterion was compared with its citing tests. Three rules were broken on pu
 - 7.5: **PARTLY.** The test captures DEBUG logs (including SQL statements) and stdout and stderr for a new join, a repeated join, four rejected joins, broken JSON and a crash whose message contains the name and token, and finds zero occurrences; it first checks that logs were captured. Missing: the uvicorn access log is not part of a test. A manual run through nginx with Docker Compose found 0 lines with the test names or the token in the backend container log.
 - Not counted by the script, but checked: the second seat of a person with both a Session and a Guest token (a known limitation, D-87), a user deleted after the Actor was resolved (401), the documented `display_name` type in the OpenAPI schema, and the join rate limit per Client.
 These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 19:02, commit ddb6dec with uncommitted changes
+`check_task.py task group 1`
+
+```
+group-recommendations-and-voting task 1: PARTIAL
+0 passed, 0 failed, 0 missing, 4 deferred
+  deferred 4.1  still open in task 5.1, 5.3, 7.1
+           requirement: [X] WHILE the Room is in `voting` WHEN a Participant votes for a Ranked Movie and has no earlier Vote THE system SHALL record the Vote.
+  deferred 5.1  still open in task 5.2, 5.3, 7.1
+           requirement: [E] WHEN the Host closes voting in a `voting` Room and exactly one Ranked Movie has the highest Vote count THE system SHALL set that Movie as the Selected Movie and change the Room state to `closed`.
+  deferred 5.2  still open in task 5.2, 5.3, 7.1
+           requirement: [E] WHEN the Host closes voting and two or more Ranked Movies share the highest Vote count (including all Ranked Movies when no Votes were cast) THE system SHALL change the Room state to `awaiting_host_choice`, freeze the Vote counts, and show the Tied Ranked Movies to the Host.
+  deferred 5.3  still open in task 5.2, 5.3, 7.1
+           requirement: [X] WHILE the Room is in `awaiting_host_choice` WHEN the Host selects one of the Tied Ranked Movies THE system SHALL set it as the Selected Movie and change the Room state to `closed`.
+```
+### Agent review
+No test cites a criterion of this spec, on purpose: task 1 adds only the schema, so 4.1, 5.1, 5.2 and 5.3 stay deferred to tasks 5.1 and 5.2, and the honest result is PARTIAL. There is no citing test, so there is no COVERS, PARTLY or DOES NOT COVER verdict to give. I ran no deliberate-breakage experiments for this entry.
+What the schema tests check, and not as verdicts: one Vote row per Participant (primary key on `participant_id`), a Vote only for a Ranked Movie of its own Room (composite foreign key), the cascades from a Room and from a Participant, SQL NULL for the new `rooms` columns, and that an upgrade from 0003 and a downgrade to 0003 keep Rooms, Participants, Session Preferences and Inspiration Movies. The database does not check that a Vote's `room_id` is its Participant's Room (D-97); that is a job for `VotingService` in task 5.1.
+These notes are the agent's judgment and need a team member's review in the pull request.

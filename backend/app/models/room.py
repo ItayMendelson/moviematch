@@ -1,7 +1,9 @@
 """Room tables (`movie-night-rooms` design, Data Models).
 
-The voting columns of `rooms` and the voting tables belong to `group-recommendations-and-voting`
-and are not here. A Room's rows are removed by database cascades, so deleting a Room deletes its
+The three voting columns of `rooms` (`selected_movie_id`, `tied_movie_ids`,
+`frozen_vote_counts`) are at the end of `Room`. The voting tables are in `voting.py`. Both belong
+to `group-recommendations-and-voting` (task 1, migration 0004, D-98).
+A Room's rows are removed by database cascades, so deleting a Room deletes its
 Participants, Session Preferences and Inspiration Movies (BR-16).
 
 `participants.user_id` has no ON DELETE action on purpose (D-93): deleting a user who is still a
@@ -13,7 +15,7 @@ cascade can never leave a Room without its Host (BR-20).
 
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, UniqueConstraint, text
+from sqlalchemy import JSON, CheckConstraint, ForeignKey, Index, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, UTCDateTime
@@ -40,6 +42,14 @@ class Room(Base):
     version: Mapped[int] = mapped_column(server_default=text("1"))  # D-94
     created_at: Mapped[datetime] = mapped_column(UTCDateTime())
     last_activity_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    # Voting columns (`group-recommendations-and-voting` design, Data Models; D-98). All are NULL
+    # until voting reaches the matching step. No foreign key to `movies` (D-28, `catalog.py`).
+    selected_movie_id: Mapped[int | None] = mapped_column()
+    # Movie IDs in rank order. `none_as_null` stores None as SQL NULL, not as the JSON text "null".
+    tied_movie_ids: Mapped[list[int] | None] = mapped_column(JSON(none_as_null=True))
+    # JSON object keys are always strings: Movie IDs are read back as "603", not 603. The
+    # VotingService converts them with int() (D-98).
+    frozen_vote_counts: Mapped[dict[str, int] | None] = mapped_column(JSON(none_as_null=True))
 
 
 class Participant(Base):

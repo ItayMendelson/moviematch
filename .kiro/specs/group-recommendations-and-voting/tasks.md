@@ -11,7 +11,7 @@ This spec builds on `movie-night-rooms` (Rooms, `RoomGuard`, Session Preferences
 
 ## Tasks
 
-- [ ] 1. Add the voting data model
+- [x] 1. Add the voting data model
   - `group_recommendations`, `ranked_movies`, `votes` and the voting columns of `rooms` (`selected_movie_id`, `tied_movie_ids`, `frozen_vote_counts`) from `design.md` "Data Models", with cascades from `rooms` and `participants`
   - Wave W3. Depends on: `movie-night-rooms` 1.1
   - _Requirements: 4.1, 5.1–5.3_

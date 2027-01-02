@@ -1,5 +1,8 @@
 """Migration 0003: the Room tables (`movie-night-rooms` task 1.1), on temporary databases.
 
+Every test upgrades to "0003" and never to "head", so that later migrations do not change what
+these tests check, as `test_migration_0002.py` does for "0002".
+
 Nothing here cites a criterion of `movie-night-rooms`. The schema gives "at most one Host", not
 the whole of "exactly one Host" (that needs the creating service), and expiry is a later task.
 """
@@ -10,12 +13,13 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.script import ScriptDirectory
-from sqlalchemy import CheckConstraint, Engine, create_engine, inspect
+from sqlalchemy import CheckConstraint, create_engine, inspect
 
 from app.models import Base
 from tests.conftest import alembic_config
 
 ROOM_TABLES = {"rooms", "participants", "session_preferences", "inspiration_movies"}
+VOTING_COLUMNS = {"selected_movie_id", "tied_movie_ids", "frozen_vote_counts"}
 EARLIER_TABLES = {"users", "sessions", "movies", "genres", "provider_cache"}
 
 # The full, planned names. The naming convention adds "ck_<table>_" to the short model names.
@@ -48,9 +52,8 @@ def _tables(url: str) -> set[str]:
         engine.dispose()
 
 
-def test_0003_is_the_only_head_and_follows_0002(url: str) -> None:
+def test_0003_follows_0002(url: str) -> None:
     script = ScriptDirectory.from_config(alembic_config(url))
-    assert script.get_heads() == ["0003"]
     assert script.get_revision("0003").down_revision == "0002"
 
 
@@ -79,7 +82,7 @@ def test_upgrade_from_0002_adds_only_the_room_tables_and_keeps_existing_data(url
         )
     assert _tables(url) == EARLIER_TABLES
 
-    command.upgrade(config, "head")
+    command.upgrade(config, "0003")
 
     assert _tables(url) == EARLIER_TABLES | ROOM_TABLES
     with sqlite3.connect(_path(url)) as connection:
@@ -96,7 +99,7 @@ def test_upgrade_from_0002_adds_only_the_room_tables_and_keeps_existing_data(url
 
 def test_downgrade_to_0002_drops_only_the_room_tables_and_keeps_data(url: str) -> None:
     config = alembic_config(url)
-    command.upgrade(config, "head")
+    command.upgrade(config, "0003")
     with sqlite3.connect(_path(url)) as connection:
         connection.execute(
             "INSERT INTO users (id, email, display_name, password_hash, created_at) "
@@ -112,12 +115,12 @@ def test_downgrade_to_0002_drops_only_the_room_tables_and_keeps_data(url: str) -
     assert _tables(url) == EARLIER_TABLES
     with sqlite3.connect(_path(url)) as connection:
         assert connection.execute("SELECT email FROM users").fetchall() == [("bo@example.test",)]
-    command.upgrade(config, "head")  # the downgrade left nothing behind that blocks an upgrade
+    command.upgrade(config, "0003")  # the downgrade left nothing behind that blocks an upgrade
     assert _tables(url) == EARLIER_TABLES | ROOM_TABLES
 
 
 def test_the_migrated_database_has_exactly_the_planned_check_names(url: str) -> None:
-    command.upgrade(alembic_config(url), "head")
+    command.upgrade(alembic_config(url), "0003")
     engine = create_engine(url)
     try:
         inspector = inspect(engine)
@@ -134,14 +137,16 @@ def test_the_migrated_database_has_exactly_the_planned_check_names(url: str) -> 
 def test_the_models_give_the_same_check_names_as_the_migration() -> None:
     """compare_metadata ignores CHECK constraints, so this is checked here."""
     from_models = {
-        table.name: {c.name for c in table.constraints if isinstance(c, CheckConstraint)}
-        for table in Base.metadata.tables.values()
+        name: {
+            c.name for c in Base.metadata.tables[name].constraints if isinstance(c, CheckConstraint)
+        }
+        for name in ROOM_TABLES  # the voting tables are checked in test_migration_0004.py
     }
     assert {table: names for table, names in from_models.items() if names} == CHECK_NAMES
 
 
 def test_the_participant_indexes_have_their_explicit_names_and_conditions(url: str) -> None:
-    command.upgrade(alembic_config(url), "head")
+    command.upgrade(alembic_config(url), "0003")
     with sqlite3.connect(_path(url)) as connection:
         rows = connection.execute(
             "SELECT name, sql FROM sqlite_master "
@@ -158,7 +163,7 @@ def test_the_participant_indexes_have_their_explicit_names_and_conditions(url: s
 
 def test_the_foreign_keys_follow_the_design(url: str) -> None:
     """Cascades from Room to everything below it, and none on participants.user_id (D-93)."""
-    command.upgrade(alembic_config(url), "head")
+    command.upgrade(alembic_config(url), "0003")
     engine = create_engine(url)
     try:
         inspector = inspect(engine)
@@ -188,7 +193,7 @@ def test_the_foreign_keys_follow_the_design(url: str) -> None:
 
 
 def test_the_room_tables_follow_the_design_keys(url: str) -> None:
-    command.upgrade(alembic_config(url), "head")
+    command.upgrade(alembic_config(url), "0003")
     engine = create_engine(url)
     try:
         inspector = inspect(engine)
@@ -223,13 +228,20 @@ def test_the_room_tables_follow_the_design_keys(url: str) -> None:
 
 def test_upgrade_can_run_twice_without_error(url: str) -> None:
     config = alembic_config(url)
-    command.upgrade(config, "head")
-    command.upgrade(config, "head")  # already at head: nothing to do
+    command.upgrade(config, "0003")
+    command.upgrade(config, "0003")  # already at 0003: nothing to do
     assert _tables(url) == EARLIER_TABLES | ROOM_TABLES
 
 
-def test_the_models_and_the_database_agree_on_the_room_columns(engine: Engine) -> None:
-    inspector = inspect(engine)
-    for name in ROOM_TABLES:
-        model_columns = {c.name for c in Base.metadata.tables[name].columns}
-        assert {c["name"] for c in inspector.get_columns(name)} == model_columns
+def test_the_models_and_the_database_agree_on_the_room_columns(url: str) -> None:
+    command.upgrade(alembic_config(url), "0003")
+    engine = create_engine(url)
+    try:
+        inspector = inspect(engine)
+        for name in ROOM_TABLES:
+            model_columns = {c.name for c in Base.metadata.tables[name].columns}
+            if name == "rooms":
+                model_columns -= VOTING_COLUMNS  # added by 0004
+            assert {c["name"] for c in inspector.get_columns(name)} == model_columns
+    finally:
+        engine.dispose()
