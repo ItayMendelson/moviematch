@@ -197,3 +197,111 @@ taste-profile-and-recommendations task 4: PARTIAL
 - 11.7: no verdict, because no test cites it. The script reports it as deferred to task 3.1.
 - 11.8: **COVERS.** `theme.test.tsx` checks that the theme follows the device setting (dark and light), follows a change of that setting until the user chooses, stores the choice under `mm_theme`, keeps it after a simulated reload although the device says otherwise, and ignores a stored value that is not a theme. `shell.test.tsx` checks that every route has the switch. `contrast.test.ts` checks that both themes define the documented token values. Limits: the reload is simulated in jsdom (the module starts again, `localStorage` stays). A real reload was checked once with a Playwright script that is not part of the test suite. That the CSS really changes with `data-theme` was checked on screenshots only.
 These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 16:14, commit c6d4942 with uncommitted changes
+`check_task.py task taste 6.1`
+
+```
+taste-profile-and-recommendations task 6.1: PASS
+6 passed, 0 failed, 0 missing, 0 deferred
+  passed   6.3  backend/tests/unit/test_ranking_personal.py::test_req_6_3_skip_and_dislike_are_never_seeds, backend/tests/unit/test_ranking_taste.py::test_req_6_3_skip_does_not_change_any_affinity, backend/tests/unit/test_ranking_taste.py::test_req_6_3_skip_is_not_a_dislike_for_a_genre, backend/tests/unit/test_ranking_taste.py::test_req_6_3_skip_does_not_count_toward_initialization
+           requirement: [U] THE system SHALL treat `skip` as "no opinion" (BR-3): a `skip` SHALL NOT lower any Movie's score, SHALL NOT count as a `dislike` and SHALL NOT count toward initialization.
+  passed   7.1  backend/tests/unit/test_ranking_taste.py::test_req_7_1_design_example_affinities, backend/tests/unit/test_ranking_taste.py::test_req_7_1_rating_weights_love_like_dislike, backend/tests/unit/test_ranking_taste.py::test_req_7_1_smoothing_keeps_affinity_strictly_inside_zero_and_one, backend/tests/unit/test_ranking_taste.py::test_req_7_1_unrated_genre_is_neutral, backend/tests/unit/test_ranking_taste.py::test_req_7_1_taste_match_is_mean_of_genre_affinities, backend/tests/unit/test_ranking_taste.py::test_req_7_1_taste_match_without_genres_is_neutral, backend/tests/unit/test_ranking_taste.py::test_req_7_1_taste_match_counts_an_unrated_genre_as_neutral, backend/tests/unit/test_ranking_taste.py::test_req_7_1_profile_is_derived_only_from_the_given_non_skip_ratings
+           requirement: [U] THE system SHALL derive a user's Taste Profile only from that user's Ratings other than `skip` (BR-3, BR-4).
+  passed   8.1  backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_a_seeds_are_three_loves_and_two_most_recent_likes, backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_a_similarity_support, backend/tests/unit/test_ranking_personal.py::test_req_8_1_similarity_is_zero_without_seeds, backend/tests/unit/test_ranking_personal.py::test_req_8_1_seed_with_empty_list_still_counts_in_the_total, backend/tests/unit/test_ranking_personal.py::test_req_8_1_similarity_is_one_when_every_seed_lists_the_movie, backend/tests/unit/test_ranking_personal.py::test_req_8_1_personal_score_weights_taste_06_and_similarity_04, backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_a_scores_and_order, backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_b_no_seeds_ranks_comedy_before_horror_comedy, backend/tests/unit/test_ranking_personal.py::test_req_8_1_equal_scores_are_ordered_by_ascending_movie_id, backend/tests/unit/test_ranking_personal.py::test_req_8_1_score_is_rounded_to_six_decimals, backend/tests/unit/test_ranking_personal.py::test_req_8_1_returns_at_most_ten
+           requirement: [E] WHEN a Registered User with an initialized Taste Profile requests Personal Recommendations THE system SHALL return up to [10] Eligible Movies ordered by score, highest first.
+  passed   8.2  backend/tests/unit/test_ranking_personal.py::test_req_8_2_rated_love_like_and_dislike_movies_are_excluded
+           requirement: [U] THE system SHALL NOT include in Personal Recommendations any Movie the user rated `love`, `like` or `dislike`. BR-17 requires this for `dislike`; D-14 extends it to `love` and `like`.
+  passed   8.3  backend/tests/unit/test_ranking_personal.py::test_req_8_3_seeds_love_before_like_newest_first_then_lowest_id, backend/tests/unit/test_ranking_personal.py::test_req_8_3_at_most_five_seeds, backend/tests/unit/test_ranking_personal.py::test_req_8_3_same_inputs_give_the_same_order_whatever_the_input_order, backend/tests/unit/test_ranking_personal.py::test_req_8_3_duplicate_candidates_are_merged_in_any_order, backend/tests/unit/test_ranking_personal.py::test_req_8_3_repeated_calls_return_equal_results
+           requirement: [U] THE system SHALL return, for the same Ratings and the same candidate Movies, the same recommendations in the same order.
+  passed   8.9  backend/tests/unit/test_ranking_personal.py::test_req_8_9_example_a_skipped_candidate_stays_eligible_with_the_same_score, backend/tests/unit/test_ranking_personal.py::test_req_8_9_skipped_movie_is_eligible_and_not_penalised, backend/tests/unit/test_ranking_personal.py::test_req_8_9_adding_skips_does_not_change_scores_or_order, backend/tests/unit/test_ranking_personal.py::test_req_8_9_a_recent_skip_does_not_displace_a_seed
+           requirement: [U] THE system SHALL treat a Movie the user rated `skip` as an Eligible Movie, and the `skip` SHALL NOT exclude it or lower its score (BR-3).
+```
+### Agent review
+The pure functions are verified; the service, API and provider parts of each criterion belong to tasks 8.1, 8.2 and 8.4. I also broke the code in six places (skip filter, smoothing, `dislike` exclusion, ID tie-break, love-first seed order, weight 0.6), and each change made at least one test fail.
+- 6.3: **COVERS** for `ranking`. Affinities are equal with and without skips, a skip-only genre gives no affinity, skips do not count toward initialization, and skips are never seeds. Missing: the Rating endpoint behavior (task 7).
+- 7.1: **COVERS** for `ranking.taste`. The test of the design 3.2 table checks all five genres, the weights +2/+1/-2, smoothing bounds, the neutral 0.5 and T(c) including Example B's Horror-Comedy. Missing: `TasteProfileService` loading only the user's own Ratings (task 8.1).
+- 8.1: **COVERS** for `ranking.personal`. Example A (seeds, S = 5/8, 1/8, 0, P = 0.685, 0.400, 0.100, order X, Y, Z), Example B (0.300, 0.164), the limit of 10, the ID tie-break and 6-decimal rounding are checked. Missing: the candidate pool and the API response (task 8.2).
+- 8.2: **COVERS** for `ranking.personal`. `love`, `like` and `dislike` candidates are removed and an unrated one is kept. Mutating the `dislike` exclusion made it fail.
+- 8.3: **COVERS**. 25 seeded shuffles of Ratings and candidates give an equal result, duplicates merge in any order, and seed ties follow the rule. The purity import check (P8) is in optional task 6.3 and is not done.
+- 8.9: **COVERS**. A candidate rated `skip` stays eligible with an unchanged score (design Example A variant), and extra skips change neither scores nor order.
+These verdicts are the agent's judgment and need a team member's review in the pull request.
+## 2027-01-02 16:14, commit c6d4942 with uncommitted changes
+`check_task.py task taste 6.2`
+
+```
+taste-profile-and-recommendations task 6.2: PASS
+2 passed, 0 failed, 0 missing, 0 deferred
+  passed   7.1  backend/tests/unit/test_ranking_taste.py::test_req_7_1_design_example_affinities, backend/tests/unit/test_ranking_taste.py::test_req_7_1_rating_weights_love_like_dislike, backend/tests/unit/test_ranking_taste.py::test_req_7_1_smoothing_keeps_affinity_strictly_inside_zero_and_one, backend/tests/unit/test_ranking_taste.py::test_req_7_1_unrated_genre_is_neutral, backend/tests/unit/test_ranking_taste.py::test_req_7_1_taste_match_is_mean_of_genre_affinities, backend/tests/unit/test_ranking_taste.py::test_req_7_1_taste_match_without_genres_is_neutral, backend/tests/unit/test_ranking_taste.py::test_req_7_1_taste_match_counts_an_unrated_genre_as_neutral, backend/tests/unit/test_ranking_taste.py::test_req_7_1_profile_is_derived_only_from_the_given_non_skip_ratings
+           requirement: [U] THE system SHALL derive a user's Taste Profile only from that user's Ratings other than `skip` (BR-3, BR-4).
+  passed   8.1  backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_a_seeds_are_three_loves_and_two_most_recent_likes, backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_a_similarity_support, backend/tests/unit/test_ranking_personal.py::test_req_8_1_similarity_is_zero_without_seeds, backend/tests/unit/test_ranking_personal.py::test_req_8_1_seed_with_empty_list_still_counts_in_the_total, backend/tests/unit/test_ranking_personal.py::test_req_8_1_similarity_is_one_when_every_seed_lists_the_movie, backend/tests/unit/test_ranking_personal.py::test_req_8_1_personal_score_weights_taste_06_and_similarity_04, backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_a_scores_and_order, backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_b_no_seeds_ranks_comedy_before_horror_comedy, backend/tests/unit/test_ranking_personal.py::test_req_8_1_equal_scores_are_ordered_by_ascending_movie_id, backend/tests/unit/test_ranking_personal.py::test_req_8_1_score_is_rounded_to_six_decimals, backend/tests/unit/test_ranking_personal.py::test_req_8_1_returns_at_most_ten
+           requirement: [E] WHEN a Registered User with an initialized Taste Profile requests Personal Recommendations THE system SHALL return up to [10] Eligible Movies ordered by score, highest first.
+```
+### Agent review
+- 7.1: **COVERS**, same tests and reasoning as in the 6.1 review. They assert the values of the design 3.2 table.
+- 8.1: **COVERS**, same tests as in the 6.1 review. They assert the values of the design 3.3 Examples A and B.
+These verdicts are the agent's judgment and need a team member's review in the pull request.
+## 2027-01-02 16:14, commit c6d4942 with uncommitted changes
+`check_task.py specs`
+
+```
+spec check: PASS
+taste-profile-and-recommendations: 84 criteria, 37 tasks, 0 problems
+  note: only optional tasks cite 11.1
+  note: only optional tasks cite 12.1
+  note: only optional tasks cite 12.2
+  note: only optional tasks cite 12.3
+  note: only optional tasks cite 12.4
+  note: only optional tasks cite 12.5
+  note: only optional tasks cite 12.6
+movie-night-rooms: 60 criteria, 25 tasks, 0 problems
+  note: only optional tasks cite 7.1
+group-recommendations-and-voting: 59 criteria, 20 tasks, 0 problems
+  note: only optional tasks cite 7.2
+```
+
+## 2027-01-02 16:17, commit c6d4942 with uncommitted changes
+`check_task.py task taste 6.1`
+
+```
+taste-profile-and-recommendations task 6.1: PASS
+6 passed, 0 failed, 0 missing, 0 deferred
+  passed   6.3  backend/tests/unit/test_ranking_personal.py::test_req_6_3_skip_and_dislike_are_never_seeds, backend/tests/unit/test_ranking_taste.py::test_req_6_3_skip_does_not_change_any_affinity, backend/tests/unit/test_ranking_taste.py::test_req_6_3_skip_is_not_a_dislike_for_a_genre, backend/tests/unit/test_ranking_taste.py::test_req_6_3_skip_does_not_count_toward_initialization
+           requirement: [U] THE system SHALL treat `skip` as "no opinion" (BR-3): a `skip` SHALL NOT lower any Movie's score, SHALL NOT count as a `dislike` and SHALL NOT count toward initialization.
+  passed   7.1  backend/tests/unit/test_ranking_taste.py::test_req_7_1_design_example_affinities, backend/tests/unit/test_ranking_taste.py::test_req_7_1_rating_weights_love_like_dislike, backend/tests/unit/test_ranking_taste.py::test_req_7_1_smoothing_keeps_affinity_strictly_inside_zero_and_one, backend/tests/unit/test_ranking_taste.py::test_req_7_1_unrated_genre_is_neutral, backend/tests/unit/test_ranking_taste.py::test_req_7_1_taste_match_is_mean_of_genre_affinities, backend/tests/unit/test_ranking_taste.py::test_req_7_1_taste_match_without_genres_is_neutral, backend/tests/unit/test_ranking_taste.py::test_req_7_1_taste_match_counts_an_unrated_genre_as_neutral, backend/tests/unit/test_ranking_taste.py::test_req_7_1_profile_is_derived_only_from_the_given_non_skip_ratings
+           requirement: [U] THE system SHALL derive a user's Taste Profile only from that user's Ratings other than `skip` (BR-3, BR-4).
+  passed   8.1  backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_a_seeds_are_three_loves_and_two_most_recent_likes, backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_a_similarity_support, backend/tests/unit/test_ranking_personal.py::test_req_8_1_similarity_is_zero_without_seeds, backend/tests/unit/test_ranking_personal.py::test_req_8_1_seed_with_empty_list_still_counts_in_the_total, backend/tests/unit/test_ranking_personal.py::test_req_8_1_similarity_is_one_when_every_seed_lists_the_movie, backend/tests/unit/test_ranking_personal.py::test_req_8_1_personal_score_weights_taste_06_and_similarity_04, backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_a_scores_and_order, backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_b_no_seeds_ranks_comedy_before_horror_comedy, backend/tests/unit/test_ranking_personal.py::test_req_8_1_equal_scores_are_ordered_by_ascending_movie_id, backend/tests/unit/test_ranking_personal.py::test_req_8_1_score_is_rounded_to_six_decimals, backend/tests/unit/test_ranking_personal.py::test_req_8_1_returns_at_most_ten, backend/tests/unit/test_ranking_personal.py::test_req_8_1_result_limit_cannot_be_overridden, backend/tests/unit/test_ranking_personal.py::test_req_8_1_equal_after_rounding_orders_by_id_not_by_raw_score
+           requirement: [E] WHEN a Registered User with an initialized Taste Profile requests Personal Recommendations THE system SHALL return up to [10] Eligible Movies ordered by score, highest first.
+  passed   8.2  backend/tests/unit/test_ranking_personal.py::test_req_8_2_rated_love_like_and_dislike_movies_are_excluded
+           requirement: [U] THE system SHALL NOT include in Personal Recommendations any Movie the user rated `love`, `like` or `dislike`. BR-17 requires this for `dislike`; D-14 extends it to `love` and `like`.
+  passed   8.3  backend/tests/unit/test_ranking_personal.py::test_req_8_3_seeds_love_before_like_newest_first_then_lowest_id, backend/tests/unit/test_ranking_personal.py::test_req_8_3_at_most_five_seeds, backend/tests/unit/test_ranking_personal.py::test_req_8_3_seed_limit_cannot_be_overridden, backend/tests/unit/test_ranking_personal.py::test_req_8_3_same_inputs_give_the_same_order_whatever_the_input_order, backend/tests/unit/test_ranking_personal.py::test_req_8_3_duplicate_candidates_are_merged_in_any_order, backend/tests/unit/test_ranking_personal.py::test_req_8_3_repeated_calls_return_equal_results
+           requirement: [U] THE system SHALL return, for the same Ratings and the same candidate Movies, the same recommendations in the same order.
+  passed   8.9  backend/tests/unit/test_ranking_personal.py::test_req_8_9_example_a_skipped_candidate_stays_eligible_with_the_same_score, backend/tests/unit/test_ranking_personal.py::test_req_8_9_skipped_movie_is_eligible_and_not_penalised, backend/tests/unit/test_ranking_personal.py::test_req_8_9_adding_skips_does_not_change_scores_or_order, backend/tests/unit/test_ranking_personal.py::test_req_8_9_a_recent_skip_does_not_displace_a_seed
+           requirement: [U] THE system SHALL treat a Movie the user rated `skip` as an Eligible Movie, and the `skip` SHALL NOT exclude it or lower its score (BR-3).
+```
+
+### Agent review
+Rerun after two corrections requested in review: the `max_seeds` and `limit` parameters were removed, so the limits of 5 seeds and 10 recommendations are fixed in code, and a regression test for D-34 was added. This review replaces the earlier 6.1 review where they differ: the earlier note that rounding before the tie-break was untested no longer applies.
+Checks I ran: Ruff lint, Ruff format check and mypy pass; the backend suite has 109 passed. I set `SCORE_DECIMALS` to 15, and only the new regression test failed.
+- 6.3: **COVERS** for `ranking`, unchanged from the earlier review.
+- 7.1: **COVERS** for `ranking.taste`, unchanged from the earlier review.
+- 8.1: **COVERS** for `ranking.personal`. New: `test_req_8_1_result_limit_cannot_be_overridden` checks that 39 candidates give 10 results and that `limit=` raises `TypeError`. New: `test_req_8_1_equal_after_rounding_orders_by_id_not_by_raw_score` uses 1,000 and 1,001 `like` Ratings; both raw scores round to 0.449850, so candidate 3001 comes before 3002 although its raw score is lower. Missing: the candidate pool and API response (task 8.2).
+- 8.2: **COVERS** for `ranking.personal`, unchanged.
+- 8.3: **COVERS**. New: `test_req_8_3_seed_limit_cannot_be_overridden` checks that 29 `love` Ratings give 5 seeds and that `max_seeds=` raises `TypeError`. The purity check (P8) stays in deferred optional task 6.3.
+- 8.9: **COVERS**, unchanged.
+These verdicts are the agent's judgment and need a team member's review in the pull request.
+## 2027-01-02 16:17, commit c6d4942 with uncommitted changes
+`check_task.py task taste 6.2`
+
+```
+taste-profile-and-recommendations task 6.2: PASS
+2 passed, 0 failed, 0 missing, 0 deferred
+  passed   7.1  backend/tests/unit/test_ranking_taste.py::test_req_7_1_design_example_affinities, backend/tests/unit/test_ranking_taste.py::test_req_7_1_rating_weights_love_like_dislike, backend/tests/unit/test_ranking_taste.py::test_req_7_1_smoothing_keeps_affinity_strictly_inside_zero_and_one, backend/tests/unit/test_ranking_taste.py::test_req_7_1_unrated_genre_is_neutral, backend/tests/unit/test_ranking_taste.py::test_req_7_1_taste_match_is_mean_of_genre_affinities, backend/tests/unit/test_ranking_taste.py::test_req_7_1_taste_match_without_genres_is_neutral, backend/tests/unit/test_ranking_taste.py::test_req_7_1_taste_match_counts_an_unrated_genre_as_neutral, backend/tests/unit/test_ranking_taste.py::test_req_7_1_profile_is_derived_only_from_the_given_non_skip_ratings
+           requirement: [U] THE system SHALL derive a user's Taste Profile only from that user's Ratings other than `skip` (BR-3, BR-4).
+  passed   8.1  backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_a_seeds_are_three_loves_and_two_most_recent_likes, backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_a_similarity_support, backend/tests/unit/test_ranking_personal.py::test_req_8_1_similarity_is_zero_without_seeds, backend/tests/unit/test_ranking_personal.py::test_req_8_1_seed_with_empty_list_still_counts_in_the_total, backend/tests/unit/test_ranking_personal.py::test_req_8_1_similarity_is_one_when_every_seed_lists_the_movie, backend/tests/unit/test_ranking_personal.py::test_req_8_1_personal_score_weights_taste_06_and_similarity_04, backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_a_scores_and_order, backend/tests/unit/test_ranking_personal.py::test_req_8_1_example_b_no_seeds_ranks_comedy_before_horror_comedy, backend/tests/unit/test_ranking_personal.py::test_req_8_1_equal_scores_are_ordered_by_ascending_movie_id, backend/tests/unit/test_ranking_personal.py::test_req_8_1_score_is_rounded_to_six_decimals, backend/tests/unit/test_ranking_personal.py::test_req_8_1_returns_at_most_ten, backend/tests/unit/test_ranking_personal.py::test_req_8_1_result_limit_cannot_be_overridden, backend/tests/unit/test_ranking_personal.py::test_req_8_1_equal_after_rounding_orders_by_id_not_by_raw_score
+           requirement: [E] WHEN a Registered User with an initialized Taste Profile requests Personal Recommendations THE system SHALL return up to [10] Eligible Movies ordered by score, highest first.
+```
+### Agent review
+- 7.1: **COVERS**, same tests as in the 6.1 review above. They assert the values of the design 3.2 table.
+- 8.1: **COVERS**, same tests as in the 6.1 review above, now including the 6-decimal tie-break regression and the fixed limit of 10.
+These verdicts are the agent's judgment and need a team member's review in the pull request.
