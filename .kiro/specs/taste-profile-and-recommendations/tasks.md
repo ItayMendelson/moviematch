@@ -65,11 +65,11 @@ This spec also owns the shared foundation (wave W0), because it is implemented f
     - Wave W1. Depends on: 5.1, 5.2
     - _Requirements: 1, 2, 4_
 
-- [ ] 6. Implement the pure taste and personal ranking
-  - [ ] 6.1 Implement `ranking.taste` (genre affinity with smoothing, `T(c)`) and `ranking.personal` (seeds, `S(c)`, `P(c)`, ordering)
+- [x] 6. Implement the pure taste and personal ranking
+  - [x] 6.1 Implement `ranking.taste` (genre affinity with smoothing, `T(c)`) and `ranking.personal` (seeds, `S(c)`, `P(c)`, ordering)
     - Wave W1. Depends on: none (pure functions; can start in parallel with W0)
     - _Requirements: 6.3, 7.1, 8.1–8.3, 8.9_
-  - [ ] 6.2 Add the verified examples of `design.md` §3.2 and §3.3 as fixed unit tests
+  - [x] 6.2 Add the verified examples of `design.md` §3.2 and §3.3 as fixed unit tests
     - Wave W1. Depends on: 6.1
     - _Requirements: 7.1, 8.1_
   - [ ]* 6.3 Write property-based tests for P1–P4, P6, P7 and the static purity check P8
