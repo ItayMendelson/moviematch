@@ -1,6 +1,9 @@
 .title {
   font-size: var(--font-size-display-phone);
 }
+.title:focus {
+  outline: none;
+}
 
 .lead {
   margin-top: var(--space-3);

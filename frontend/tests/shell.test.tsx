@@ -1,10 +1,13 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { PLACEHOLDER_ROUTES } from '../src/routes.ts';
-import { renderAt } from './helpers.tsx';
+import { ADA, openAccountMenu, renderAt } from './helpers.tsx';
 
 const ROUTES = [
   '/',
+  '/sign-in',
+  '/register',
+  '/privacy-notice',
   ...PLACEHOLDER_ROUTES.map((route) => route.path.replace(':roomCode', 'ABC123')),
   '/about',
   '/no-such-page',
@@ -35,9 +38,9 @@ describe('shell', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Join a Room' })).toBeTruthy();
   });
 
-  it('placeholder screens show only the title and that they are not ready, with no form', () => {
-    renderAt('/onboarding');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Rate movies');
+  it('placeholder screens show only the title and that they are not ready, with no form', async () => {
+    renderAt('/onboarding', { me: ADA });
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Rate movies');
     expect(screen.getByText('This screen is not ready yet.')).toBeTruthy();
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.queryByText(/task/i)).toBeNull();
@@ -53,9 +56,9 @@ describe('shell', () => {
     },
   );
 
-  it('the account menu offers only Rating history and About until the other items exist', () => {
-    renderAt('/history');
-    fireEvent.click(screen.getByRole('button', { name: 'Account' }));
+  it('the account menu links only to Rating history and About until the other screens exist', async () => {
+    renderAt('/history', { me: ADA });
+    await openAccountMenu('Rating history');
     const menu = screen.getByRole('list', { name: 'Account menu' });
     expect(
       within(menu)

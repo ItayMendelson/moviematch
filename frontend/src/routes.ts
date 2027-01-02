@@ -5,40 +5,43 @@ export interface PlaceholderRoute {
   path: string;
   title: string;
   chrome: Chrome;
+  /**
+   * "registered": an account screen. Signed-out visitors and Guests go to /sign-in, and a user who
+   * has not acknowledged the privacy notice goes to /privacy-notice first (D-66). "open": everyone,
+   * including Guests, with no check and no redirect.
+   */
+  access: 'registered' | 'open';
 }
 
 const header: Chrome = { kind: 'header' };
 
 // Screens that later tasks build. Each one is a placeholder until then.
 export const PLACEHOLDER_ROUTES: readonly PlaceholderRoute[] = [
-  // taste 5.3
-  {
-    path: '/sign-in',
-    title: TEXT.screens.signIn,
-    chrome: { kind: 'top-row', link: { label: TEXT.nav.register, to: '/register' } },
-  },
-  // taste 5.3
-  {
-    path: '/register',
-    title: TEXT.screens.register,
-    chrome: { kind: 'top-row', link: { label: TEXT.nav.signIn, to: '/sign-in' } },
-  },
-  // taste 5.3 (privacy notice)
-  { path: '/privacy-notice', title: TEXT.screens.privacyNotice, chrome: header },
   // taste Onboarding task
-  { path: '/onboarding', title: TEXT.screens.onboarding, chrome: header },
+  { path: '/onboarding', title: TEXT.screens.onboarding, chrome: header, access: 'registered' },
   // taste Personal Recommendations task
-  { path: '/recommendations', title: TEXT.screens.recommendations, chrome: header },
+  {
+    path: '/recommendations',
+    title: TEXT.screens.recommendations,
+    chrome: header,
+    access: 'registered',
+  },
   // taste Rating history task
-  { path: '/history', title: TEXT.screens.ratingHistory, chrome: header },
+  { path: '/history', title: TEXT.screens.ratingHistory, chrome: header, access: 'registered' },
   // movie-night-rooms Join task
   {
     path: '/join',
     title: TEXT.screens.join,
     chrome: { kind: 'top-row', link: { label: TEXT.nav.signIn, to: '/sign-in' } },
+    access: 'open',
   },
   // movie-night-rooms Room view task (later Room states are shown on this route)
-  { path: '/rooms/:roomCode', title: TEXT.screens.room, chrome: header },
+  { path: '/rooms/:roomCode', title: TEXT.screens.room, chrome: header, access: 'open' },
   // movie-night-rooms Session Preference task
-  { path: '/rooms/:roomCode/preference', title: TEXT.screens.sessionPreference, chrome: header },
+  {
+    path: '/rooms/:roomCode/preference',
+    title: TEXT.screens.sessionPreference,
+    chrome: header,
+    access: 'open',
+  },
 ];

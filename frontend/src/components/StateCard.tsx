@@ -1,5 +1,6 @@
 import { TEXT } from '../text.ts';
 import { Button, type StateAction } from './Button.tsx';
+import { ErrorIcon } from './ErrorIcon.tsx';
 import styles from './StateCard.module.css';
 
 type NextStep =
@@ -28,22 +29,7 @@ export function StateCard({ variant, title, message, onRetry, action }: StateCar
     >
       <div className={styles.heading}>
         {variant === 'loading' && <span className={styles.spinner} aria-hidden="true" />}
-        {isError && (
-          <svg
-            className={styles.icon}
-            viewBox="0 0 24 24"
-            width="22"
-            height="22"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 7v6M12 16.5v.5" />
-          </svg>
-        )}
+        {isError && <ErrorIcon className={styles.icon} />}
         <h2 className={styles.title}>{title}</h2>
       </div>
       {message && <p className={styles.message}>{message}</p>}

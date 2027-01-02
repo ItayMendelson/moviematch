@@ -44,3 +44,18 @@
 .item:hover {
   background: var(--color-surface-raised);
 }
+
+/* Sign out is a button that looks like the other items. */
+button.item {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.error {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-accent);
+}

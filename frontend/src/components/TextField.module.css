@@ -1,0 +1,48 @@
+/*
+ * Inputs follow steering's Interaction states: transparent, with a 2 px --color-border border.
+ * join.png draws them filled; steering wins (D-66).
+ */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--cta-height);
+  padding: 0 var(--space-4);
+  background: transparent;
+  color: var(--color-text);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font: inherit;
+}
+.input:hover {
+  border-color: var(--color-text-muted);
+}
+
+.invalid,
+.invalid:hover {
+  border-color: var(--color-accent);
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-accent);
+}
+
+.icon {
+  flex: none;
+  margin-top: 3px;
+}
