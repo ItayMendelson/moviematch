@@ -18,6 +18,8 @@ COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY app ./app
+COPY alembic.ini ./
+COPY migrations ./migrations
 
 # Non-root user. /data is the mount point of the SQLite volume and belongs to that user,
 # so a fresh named volume takes over this ownership.
@@ -29,8 +31,8 @@ USER app
 
 EXPOSE 8000
 
-# One worker (D-38). Proxy headers are trusted from any address because the backend port is
-# not published: only nginx on the Compose network can reach it (D-63).
-CMD ["uvicorn", "--factory", "app.main:create_app", \
-     "--host", "0.0.0.0", "--port", "8000", "--workers", "1", \
-     "--proxy-headers", "--forwarded-allow-ips", "*"]
+# Migrations run first; if they fail, the container stops and the error is in its log (D-64).
+# One worker (D-38), so only one process migrates. Proxy headers are trusted from any address
+# because the backend port is not published: only nginx on the Compose network can reach it
+# (D-63).
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn --factory app.main:create_app --host 0.0.0.0 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips '*'"]

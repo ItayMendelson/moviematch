@@ -21,7 +21,8 @@ moviematch/
 │   │   ├── ranking/     # pure scoring functions, independent of the Movie Data Provider
 │   │   ├── providers/   # Movie Data Provider adapter (the only code aware of it)
 │   │   ├── models/      # database models
-│   │   └── core/        # config, logging, errors
+│   │   └── core/        # config, clock, errors, db, auth, rate limit
+│   ├── migrations/      # Alembic environment and versions/; alembic.ini is in backend/
 │   └── tests/           # unit/, integration/, fixtures/
 ├── frontend/
 │   ├── src/             # components/, pages/, api/, hooks/, styles/tokens.css (design tokens)
@@ -49,7 +50,8 @@ Shared by all three feature specs. Each feature's `design.md` adds its own servi
 
 | Module | Responsibility | Used by |
 | --- | --- | --- |
-| `core/config` | Reads settings from environment variables (`.env`), for example `MOVIE_API_TOKEN`, `DATABASE_URL`, `FRONTEND_ORIGIN`, `SESSION_DAYS` | all |
+| `core/config` | Reads settings from environment variables (`.env`): `MOVIE_API_TOKEN`, `DATABASE_URL`, `FRONTEND_ORIGIN`, `SESSION_DAYS`, `COOKIE_SECURE` (D-64) | all |
+| `core/clock` | `Clock` protocol and `SystemClock`; services take the current time from it, so tests can set it | all |
 | `core/errors` | `AppError(status, code, message)` and one exception handler that produces `{"error": {"code", "message"}}` | all |
 | `core/db` | SQLAlchemy engine and session, SQLite in WAL mode, foreign keys on, short transactions. State changes use `BEGIN IMMEDIATE` so that writes are serialized. | all |
 | `core/auth` | Resolves the **Actor** of each request (`security-privacy.md`, Actor resolution) | all |
