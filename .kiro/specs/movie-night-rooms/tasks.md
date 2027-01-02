@@ -22,7 +22,7 @@ This spec builds on the shared foundation of `taste-profile-and-recommendations`
     - Wave W2. Depends on: 1.2
     - _Requirements: 1.2, 1.7, 1.8, 2.5, 2.12_
 
-- [ ] 2. Implement `RoomGuard` and `ActivityTracker`
+- [x] 2. Implement `RoomGuard` and `ActivityTracker`
   - `RoomGuard` applies precedence steps 4–8 of `structure.md` for every Room endpoint; `ActivityTracker` updates `last_activity_at` and `version` on Activity only. Add the Guest token lookup to `core/auth`, completing the Actor resolution of `taste-profile-and-recommendations` 2.2
   - Wave W2. Depends on: 1.1, `taste-profile-and-recommendations` 2.2
   - _Requirements: 4.4–4.6, 4.8, 5.2, 5.3, 7.3_

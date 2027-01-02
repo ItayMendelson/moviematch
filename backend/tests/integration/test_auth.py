@@ -184,8 +184,7 @@ def test_req_9_3_guest_on_an_account_endpoint_gets_guest_not_allowed(
 ) -> None:
     """taste-profile-and-recommendations 9.3
 
-    Until movie-night-rooms task 2 adds the Guest lookup, the Guest Actor comes from a
-    dependency override (tasks.md 2.2).
+    The Guest Actor comes from a dependency override, so this test needs no Room rows.
     """
     app.dependency_overrides[get_actor] = lambda: Guest(participations=frozenset({(1, 1)}))
     response = client.get("/api/test/me")
@@ -210,7 +209,7 @@ def test_guest_lookup_hook_gives_a_guest(database_url: str, clock: FixedClock) -
     app.state.engine.dispose()
 
 
-def test_without_the_lookup_a_guest_cookie_is_anonymous(client: TestClient) -> None:
+def test_unknown_guest_cookie_is_anonymous(client: TestClient) -> None:
     client.cookies.set("mm_guest_ABC123", "guest-token")
     response = client.get("/api/test/actor")
     assert response.json() == {"actor": "Anonymous"}

@@ -673,3 +673,36 @@ I read each citing test. I also ran 7 temporary mutations of `room_codes.py` (ea
 - 1.3 and 5.1 are deferred, so they get no verdict. Task 1.1 cites 1.3 and 5.1 in `tasks.md`, but no Room table test cites them: the one-Host index gives "at most one Host" only, and expiry is task 6.
 - The schema tests (`test_room_tables.py`, `test_migration_0003.py`) cite no criterion, so the script does not count them. They cover the keys, the CHECK names, the cascades and the user-deletion failure of D-93 to D-95.
 These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 18:36, commit 1793954 with uncommitted changes
+`check_task.py task rooms 2`
+
+```
+movie-night-rooms task 2: PARTIAL
+5 passed, 0 failed, 0 missing, 2 deferred
+  passed   4.4  backend/tests/integration/test_room_guard.py::test_participants_pass_and_others_are_rejected, backend/tests/integration/test_room_guard.py::test_a_participant_removed_after_the_actor_was_read_is_not_a_participant
+           requirement: [W] IF a user who is not a Participant of the Room asks to read or change it THEN THE system SHALL respond with status 403 and code `NOT_A_PARTICIPANT` (BR-19).
+  passed   4.5  backend/tests/integration/test_room_guard.py::test_participants_pass_and_others_are_rejected
+           requirement: [W] IF a request to read or change a Room carries neither a Session nor a Guest token THEN THE system SHALL respond with status 401 and code `NOT_SIGNED_IN`.
+  passed   4.6  backend/tests/integration/test_room_guard.py::test_participants_pass_and_others_are_rejected
+           requirement: [W] IF a Guest token issued for one Room is used on another Room THEN THE system SHALL respond with status 403 and code `NOT_A_PARTICIPANT`.
+  passed   4.8  backend/tests/integration/test_room_guard.py::test_a_guest_token_on_an_account_endpoint_gets_guest_not_allowed
+           requirement: [W] IF a Guest token is used on an account feature other than rating (see 4.7) THEN THE system SHALL respond with status 403 and code `GUEST_NOT_ALLOWED`.
+  deferred 5.2  still open in task 6
+           requirement: [U] THE system SHALL count Activity as defined in the glossary and SHALL NOT count read-only views.
+  passed   5.3  backend/tests/integration/test_room_guard.py::test_closed_wins_over_every_other_state_check, backend/tests/integration/test_room_guard.py::test_a_closed_room_can_still_be_read
+           requirement: [S] WHILE a Room is in state `closed` THE system SHALL allow reading and SHALL reject every change with the response defined in `group-recommendations-and-voting 5.9`.
+  deferred 7.3  still open in task 8.2
+           requirement: Security. [U] THE system SHALL enforce every Room permission on the server. For every Host-only and Participant-only endpoint, an automated negative test SHALL show that an unauthorized request is rejected.
+```
+
+### Agent review
+I read each citing test. I also broke the code on purpose in three places, and restored it after each one (the full suite passed again afterwards): (a) the `ROOM_CLOSED` check (step 6) switched off, which fails 6 tests in `test_room_guard.py`; (b) `check` made to trust the Guest pairs of the Actor instead of loading the Participant again, which fails the removed-Participant test; (c) `ActivityTracker` reading the Room back without refreshing the loaded object, which fails the "new values" test. The criteria below are checked on test-only routes, because no real Room endpoint exists yet.
+- 4.4: **PARTLY.** A registered non-Participant gets 403 `NOT_A_PARTICIPANT` for a read and for a change, and a Participant removed after the Actor was read also gets it. Missing: the real Room endpoints (tasks 3 to 5), where 7.3 and task 8.2 repeat this per endpoint.
+- 4.5: **PARTLY.** A request without Session or Guest cookie gets 401 `NOT_SIGNED_IN` for a read and a change, and 401 comes before the 404 of an unknown code. Missing: the real endpoints.
+- 4.6: **PARTLY.** A real Guest token of Room B on Room A gives 403 `NOT_A_PARTICIPANT` for a read and a change. Missing: the real endpoints.
+- 4.8: **PARTLY.** A real Guest row and cookie on a test-only account route, resolved by the real lookup, give 403 `GUEST_NOT_ALLOWED`. Missing: the real account endpoints, which come with `taste-profile-and-recommendations`.
+- 5.3: **PARTLY.** Every Participant type can read a closed Room, and a change gets 409 `ROOM_CLOSED` whatever else is wrong (`HOST_ONLY`, `FORBIDDEN`, `ROOM_NOT_COLLECTING`, all three together). Switching step 6 off fails 6 tests. Missing: the real endpoints, including joining (`movie-night-rooms` 2.4 and 2.11 are answered before step 6 there).
+- 5.2 and 7.3 are deferred, so they get no verdict. The tracker and guard tests (no write statements from the guard, unchanged `version` and `last_activity_at` after a read or a rejected change) prepare 5.2, but real Activity exists only in later tasks. Task 8.2 covers every real endpoint for 7.3.
+- Not counted by the script, but checked: the 24-hour boundary and the identical 404 for malformed, unknown and expired codes (tests cite 5.4, which task 6 owns), the tracker's fresh `access.room`, the write lock held after the guard, and no Guest token or display name in logs or responses.
+These verdicts are the agent's judgment and need a team member's review in the pull request.
