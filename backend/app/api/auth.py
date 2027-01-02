@@ -21,6 +21,7 @@ from app.core.auth import (
 )
 from app.core.config import Settings
 from app.services.auth_service import AccountView, AuthService
+from app.services.display_names import has_forbidden_characters
 
 MAX_EMAIL_LENGTH = 320
 MIN_PASSWORD_LENGTH = 8  # [8] characters (1.9)
@@ -38,7 +39,18 @@ def _check_email_syntax(value: str) -> str:
     return value
 
 
-DisplayName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+def _check_display_name_characters(value: str) -> str:
+    """The same character rule as Guest names (D-65). The error never repeats the value."""
+    if has_forbidden_characters(value):
+        raise ValueError("contains a control character")
+    return value
+
+
+DisplayName = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=40),
+    AfterValidator(_check_display_name_characters),
+]
 RegisterEmail = Annotated[
     str, StringConstraints(max_length=MAX_EMAIL_LENGTH), AfterValidator(_check_email_syntax)
 ]
