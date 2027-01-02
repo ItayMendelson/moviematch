@@ -1203,3 +1203,33 @@ The run before this one counted the same PASS but left out the two property test
 - 5.4: **COVERS.** Malformed, unknown, expired-and-not-deleted and already-deleted codes give the same status, body and content type on a join, a read and a change. A request for an expired Room deletes it with all its rows, a Guest sees 404 and then 401, and a failing delete still answers the same 404.
 
 These verdicts are the agent's judgment and need a team member's review in the pull request.
+
+## 2027-01-02 20:52, commit 8d0b7fe with uncommitted changes
+`check_task.py task rooms 7`
+
+```
+movie-night-rooms task 7: FAIL
+0 passed, 0 failed, 1 missing, 0 deferred
+  missing  5.5  no test cites it
+           requirement: [E] WHEN a Registered User's account is deleted THE system SHALL apply `taste-profile-and-recommendations 3.4`, `3.5` and `3.7` to every Room that user joined.
+```
+
+## 2027-01-02 20:52, commit 8d0b7fe with uncommitted changes
+`check_task.py task rooms 7`
+
+```
+movie-night-rooms task 7: PASS
+1 passed, 0 failed, 0 missing, 0 deferred
+  passed   5.5  backend/tests/integration/test_room_membership.py::test_host_of_open_room_deletes_the_room, backend/tests/integration/test_room_membership.py::test_host_of_closed_room_is_anonymized, backend/tests/integration/test_room_membership.py::test_non_host_is_removed_with_preference_and_vote, backend/tests/integration/test_room_membership.py::test_host_in_one_room_and_participant_in_others, backend/tests/integration/test_room_membership.py::test_user_row_can_be_deleted_afterwards, backend/tests/integration/test_room_membership.py::test_user_in_no_room_changes_nothing, backend/tests/integration/test_room_membership.py::test_caller_rollback_restores_everything, backend/tests/integration/test_room_membership.py::test_without_open_transaction_raises
+           requirement: [E] WHEN a Registered User's account is deleted THE system SHALL apply `taste-profile-and-recommendations 3.4`, `3.5` and `3.7` to every Room that user joined.
+```
+
+## 2027-01-02 20:54, commit 8d0b7fe with uncommitted changes
+`check_task.py task rooms 7`
+
+```
+movie-night-rooms task 7: PASS
+1 passed, 0 failed, 0 missing, 0 deferred
+  passed   5.5  backend/tests/integration/test_room_membership.py::test_host_of_open_room_deletes_the_room, backend/tests/integration/test_room_membership.py::test_host_of_closed_room_is_anonymized, backend/tests/integration/test_room_membership.py::test_non_host_is_removed_with_preference_and_vote, backend/tests/integration/test_room_membership.py::test_host_in_one_room_and_participant_in_others, backend/tests/integration/test_room_membership.py::test_user_row_can_be_deleted_afterwards, backend/tests/integration/test_room_membership.py::test_user_in_no_room_changes_nothing, backend/tests/integration/test_room_membership.py::test_caller_rollback_restores_everything, backend/tests/integration/test_room_membership.py::test_without_open_transaction_raises
+           requirement: [E] WHEN a Registered User's account is deleted THE system SHALL apply `taste-profile-and-recommendations 3.4`, `3.5` and `3.7` to every Room that user joined.
+```

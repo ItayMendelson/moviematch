@@ -68,7 +68,7 @@ This spec builds on the shared foundation of `taste-profile-and-recommendations`
   - Wave W2. Depends on: 2, `taste-profile-and-recommendations` 2.1
   - _Requirements: 5.1–5.4_
 
-- [ ] 7. Implement `RoomMembershipService.handle_account_deleted`
+- [x] 7. Implement `RoomMembershipService.handle_account_deleted`
   - The three cases of `design.md` "Expiry and account deletion": delete the Room of a Host while open, anonymize the Host of a `closed` Room, remove a non-Host Participant with their preference and Vote
   - Wave W3. Depends on: 1.1, `group-recommendations-and-voting` 1 (the `votes` table)
   - _Requirements: 5.5_
