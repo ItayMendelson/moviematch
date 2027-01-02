@@ -14,13 +14,13 @@ The entries below were approved by the team on 30 Dec 2026 (D-8, D-37, D-45); th
 | --- | --- | --- | --- | --- |
 | FastAPI | Backend web framework | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/fastapi/json), 30 Dec 2026 |
 | Pydantic | Data validation | Installed (through FastAPI) | MIT | [PyPI metadata](https://pypi.org/pypi/pydantic/json), 30 Dec 2026 |
-| SQLAlchemy | Database access | Approved | MIT | [PyPI metadata](https://pypi.org/pypi/sqlalchemy/json), 30 Dec 2026 |
+| SQLAlchemy | Database access | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/sqlalchemy/json), 30 Dec 2026 |
 | React | Frontend UI library (`react`, `react-dom`) | Installed | MIT | [npm registry](https://registry.npmjs.org/react/latest), 30 Dec 2026; `react-dom` 19.3.1 in the npm registry, 2 Jan 2027 |
 | TypeScript | Typed JavaScript. Pinned to `~6.0.3`, because typescript-eslint 8.79.0 requires `<6.1.0` (D-63). | Installed | Apache-2.0 | [npm registry](https://registry.npmjs.org/typescript/latest), 30 Dec 2026 |
 | Vite | Frontend build tool | Installed | MIT | [npm registry](https://registry.npmjs.org/vite/latest), 30 Dec 2026 |
 | pytest | Backend tests | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/pytest/json), 30 Dec 2026 |
 | ruff | Python lint and format | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/ruff/json), 30 Dec 2026 |
-| Alembic | Database migrations | Approved | MIT | [PyPI metadata](https://pypi.org/pypi/alembic/json), 30 Dec 2026 |
+| Alembic | Database migrations; runs in the backend container at start | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/alembic/json), 30 Dec 2026 |
 | httpx | Outbound HTTP calls from the backend; for now only the FastAPI test client (dev group) | Installed | BSD-3-Clause | [PyPI metadata](https://pypi.org/pypi/httpx/json), 30 Dec 2026 |
 | mypy | Python static type checking | Installed | MIT | [PyPI metadata](https://pypi.org/pypi/mypy/json), 30 Dec 2026 |
 | ESLint | Frontend linting | Installed | MIT | [npm registry](https://registry.npmjs.org/eslint/latest), 30 Dec 2026 |

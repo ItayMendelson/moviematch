@@ -1,10 +1,12 @@
 """CORS: only the configured frontend origin may make cross-origin requests.
 
-Covers the CORS half of taste 11.2. The Session cookie half needs Sessions (tasks 2.2, 5.1).
+Covers the CORS half of taste 11.2. The cookie attributes are tested in test_auth.py; the
+Session cookie set at sign-in comes with task 5.1.
 """
 
 from fastapi.testclient import TestClient
 
+from app.core.config import Settings
 from app.main import create_app
 
 FRONTEND_ORIGIN = "http://frontend.test:8080"
@@ -13,7 +15,8 @@ PATH = "/api/openapi.json"
 
 
 def _client() -> TestClient:
-    return TestClient(create_app(frontend_origin=FRONTEND_ORIGIN))
+    settings = Settings(database_url="sqlite://", frontend_origin=FRONTEND_ORIGIN)
+    return TestClient(create_app(settings))
 
 
 def _preflight(client: TestClient, origin: str) -> tuple[int, str | None]:

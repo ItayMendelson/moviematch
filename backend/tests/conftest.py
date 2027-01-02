@@ -1,0 +1,73 @@
+"""Shared fixtures: a migrated temporary SQLite database, settings, a fixed clock and an app."""
+
+from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi import FastAPI
+from sqlalchemy import Engine
+
+from app.core.config import Settings
+from app.core.db import make_engine
+from app.main import create_app
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+FRONTEND_ORIGIN = "http://frontend.test:8080"
+START = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)
+
+
+class FixedClock:
+    def __init__(self, start: datetime) -> None:
+        self.current = start
+
+    def now(self) -> datetime:
+        return self.current
+
+    def advance(self, delta: timedelta) -> None:
+        self.current += delta
+
+
+def alembic_config(database_url: str) -> Config:
+    config = Config()  # no ini file, so Alembic does not reconfigure logging during tests
+    config.set_main_option("script_location", str(BACKEND_DIR / "migrations"))
+    config.set_main_option("sqlalchemy.url", database_url)
+    return config
+
+
+@pytest.fixture
+def database_path(tmp_path: Path) -> Path:
+    return tmp_path / "moviematch-test.db"
+
+
+@pytest.fixture
+def database_url(database_path: Path) -> str:
+    url = f"sqlite:///{database_path.as_posix()}"
+    command.upgrade(alembic_config(url), "head")
+    return url
+
+
+@pytest.fixture
+def engine(database_url: str) -> Iterator[Engine]:
+    engine = make_engine(database_url)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def clock() -> FixedClock:
+    return FixedClock(START)
+
+
+@pytest.fixture
+def settings(database_url: str) -> Settings:
+    return Settings(database_url=database_url, frontend_origin=FRONTEND_ORIGIN)
+
+
+@pytest.fixture
+def app(settings: Settings, clock: FixedClock) -> Iterator[FastAPI]:
+    app = create_app(settings, clock=clock)
+    yield app
+    app.state.engine.dispose()

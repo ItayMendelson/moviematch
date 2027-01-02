@@ -19,17 +19,17 @@ This spec also owns the shared foundation (wave W0), because it is implemented f
   - Wave W0. Depends on: none
   - _Requirements: 11.2, 11.3_
 
-- [ ] 2. Build the shared backend core
-  - [ ] 2.1 Implement `core/config`, `core/errors` (one `{"error": {code, message}}` handler) and `core/db` (WAL, foreign keys, `BEGIN IMMEDIATE` helper); set up Alembic and the first migration with the `users` and `sessions` tables of `design.md` "Data Models"
+- [x] 2. Build the shared backend core
+  - [x] 2.1 Implement `core/config`, `core/errors` (one `{"error": {code, message}}` handler) and `core/db` (WAL, foreign keys, `BEGIN IMMEDIATE` helper); set up Alembic and the first migration with the `users` and `sessions` tables of `design.md` "Data Models"
     - Wave W0. Depends on: 1
     - _Requirements: 10.2, 11.6_
-  - [ ] 2.2 Implement Sessions and Actor resolution in `core/auth` (hashed `mm_session` tokens; Registered User, Guest and anonymous Actor types) as in `security-privacy.md`. The Guest token lookup needs the `participants` table, so `movie-night-rooms` 2 adds it; until then, tests supply a Guest Actor through a dependency override
+  - [x] 2.2 Implement Sessions and Actor resolution in `core/auth` (hashed `mm_session` tokens; Registered User, Guest and anonymous Actor types) as in `security-privacy.md`. The Guest token lookup needs the `participants` table, so `movie-night-rooms` 2 adds it; until then, tests supply a Guest Actor through a dependency override
     - Wave W0. Depends on: 2.1
     - _Requirements: 2.4, 2.7, 9.3, 11.2_
-  - [ ] 2.3 Implement `core/rate_limit` (in-memory sliding window behind a lock, D-38, D-59)
+  - [x] 2.3 Implement `core/rate_limit` (in-memory sliding window behind a lock, D-38, D-59)
     - Wave W0. Depends on: 2.1
     - _Requirements: 2.5_
-  - [ ]* 2.4 Write unit tests for error precedence and the rate-limit window
+  - [x]* 2.4 Write unit tests for error precedence and the rate-limit window
     - Wave W0. Depends on: 2.1, 2.3
     - _Requirements: 2.5_
 

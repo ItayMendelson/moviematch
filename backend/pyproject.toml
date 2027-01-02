@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "MovieMatch backend: API, business rules and ranking"
 requires-python = ">=3.14,<3.15"
 dependencies = [
+    "alembic==1.20.1",
     "fastapi==0.170.9",
+    "sqlalchemy==2.1.10",
     "uvicorn==0.58.0",
 ]
 
