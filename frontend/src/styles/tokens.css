@@ -1,0 +1,83 @@
+/*
+ * Design tokens, "Red seats, dark room" (D-52, D-53, D-55).
+ * Source of truth: .kiro/steering/frontend-conventions.md. Change a value there first.
+ * Components never name a theme: they read these custom properties only.
+ */
+
+/* Tokens shared by both themes */
+:root {
+  --color-cta: #d7263d;
+  --color-on-cta: #ffffff;
+  --color-cta-hover: #c41f35;
+  --color-cta-pressed: #b81e33;
+  --color-like: #f3b5ae;
+  --color-dislike: #3a414d;
+  --color-success: #4cc38a;
+  --color-letterboard: #f2f0ea;
+  /* Labels on fills that do not change with the theme (D-85). Never --color-bg, which is paper in light. */
+  --color-ink: #14171c;
+
+  --font-display: 'Big Shoulders', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Instrument Sans', system-ui, sans-serif;
+
+  --font-size-display: 64px;
+  --font-size-display-phone: 44px;
+  --font-size-heading: 40px;
+  --font-size-title: 24px;
+  --font-size-body: 16px;
+  --font-size-small: 13px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --radius-sm: 3px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-pill: 24px;
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease: ease-out;
+
+  --touch-target: 44px;
+  --cta-height: 48px;
+  --content-max-width: 1200px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #14171c;
+  --color-surface: #1f242c;
+  --color-surface-raised: #2c323c;
+  --color-text: #eef0f3;
+  --color-text-muted: #9aa3af;
+  --color-accent: #f2636a;
+  --color-success-text: #4cc38a;
+  --color-border: #6e7684;
+  --color-board: #0d0f13;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ece9e2;
+  --color-text: #14171c;
+  --color-text-muted: #5a626e;
+  --color-accent: #b81e33;
+  --color-success-text: #1e7a4f;
+  --color-border: #7d8592;
+  --color-board: #14171c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

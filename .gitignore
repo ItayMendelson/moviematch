@@ -250,3 +250,5 @@ Thumbs.db
 !docs/
 !docs/**
 .kiro/skills/**/__pycache__/
+# Vitest reports
+frontend/test-results/

@@ -1,0 +1,83 @@
+/* Self-hosted fonts (D-49). Licenses: public/fonts/*-OFL.txt. No font CDN. */
+@font-face {
+  font-family: 'Big Shoulders';
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/BigShouldersDisplay-ExtraBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Big Shoulders';
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/BigShouldersDisplay-Black.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/InstrumentSans-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/InstrumentSans-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/InstrumentSans-SemiBold.woff2') format('woff2');
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.95;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+/* Visible focus on every control (frontend-conventions.md, Accessibility thresholds). */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+}

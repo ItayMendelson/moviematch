@@ -1,0 +1,58 @@
+.layout {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.title {
+  font-size: var(--font-size-display-phone);
+}
+
+.intro {
+  margin-top: var(--space-4);
+  max-width: 34em;
+  color: var(--color-text-muted);
+}
+
+.provider {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.heading {
+  font-size: var(--font-size-title);
+}
+
+/* The logo stays unmodified, on a dark panel in both themes, and smaller than the wordmark's weight. */
+.logoPanel {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-board);
+  border-radius: var(--radius-md);
+}
+
+.logo {
+  display: block;
+  width: 120px;
+  height: auto;
+}
+
+.posters {
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 5fr 4fr;
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .title {
+    font-size: var(--font-size-display);
+  }
+
+  .provider {
+    padding-top: var(--space-4);
+  }
+}

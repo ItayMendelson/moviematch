@@ -20,7 +20,7 @@ The full scope is in [docs/project-proposal.md](docs/project-proposal.md).
 Out of scope: streaming services, social networking features, custom machine-learning model training.
 
 ## Current status
-**Implementation towards the beta (4 Jan 2027).** The repository contains the Kiro steering documents, the requirements, design and task plan of three feature specs in `.kiro/specs/`, two Kiro Skills, UML diagrams, the UI design and project documentation. The backend and frontend scaffold and the Docker setup exist; the features are not implemented yet.
+**Implementation towards the beta (4 Jan 2027).** The repository contains the Kiro steering documents, the requirements, design and task plan of three feature specs in `.kiro/specs/`, two Kiro Skills, UML diagrams, the UI design and project documentation. The backend and frontend scaffold and the Docker setup exist. The frontend shell (design tokens, themes, routes, About screen) is built; the features are not implemented yet.
 
 ## Technologies
 | Part | Technologies |
